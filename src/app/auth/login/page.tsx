@@ -24,14 +24,18 @@ export default function LoginPage() {
       redirect: false,
     });
 
-    setLoading(false);
-
     if (res?.error) {
+      setLoading(false);
       setError("Email ou mot de passe incorrect");
       return;
     }
 
-    router.push("/teacher");
+    // Read the role assigned by the server after authentication.
+    const sessionResponse = await fetch("/api/auth/session", { cache: "no-store" });
+    const session = await sessionResponse.json();
+    setLoading(false);
+    router.replace(session?.user?.role === "ADMIN" ? "/admin" : "/teacher");
+    router.refresh();
   }
 
   return (
@@ -42,53 +46,26 @@ export default function LoginPage() {
             <BookOpen className="w-7 h-7" />
             Online Quiz
           </Link>
-          <h1 className="mt-6 text-2xl font-bold">Connexion enseignant</h1>
-          <p className="text-slate-600 mt-1">Accédez à votre espace</p>
+          <h1 className="mt-6 text-2xl font-bold">Connexion</h1>
+          <p className="text-slate-600 mt-1">Accédez à votre espace enseignant ou administrateur.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-sm border space-y-5">
-          {error && (
-            <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>
-          )}
-
+          {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
           <div>
             <label className="block text-sm font-medium mb-1.5">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="vous@email.com"
-            />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="vous@email.com" />
           </div>
-
           <div>
             <label className="block text-sm font-medium mb-1.5">Mot de passe</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="••••••••"
-            />
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••" />
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2"
-          >
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+          <button type="submit" disabled={loading} className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2">
+            {loading && <Loader2 className="w-4 h-4 animate-spin />}
             Se connecter
           </button>
-
           <p className="text-center text-sm text-slate-600">
-            Pas encore de compte ?{" "}
-            <Link href="/auth/register" className="text-indigo-600 font-medium hover:underline">
-              S&apos;inscrire
-            </Link>
+            Pas encore de compte ? <Link href="/auth/register" className="text-indigo-600 font-medium hover:underline">S&apos;inscrire</Link>
           </p>
         </form>
       </div>
