@@ -20,9 +20,8 @@ export async function GET() {
       select: {
         id: true, firstName: true, name: true, email: true, phone: true, status: true, createdAt: true,
         evaluations: {
-          where: { isDeleted: false },
           orderBy: { createdAt: "desc" },
-          select: { id: true, title: true, description: true, level: true, questionsPerStudent: true, totalDuration: true, startAt: true, endAt: true, isActive: true, createdAt: true,
+          select: { id: true, title: true, description: true, level: true, questionsPerStudent: true, totalDuration: true, startAt: true, endAt: true, isActive: true, isDeleted: true, createdAt: true,
             questions: { orderBy: { order: "asc" }, select: { id: true, type: true, text: true, options: true, points: true, order: true } },
             _count: { select: { attempts: true } },
             attempts: { orderBy: { createdAt: "desc" }, select: {
