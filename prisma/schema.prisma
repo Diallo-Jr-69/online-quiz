@@ -111,6 +111,7 @@ model Attempt {
   status           String     @default("IN_PROGRESS")
   questionIds      String
   createdAt        DateTime   @default(now())
+  lastSeenAt       DateTime?
   answers          Answer[]
 
   @@unique([evaluationId, deviceId])
