@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { prisma } from "@/lib/prisma"\nimport { logActivity } from "@/lib/activity"
+import { prisma } from "@/lib/prisma"
+import { logActivity } from "@/lib/activity"
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions)
@@ -60,5 +61,6 @@ export async function POST(req: Request) {
     },
   })
 
-  await logActivity((session.user as any).id, "STUDENT_ANSWER_GRADED", `Tentative ${attemptId} · note ${totalScore}`)\n  return NextResponse.json({ success: true, newScore: totalScore })
+  await logActivity((session.user as any).id, "STUDENT_ANSWER_GRADED", `Tentative ${attemptId} · note ${totalScore}`)
+  return NextResponse.json({ success: true, newScore: totalScore })
 }
