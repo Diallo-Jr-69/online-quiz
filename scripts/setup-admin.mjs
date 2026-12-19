@@ -16,20 +16,20 @@ function hiddenPrompt(label) {
     let value = "";
     const onData = (chunk) => {
       for (const char of chunk.toString("utf8")) {
-        if (char === "\\u0003") {
+        if (char === "\u0003") {
           cleanup();
           reject(new Error("Opération annulée."));
           return;
         }
-        if (char === "\\r" || char === "\\n") {
+        if (char === "\r" || char === "\n") {
           cleanup();
-          stdout.write("\\n");
+          stdout.write("\n");
           resolve(value);
           return;
         }
-        if (char === "\\u007f" || char === "\\b") {
+        if (char === "\u007f" || char === "\b") {
           value = value.slice(0, -1);
-        } else if (char >= " " && char !== "\\u007f") {
+        } else if (char >= " " && char !== "\u007f") {
           value += char;
         }
       }
@@ -59,8 +59,8 @@ try {
   const passwordHash = `pbkdf2$${iterations}$${salt.toString("hex")}$${derived.toString("hex")}`;
 
   stdout.write("\\nAjoute ces deux variables dans Vercel > Project Settings > Environment Variables.\\n");
-  stdout.write("ADMIN_PANEL_PASSWORD_HASH=" + passwordHash + "\\n");
-  stdout.write("ADMIN_PANEL_COOKIE_SECRET=" + cookieSecret + "\\n");
+  stdout.write("ADMIN_PANEL_PASSWORD_HASH=" + passwordHash + "\n");
+  stdout.write("ADMIN_PANEL_COOKIE_SECRET=" + cookieSecret + "\n");
   stdout.write("\\nCoche Production (et Preview si nécessaire), sauvegarde, puis redéploie.\\n");
   stdout.write("Ne partage pas ces valeurs et ne les ajoute jamais au dépôt Git.\\n");
 } catch (error) {
