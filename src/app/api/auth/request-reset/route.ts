@@ -12,6 +12,12 @@ export async function POST(req: Request) {
     const email = rawEmail.toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
     if (user && user.status === "ACTIVE") {
+      const hourAgo = new Date(Date.now() - 60 * 60 * 1000);
+      const recentRequests = await prisma.passwordResetToken.count({ where: { userId: user.id, createdAt: { gte: hourAgo } } });
+      const lastRequest = await prisma.passwordResetToken.findFirst({ where: { userId: user.id }, orderBy: { createdAt: "desc" } });
+      if (recentRequests >= 3 || (lastRequest && Date.now() - lastRequest.createdAt.getTime() < 60_000)) {
+        return NextResponse.json({ success: true, message: "Si cette adresse correspond à un compte, un email de réinitialisation vient d'être envoyé." });
+      }
       const token = randomBytes(32).toString("hex");
       const tokenHash = createHash("sha256").update(token).digest("hex");
       await prisma.passwordResetToken.create({
