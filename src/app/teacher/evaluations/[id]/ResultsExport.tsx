@@ -33,7 +33,7 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     ])
     const escape = (value: unknown) => `"${String(value ?? "").replace(/"/g, '""')}"`
     const csv = [headers, ...rows].map(row => row.map(escape).join(";")).join("\r\n")
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" })
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" })
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
     const safeName = evaluationTitle.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase()
