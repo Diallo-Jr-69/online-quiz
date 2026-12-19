@@ -131,6 +131,8 @@ export async function POST(
     },
   })
 
+  await logActivity(null, "STUDENT_SUBMITTED_EVALUATION", `${attempt.studentFirstName} ${attempt.studentName} · ${attempt.matricule} · ${evaluation.title} · Note ${score}/${maxScore}`)
+
   return NextResponse.json({
     score,
     max: maxScore,
