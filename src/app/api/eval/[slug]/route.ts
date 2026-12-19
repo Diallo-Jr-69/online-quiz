@@ -16,7 +16,8 @@ export async function GET(
 
   const now = new Date()
   let status: "not_started" | "open" | "closed" = "open"
-  if (!evaluation.isActive) status = "closed"\n  else if (now < evaluation.startAt) status = "not_started"
+  if (!evaluation.isActive) status = "closed"
+  else if (now < evaluation.startAt) status = "not_started"
   else if (now > evaluation.endAt) status = "closed"
 
   return NextResponse.json({
