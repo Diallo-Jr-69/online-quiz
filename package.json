@@ -6,10 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint",
-    "postinstall": "prisma generate || true",
-    "db:push": "prisma db push",
-    "db:studio": "prisma studio"
+    "lint": "eslint .",
+    "postinstall": "prisma generate || echo 'prisma generate skipped'"
   },
   "dependencies": {
     "@fingerprintjs/fingerprintjs": "^4.5.1",
