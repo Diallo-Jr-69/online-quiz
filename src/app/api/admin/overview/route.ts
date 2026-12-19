@@ -10,7 +10,8 @@ export async function GET() {
   const since = new Date(Date.now() - 2 * 60 * 1000);
   const [users, onlineTeachers, onlineStudents, evaluations, attempts, teachers, recentActivity] = await Promise.all([
     prisma.user.count(),
-    prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),\n    prisma.attempt.count({ where: { status: "IN_PROGRESS", lastSeenAt: { gte: since }, evaluation: { isActive: true, isDeleted: false } } }),
+    prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),
+    prisma.attempt.count({ where: { status: "IN_PROGRESS", lastSeenAt: { gte: since }, evaluation: { isActive: true, isDeleted: false } } }),
     prisma.evaluation.count({ where: { isDeleted: false } }),
     prisma.attempt.count(),
     prisma.user.findMany({
