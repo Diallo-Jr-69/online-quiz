@@ -25,6 +25,8 @@ export default function AdminConsole({ initialUnlocked = false }: { initialUnloc
     try{const r=await fetch("/api/admin/overview",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Chargement impossible");setData(d);}
     catch(e:any){setError(e.message||"Erreur");}finally{setLoading(false);}
   }
+  useEffect(()=>{ if(initialUnlocked) void load(); }, []);
+
   async function unlock(e:React.FormEvent){
     e.preventDefault();setLoading(true);setError("");
     try{const r=await fetch("/api/admin/unlock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Accès refusé");setUnlocked(true);setPassword("");await load();}
