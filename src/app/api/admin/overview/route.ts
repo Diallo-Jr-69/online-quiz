@@ -22,7 +22,8 @@ export async function GET() {
         evaluations: {
           where: { isDeleted: false },
           orderBy: { createdAt: "desc" },
-          select: { id: true, title: true, level: true, isActive: true, createdAt: true,
+          select: { id: true, title: true, description: true, level: true, questionsPerStudent: true, totalDuration: true, startAt: true, endAt: true, isActive: true, createdAt: true,
+            questions: { orderBy: { order: "asc" }, select: { id: true, type: true, text: true, options: true, points: true, order: true } },
             _count: { select: { attempts: true } },
             attempts: { orderBy: { createdAt: "desc" }, select: {
               id: true, studentName: true, studentFirstName: true, matricule: true, score: true, maxScore: true, status: true, finishedAt: true
