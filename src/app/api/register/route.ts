@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { randomBytes, createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { sendGmail } from "@/lib/gmail";
+import { logActivity } from "@/lib/activity";
 import { z } from "zod";
 
 const schema = z.object({
@@ -59,6 +60,7 @@ export async function POST(req: Request) {
       throw error;
     }
 
+    await logActivity(user.id, "ACCOUNT_REGISTERED", "Inscription enseignant, vérification email en attente");
     return NextResponse.json({ success: true, verificationRequired: true });
   } catch (err) {
     if (err instanceof z.ZodError) {
