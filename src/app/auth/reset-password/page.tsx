@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { LockKeyhole } from "lucide-react";
@@ -16,7 +16,7 @@ export default function ResetPasswordPage() {
     e.preventDefault();setError("");setMessage("");
     if(password.length<10){setError("Le mot de passe doit contenir au moins 10 caractères.");return;}
     if(password!==confirm){setError("Les deux mots de passe ne correspondent pas.");return;}
-    const token=params.get("token");if(!token){setError("Lien de réinitialisation manquant.");return;}
+    if(!token){setError("Lien de réinitialisation manquant.");return;}
     setLoading(true);
     try{const r=await fetch("/api/auth/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Réinitialisation impossible");setDone(true);setMessage("Mot de passe modifié. Toutes les anciennes sessions ont été révoquées.");}
     catch(e:any){setError(e.message||"Erreur");}finally{setLoading(false);}
