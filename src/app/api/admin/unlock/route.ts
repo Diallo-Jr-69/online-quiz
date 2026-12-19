@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { createHmac } from "node:crypto";
-import bcrypt from "bcryptjs";
+import { createHmac, pbkdf2Sync, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 const schema = z.object({ password: z.string().min(1).max(256) });
 const cookieName = "onlinequiz_admin_unlock";
+
+function verifyPassword(password: string, encoded: string) {
+  const [scheme, iterationsText, saltHex, expectedHex] = encoded.split("$");
+  const iterations = Number(iterationsText);
+  if (scheme !== "pbkdf2" || !Number.isInteger(iterations) || iterations < 200000 || iterations > 1000000 ||
+      !/^[a-f0-9]{32,128}$/i.test(saltHex || "") || !/^[a-f0-9]{64}$/i.test(expectedHex || "")) return false;
+  const actual = pbkdf2Sync(password, Buffer.from(saltHex, "hex"), iterations, 32, "sha256");
+  const expected = Buffer.from(expectedHex, "hex");
+  return timingSafeEqual(actual, expected);
+}
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -25,23 +34,19 @@ export async function POST(req: Request) {
 
     const now = new Date();
     const attempt = await prisma.adminUnlockAttempt.upsert({
-      where: { userId },
-      create: { userId, failedAttempts: 0 },
-      update: {},
+      where: { userId }, create: { userId, failedAttempts: 0 }, update: {},
     });
     if (attempt.lockedUntil && attempt.lockedUntil > now) {
       return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 });
     }
 
-    const valid = await bcrypt.compare(password, secretHash);
+    const valid = verifyPassword(password, secretHash);
     if (!valid) {
       const failedAttempts = attempt.failedAttempts + 1;
       await prisma.adminUnlockAttempt.update({
         where: { userId },
-        data: {
-          failedAttempts: failedAttempts >= 5 ? 0 : failedAttempts,
-          lockedUntil: failedAttempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null,
-        },
+        data: { failedAttempts: failedAttempts >= 5 ? 0 : failedAttempts,
+          lockedUntil: failedAttempts >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null },
       });
       return NextResponse.json({ error: failedAttempts >= 5 ? "Console verrouillée pendant 15 minutes après plusieurs tentatives." : "Mot de passe administrateur incorrect." }, { status: 401 });
     }
