@@ -42,6 +42,9 @@ export default function StudentEvalPage() {
   const [score, setScore] = useState<any>(null);
   const [countdown, setCountdown] = useState(0);
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [focusAlert, setFocusAlert] = useState(false);
+  const focusAwayRef = useRef(false);
+  const focusCountRef = useRef(0);
 
   useEffect(() => {
     async function loadFp() {
@@ -141,6 +144,53 @@ export default function StudentEvalPage() {
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("pagehide", onExit);
+    };
+  }, [step, attemptId, deviceId, slug]);
+
+  // Détecte le changement d’onglet, la minimisation du navigateur et la perte de focus.
+  // Un seul signal est envoyé tant que la page reste hors focus.
+  useEffect(() => {
+    if (step !== "quiz" || !attemptId || !deviceId) return;
+
+    const reportFocusLoss = () => {
+      if (focusAwayRef.current) return;
+      focusAwayRef.current = true;
+      focusCountRef.current += 1;
+      const payload = JSON.stringify({
+        attemptId,
+        deviceId,
+        event: document.hidden ? "TAB_HIDDEN" : "WINDOW_BLUR",
+      });
+      fetch(`/api/eval/${slug}/focus-loss`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) reportFocusLoss();
+      else if (focusAwayRef.current) {
+        focusAwayRef.current = false;
+        setFocusAlert(true);
+      }
+    };
+    const onBlur = () => reportFocusLoss();
+    const onFocus = () => {
+      if (focusAwayRef.current && !document.hidden) {
+        focusAwayRef.current = false;
+        setFocusAlert(true);
+      }
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
     };
   }, [step, attemptId, deviceId, slug]);
 
@@ -307,6 +357,21 @@ export default function StudentEvalPage() {
             )}
           </div>
         </header>
+        {focusAlert && (
+          <div role="alertdialog" aria-modal="true" className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 p-4">
+            <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-6 text-center shadow-2xl">
+              <AlertTriangle className="mx-auto mb-3 h-12 w-12 text-amber-500" />
+              <h2 className="text-xl font-bold text-slate-900">Perte de focus détectée</h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                Vous avez quitté la page de l’évaluation ou changé de fenêtre. Cet événement a été signalé et enregistré.
+                Veuillez rester sur la page pendant toute la durée de l’évaluation.
+              </p>
+              <button onClick={() => setFocusAlert(false)} className="mt-5 w-full rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700">
+                Reprendre l’évaluation
+              </button>
+            </div>
+          </div>
+        )}
         <main className="max-w-3xl mx-auto px-4 py-8">
           <div className="bg-white rounded-2xl border p-6 shadow-sm">
             <p className="text-lg font-medium mb-6">{q.text}</p>
