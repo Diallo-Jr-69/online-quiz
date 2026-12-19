@@ -7,6 +7,7 @@ type Payload = {
   stats: { users: number; online: number; evaluations: number; attempts: number };
   teachers: any[];
   recentActivity: any[];
+  studentRecords: any[];
 };
 
 export default function AdminConsole({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
@@ -17,6 +18,7 @@ export default function AdminConsole({ initialUnlocked = false }: { initialUnloc
   const [error,setError]=useState("");
   const [busy,setBusy]=useState("");
   const [notice,setNotice]=useState("");
+  const [studentSearch,setStudentSearch]=useState("");
 
   async function load(){
     setLoading(true);setError("");
@@ -47,6 +49,16 @@ export default function AdminConsole({ initialUnlocked = false }: { initialUnloc
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[
         ["Comptes",data?.stats.users??"—",Users],["En ligne (2 min)",data?.stats.online??"—",Activity],["Évaluations",data?.stats.evaluations??"—",ClipboardList],["Participations",data?.stats.attempts??"—",ShieldCheck]
       ].map(([label,value,Icon]:any)=><div key={label} className="rounded-2xl border border-cyan-400/15 bg-gradient-to-br from-[#111a26] to-[#0b0e15] p-5 shadow-[0_0_28px_rgba(34,211,238,.05)]"><div className="flex items-center justify-between"><span className="text-sm text-slate-400">{label}</span><Icon className="text-cyan-300" size={20}/></div><p className="mt-3 text-3xl font-bold">{value}</p></div>)}</section>
+      <section className="rounded-2xl border border-cyan-400/15 bg-[#0d111a] p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="text-xl font-bold">Registre central des étudiants</h2><p className="mt-1 text-xs text-slate-500">Jusqu’aux 300 participations les plus récentes, toutes évaluations confondues.</p></div>
+          <input aria-label="Rechercher un étudiant" value={studentSearch} onChange={e=>setStudentSearch(e.target.value)} placeholder="Nom, prénom ou matricule..." className="w-full rounded-xl border border-slate-700 bg-black/30 px-4 py-3 text-sm outline-none focus:border-cyan-300 sm:max-w-xs"/>
+        </div>
+        <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[760px] text-left text-xs">
+          <thead className="text-slate-500"><tr><th className="p-2">Étudiant</th><th className="p-2">Matricule</th><th className="p-2">Évaluation</th><th className="p-2">Enseignant</th><th className="p-2">Note</th><th className="p-2">Statut</th><th className="p-2">Date</th></tr></thead>
+          <tbody>{(data?.studentRecords||[]).filter((s:any)=>[s.studentFirstName,s.studentName,s.matricule,s.evaluation?.title].join(" ").toLowerCase().includes(studentSearch.toLowerCase())).map((s:any)=><tr key={s.id} className="border-t border-slate-800"><td className="p-2 font-medium">{s.studentFirstName} {s.studentName}</td><td className="p-2 font-mono">{s.matricule}</td><td className="p-2">{s.evaluation?.title}</td><td className="p-2">{s.evaluation?.teacher?.firstName} {s.evaluation?.teacher?.name}</td><td className="p-2">{s.score===null?"—":s.score+" / "+(s.maxScore??"?")}</td><td className="p-2">{s.status}</td><td className="p-2">{new Date(s.finishedAt||s.startedAt).toLocaleString("fr-FR")}</td></tr>)}</tbody>
+        </table></div>
+      </section>
       <section className="space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Enseignants et évaluations</h2><span className="text-xs text-slate-500">{data?.teachers.length??0} compte(s)</span></div>
       {data?.teachers.map((teacher:any)=><article key={teacher.id} className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#0d111a]">
         <div className="flex flex-col gap-3 border-b border-slate-800 p-5 lg:flex-row lg:items-center lg:justify-between"><div><h3 className="font-bold">{teacher.firstName} {teacher.name}</h3><p className="mt-1 text-sm text-slate-400">{teacher.email} · {teacher.phone||"Téléphone non renseigné"}</p><p className="mt-1 text-xs text-slate-500">Inscrit le {new Date(teacher.createdAt).toLocaleString("fr-FR")} · État : <span className={teacher.status==="ACTIVE"?"text-emerald-300":"text-rose-300"}>{teacher.status}</span></p></div><div className="flex flex-wrap gap-2">{teacher.status==="ACTIVE"?<><button disabled={!!busy} onClick={()=>action("suspend_teacher",teacher.id)} className="rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-300"><Pause size={14} className="mr-1 inline"/>Suspendre</button><button disabled={!!busy} onClick={()=>action("ban_teacher",teacher.id)} className="rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300"><Ban size={14} className="mr-1 inline"/>Bloquer définitivement</button></>:<button disabled={!!busy||teacher.status==="BANNED"} onClick={()=>action("restore_teacher",teacher.id)} className="rounded-lg border border-emerald-400/30 px-3 py-2 text-xs text-emerald-300"><RotateCcw size={14} className="mr-1 inline"/>Rétablir</button>}</div></div>
