@@ -14,8 +14,9 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null
 
+        const email = credentials.email.trim().toLowerCase()
         const user = await prisma.user.findUnique({
-          where: { email: credentials.email }
+          where: { email }
         })
 
         if (!user || !user.password) return null
@@ -23,11 +24,18 @@ export const authOptions: NextAuthOptions = {
         const isValid = await bcrypt.compare(credentials.password, user.password)
         if (!isValid) return null
 
+        // Only the email configured on the server can receive ADMIN privileges.
+        // The public registration endpoint always creates TEACHER accounts.
+        const isConfiguredAdmin =
+          Boolean(process.env.ADMIN_EMAIL) &&
+          email === process.env.ADMIN_EMAIL.trim().toLowerCase()
+        const role = isConfiguredAdmin ? "ADMIN" : user.role
+
         return {
           id: user.id,
           email: user.email,
           name: `${user.firstName} ${user.name}`,
-          role: user.role,
+          role,
         }
       }
     })
