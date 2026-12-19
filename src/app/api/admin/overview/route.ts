@@ -1,0 +1,39 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/admin";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const auth = await requireAdmin();
+  if (auth.error) return auth.error;
+  const since = new Date(Date.now() - 2 * 60 * 1000);
+  const [users, online, evaluations, attempts, teachers, recentActivity] = await Promise.all([
+    prisma.user.count(),
+    prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),
+    prisma.evaluation.count({ where: { isDeleted: false } }),
+    prisma.attempt.count(),
+    prisma.user.findMany({
+      where: { role: "TEACHER" },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true, firstName: true, name: true, email: true, phone: true, status: true, createdAt: true,
+        evaluations: {
+          where: { isDeleted: false },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, title: true, level: true, isActive: true, createdAt: true,
+            _count: { select: { attempts: true } },
+            attempts: { orderBy: { createdAt: "desc" }, take: 30, select: {
+              id: true, studentName: true, studentFirstName: true, matricule: true, score: true, maxScore: true, status: true, finishedAt: true
+            }}
+          }
+        }
+      }
+    }),
+    prisma.activityLog.findMany({
+      take: 50, orderBy: { createdAt: "desc" },
+      include: { user: { select: { firstName: true, name: true, email: true } } }
+    })
+  ]);
+  return NextResponse.json({ stats: { users, online, evaluations, attempts }, teachers, recentActivity });
+}
