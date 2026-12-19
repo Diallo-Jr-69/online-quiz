@@ -26,7 +26,12 @@ export async function POST(req: Request) {
     }
     const evaluation = await prisma.evaluation.findUnique({ where: { id }, select: { id: true, title: true } });
     if (!evaluation) return NextResponse.json({ error: "Évaluation introuvable." }, { status: 404 });
-    if (action === "delete_history") {\n      await logActivity((auth.session!.user as any).id, "ADMIN_DELETE_STUDENT_HISTORY", evaluation.title + " · suppression définitive des tentatives");\n      await prisma.$transaction([prisma.attempt.deleteMany({ where: { evaluationId: id } }), prisma.evaluation.update({ where: { id }, data: { isActive: false, isDeleted: true } })]);\n      return NextResponse.json({ success: true });\n    }\n    const data = action === "pause_evaluation" ? { isActive: false } :
+    if (action === "delete_history") {
+      await logActivity((auth.session!.user as any).id, "ADMIN_DELETE_STUDENT_HISTORY", evaluation.title + " · suppression définitive des tentatives");
+      await prisma.$transaction([prisma.attempt.deleteMany({ where: { evaluationId: id } }), prisma.evaluation.update({ where: { id }, data: { isActive: false, isDeleted: true } })]);
+      return NextResponse.json({ success: true });
+    }
+    const data = action === "pause_evaluation" ? { isActive: false } :
       action === "resume_evaluation" ? { isActive: true, isDeleted: false } : { isActive: false, isDeleted: true };
     await prisma.evaluation.update({ where: { id }, data });
     await logActivity((auth.session!.user as any).id, "ADMIN_" + action.toUpperCase(), id);
