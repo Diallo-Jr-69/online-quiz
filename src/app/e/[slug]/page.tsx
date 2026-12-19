@@ -33,7 +33,8 @@ export default function StudentEvalPage() {
   const [evalInfo, setEvalInfo] = useState<EvaluationInfo | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [form, setForm] = useState({ name: "", firstName: "", matricule: "" });
-  const [deviceId, setDeviceId] = useState("");\n  const [attemptId, setAttemptId] = useState("");
+  const [deviceId, setDeviceId] = useState("");
+  const [attemptId, setAttemptId] = useState("");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -129,7 +130,8 @@ export default function StudentEvalPage() {
     const timer = window.setInterval(beat, 30000);
     return () => window.clearInterval(timer);
   }, [step, attemptId, deviceId]);
-\n  async function startQuiz() {
+
+  async function startQuiz() {
     if (!form.name || !form.firstName || !form.matricule || !deviceId) return;
     setStep("loading");
     const res = await fetch(`/api/eval/${slug}/start`, {
@@ -143,7 +145,8 @@ export default function StudentEvalPage() {
       setStep("error");
       return;
     }
-    setAttemptId(data.attemptId);\n    setQuestions(data.questions);
+    setAttemptId(data.attemptId);
+    setQuestions(data.questions);
     setStep("quiz");
   }
 
