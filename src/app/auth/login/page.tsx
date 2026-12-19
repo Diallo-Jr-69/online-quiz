@@ -8,67 +8,29 @@ import { BookOpen, Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
+  const [error,setError]=useState(""); const [loading,setLoading]=useState(false);
+  const verificationSent = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("verification")==="sent";
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
-
-    const res = await signIn("credentials", {
-      email,
-      password,
-      redirect: false,
-    });
-
-    if (res?.error) {
-      setLoading(false);
-      setError("Email ou mot de passe incorrect");
-      return;
-    }
-
-    // Read the role assigned by the server after authentication.
-    const sessionResponse = await fetch("/api/auth/session", { cache: "no-store" });
-    const session = await sessionResponse.json();
-    setLoading(false);
-    router.replace(session?.user?.role === "ADMIN" ? "/admin" : "/teacher");
-    router.refresh();
+  async function handleSubmit(e:React.FormEvent){
+    e.preventDefault();setLoading(true);setError("");
+    const res=await signIn("credentials",{email,password,redirect:false});
+    if(res?.error){setLoading(false);setError("Connexion refusée. Vérifiez vos identifiants et confirmez votre adresse email.");return;}
+    const sessionResponse=await fetch("/api/auth/session",{cache:"no-store"});
+    const session=await sessionResponse.json();setLoading(false);
+    router.replace(session?.user?.role==="ADMIN"?"/admin":"/teacher");router.refresh();
   }
-
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 font-bold text-xl text-indigo-700">
-            <BookOpen className="w-7 h-7" />
-            Online Quiz
-          </Link>
-          <h1 className="mt-6 text-2xl font-bold">Connexion</h1>
-          <p className="text-slate-600 mt-1">Accédez à votre espace enseignant ou administrateur.</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-sm border space-y-5">
-          {error && <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>}
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="vous@email.com" />
-          </div>
-          <div>
-            <label className="block text-sm font-medium mb-1.5">Mot de passe</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3 py-2.5 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="••••••••" />
-          </div>
-          <button type="submit" disabled={loading} className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2">
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Se connecter
-          </button>
-          <p className="text-center text-sm text-slate-600">
-            Pas encore de compte ? <Link href="/auth/register" className="text-indigo-600 font-medium hover:underline">S&apos;inscrire</Link>
-          </p>
-        </form>
-      </div>
+  return <main className="min-h-screen flex items-center justify-center px-4 bg-[#07070b] text-white">
+    <div className="w-full max-w-md">
+      <div className="mb-8 text-center"><Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-cyan-300"><BookOpen className="h-7 w-7"/>Online Quiz</Link><h1 className="mt-6 text-2xl font-bold">Connexion</h1><p className="mt-1 text-slate-400">Accédez à votre espace sécurisé.</p></div>
+      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-cyan-400/20 bg-[#101019] p-8 shadow-[0_0_40px_rgba(34,211,238,.10)]">
+        {verificationSent&&<div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-300">Un lien de confirmation a été envoyé. Vérifiez votre boîte Gmail et vos courriers indésirables.</div>}
+        {error&&<div className="rounded-lg border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-300">{error}</div>}
+        <div><label className="mb-1.5 block text-sm">Email</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-black/40 px-3 py-3 text-white outline-none focus:border-cyan-300" placeholder="vous@email.com"/></div>
+        <div><div className="mb-1.5 flex items-center justify-between"><label className="text-sm">Mot de passe</label><Link href="/auth/forgot-password" className="text-xs text-cyan-300 hover:underline">Mot de passe oublié ?</Link></div><input type="password" required value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-black/40 px-3 py-3 text-white outline-none focus:border-cyan-300" placeholder="Votre mot de passe"/></div>
+        <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-300 py-3 font-bold text-black disabled:opacity-50">{loading&&<Loader2 className="h-4 w-4 animate-spin"/>}Se connecter</button>
+        <p className="text-center text-sm text-slate-400">Pas encore de compte ? <Link href="/auth/register" className="font-semibold text-cyan-300 hover:underline">S'inscrire</Link></p>
+      </form>
     </div>
-  );
+  </main>;
 }
