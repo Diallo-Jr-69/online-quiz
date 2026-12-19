@@ -7,11 +7,11 @@ import { prisma } from "@/lib/prisma"
 
 export default async function TeacherDashboard() {
   const session = await getServerSession(authOptions)
-  if (!session?.user) redirect("/auth/login")
+  if (!session?.user || (session.user as any).role === "REVOKED") redirect("/auth/login")
 
   const teacherId = (session.user as any).id
   const evaluations = await prisma.evaluation.findMany({
-    where: { teacherId },
+    where: { teacherId, isDeleted: false },
     orderBy: { createdAt: "desc" },
     include: { _count: { select: { attempts: true, questions: true } } },
   })
