@@ -23,7 +23,7 @@ export async function GET() {
           orderBy: { createdAt: "desc" },
           select: { id: true, title: true, level: true, isActive: true, createdAt: true,
             _count: { select: { attempts: true } },
-            attempts: { orderBy: { createdAt: "desc" }, take: 30, select: {
+            attempts: { orderBy: { createdAt: "desc" }, select: {
               id: true, studentName: true, studentFirstName: true, matricule: true, score: true, maxScore: true, status: true, finishedAt: true
             }}
           }
