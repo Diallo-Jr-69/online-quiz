@@ -1,151 +1,89 @@
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { redirect, notFound } from "next/navigation"
+import { headers } from "next/headers"
 import Link from "next/link"
-import { BookOpen, ArrowLeft, Users, ClipboardList } from "lucide-react"
+import { BookOpen, ArrowLeft, Users, ClipboardList, ExternalLink, Clock3 } from "lucide-react"
 import { prisma } from "@/lib/prisma"
 import { GradeOpenQuestions } from "./GradeOpenQuestions"
 
-export default async function EvaluationDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
+export default async function EvaluationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session?.user) redirect("/auth/login")
-
   const { id } = await params
   const teacherId = (session.user as any).id
-
   const evaluation = await prisma.evaluation.findFirst({
     where: { id, teacherId },
     include: {
       questions: { orderBy: { order: "asc" } },
-      attempts: {
-        orderBy: { startedAt: "desc" },
-        include: {
-          answers: {
-            include: { question: true },
-          },
-        },
-      },
+      attempts: { orderBy: { startedAt: "desc" }, include: { answers: { include: { question: true } } } },
     },
   })
-
   if (!evaluation) notFound()
 
-  const baseUrl = process.env.NEXTAUTH_URL || "https://online-quiz.vercel.app"
-  const shareLink = `${baseUrl}/e/${evaluation.slug}`
-
-  const toGrade = evaluation.attempts.flatMap((a) =>
-    a.answers
-      .filter((ans) => ans.question.type === "OPEN" && !ans.gradedByTeacher)
-      .map((ans) => ({
-        answerId: ans.id,
-        attemptId: a.id,
-        studentName: `${a.studentFirstName} ${a.studentName}`,
-        matricule: a.matricule,
-        questionText: ans.question.text,
-        studentAnswer: ans.studentAnswer || "",
-        maxPoints: ans.question.points,
-      }))
-  )
+  const requestHeaders = await headers()
+  const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host")
+  const protocol = requestHeaders.get("x-forwarded-proto") || "https"
+  const baseUrl = process.env.NEXTAUTH_URL?.trim() || (host ? `${protocol}://${host}` : "https://online-quiz-junior69diallo-8025.vercel.app")
+  const shareLink = `${baseUrl.replace(/\/$/, "")}/e/${evaluation.slug}`
+  const toGrade = evaluation.attempts.flatMap((a) => a.answers.filter((ans) => ans.question.type === "OPEN" && !ans.gradedByTeacher).map((ans) => ({
+    answerId: ans.id, attemptId: a.id, studentName: `${a.studentFirstName} ${a.studentName}`,
+    matricule: a.matricule, questionText: ans.question.text, studentAnswer: ans.studentAnswer || "", maxPoints: ans.question.points,
+  })))
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3">
-          <Link href="/teacher" className="text-slate-500 hover:text-indigo-600">
-            <ArrowLeft className="w-5 h-5" />
-          </Link>
-          <Link href="/teacher" className="font-bold text-indigo-700 flex items-center gap-2">
-            <BookOpen className="w-5 h-5" />
-            Online Quiz
-          </Link>
+      <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:py-4">
+          <Link href="/teacher" aria-label="Retour au tableau de bord" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-indigo-600"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href="/teacher" className="flex items-center gap-2 font-bold text-indigo-700"><BookOpen className="h-5 w-5" /> Online Quiz</Link>
+          <span className="hidden text-sm text-slate-400 sm:inline">/ Gestion de l'évaluation</span>
         </div>
       </header>
-
-      <main className="max-w-6xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold">{evaluation.title}</h1>
-          <p className="text-slate-600 mt-1">
-            {evaluation.level && `${evaluation.level} · `}
-            {evaluation.questions.length} questions · {evaluation.attempts.length} participants
-          </p>
-          <div className="mt-4 p-3 bg-indigo-50 rounded-lg flex items-center justify-between gap-4">
-            <div className="text-sm">
-              <span className="font-medium text-indigo-800">Lien à partager :</span>{" "}
-              <code className="text-indigo-700">{shareLink}</code>
-            </div>
-          </div>
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-9">
+        <div className="mb-7">
+          <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"><ArrowLeft className="h-4 w-4" /> Toutes les évaluations</Link>
+          <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{evaluation.title}</h1>
+          <p className="mt-2 text-sm text-slate-600">{evaluation.level ? `${evaluation.level} · ` : ""}{evaluation.questions.length} questions · {evaluation.attempts.length} participants</p>
         </div>
-
-        {toGrade.length > 0 && (
-          <section className="mb-10">
-            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <ClipboardList className="w-5 h-5" />
-              Copies à corriger ({toGrade.length})
-            </h2>
-            <GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} />
-          </section>
-        )}
-
+        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5">
+          <div className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><ExternalLink className="h-5 w-5 text-indigo-600" /> Lien à partager avec les étudiants</div>
+          <p className="mb-3 text-sm text-slate-500">Les étudiants peuvent ouvrir directement cette adresse pour accéder à l'évaluation.</p>
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
+            <Link href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-all rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-mono text-xs leading-relaxed text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 sm:text-sm">{shareLink}</Link>
+            <a href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"><ExternalLink className="h-4 w-4" /> Ouvrir le lien</a>
+          </div>
+          <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
+        </section>
+        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <InfoCard icon={<ClipboardList className="h-5 w-5" />} label="Questions" value={evaluation.questions.length} />
+          <InfoCard icon={<Users className="h-5 w-5" />} label="Participants" value={evaluation.attempts.length} />
+          <InfoCard icon={<Clock3 className="h-5 w-5" />} label="Durée" value={`${evaluation.totalDuration} min`} />
+        </section>
+        {toGrade.length > 0 && <section className="mb-10"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Copies à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
         <section>
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Users className="w-5 h-5" />
-            Participants ({evaluation.attempts.length})
-          </h2>
-
-          {evaluation.attempts.length === 0 ? (
-            <div className="bg-white rounded-xl border p-8 text-center text-slate-500">
-              Aucun étudiant n&apos;a encore passé cette évaluation
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-slate-50 border-b">
-                  <tr>
-                    <th className="text-left px-4 py-3 font-medium">Étudiant</th>
-                    <th className="text-left px-4 py-3 font-medium">Matricule</th>
-                    <th className="text-left px-4 py-3 font-medium">Note</th>
-                    <th className="text-left px-4 py-3 font-medium">Statut</th>
-                    <th className="text-left px-4 py-3 font-medium">Temps</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {evaluation.attempts.map((a) => (
-                    <tr key={a.id} className="border-b last:border-0">
-                      <td className="px-4 py-3">{a.studentFirstName} {a.studentName}</td>
-                      <td className="px-4 py-3">{a.matricule}</td>
-                      <td className="px-4 py-3 font-medium">
-                        {a.score != null ? `${a.score} / ${a.maxScore}` : "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${
-                          a.status === "COMPLETED" || a.status === "GRADED"
-                            ? "bg-green-50 text-green-700"
-                            : a.leftEarly
-                            ? "bg-red-50 text-red-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}>
-                          {a.status === "COMPLETED" || a.status === "GRADED"
-                            ? "Terminé"
-                            : a.leftEarly
-                            ? "Sorti avant"
-                            : "En cours"}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-500">
-                        {a.timeSpent != null ? `${Math.floor(a.timeSpent / 60)} min` : "—"}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><Users className="h-5 w-5 text-indigo-600" /> Participants ({evaluation.attempts.length})</h2>
+          {evaluation.attempts.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Aucun étudiant n'a encore passé cette évaluation. Partagez le lien ci-dessus pour commencer.</div> : (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[650px] text-left text-sm">
+                  <thead className="border-b bg-slate-50 text-slate-600"><tr><th className="px-4 py-3 font-semibold">Étudiant</th><th className="px-4 py-3 font-semibold">Matricule</th><th className="px-4 py-3 font-semibold">Note</th><th className="px-4 py-3 font-semibold">Statut</th><th className="px-4 py-3 font-semibold">Temps</th></tr></thead>
+                  <tbody>{evaluation.attempts.map((a) => <tr key={a.id} className="border-b last:border-0 hover:bg-slate-50/70">
+                    <td className="px-4 py-3 font-medium text-slate-800">{a.studentFirstName} {a.studentName}</td><td className="px-4 py-3 text-slate-600">{a.matricule}</td><td className="px-4 py-3 font-semibold">{a.score != null ? `${a.score} / ${a.maxScore}` : "—"}</td>
+                    <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${a.status === "COMPLETED" || a.status === "GRADED" ? "bg-emerald-50 text-emerald-700" : a.leftEarly ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700"}`}>{a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Sorti avant" : "En cours"}</span></td>
+                    <td className="px-4 py-3 text-slate-500">{a.timeSpent != null ? `${Math.floor(a.timeSpent / 60)} min` : "—"}</td>
+                  </tr>)}</tbody>
+                </table>
+              </div>
+              <p className="border-t bg-slate-50 px-4 py-2 text-xs text-slate-500 sm:hidden">Faites glisser le tableau horizontalement pour voir toutes les colonnes.</p>
             </div>
           )}
         </section>
       </main>
     </div>
   )
+}
+
+function InfoCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | string }) {
+  return <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-50 text-indigo-600">{icon}</span><div><p className="text-xl font-bold text-slate-900">{value}</p><p className="text-xs text-slate-500">{label}</p></div></div>
 }
