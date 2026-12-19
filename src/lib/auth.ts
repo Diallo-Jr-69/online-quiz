@@ -27,7 +27,7 @@ export const authOptions: NextAuthOptions = {
         const role = isConfiguredAdmin ? "ADMIN" : user.role
 
         const ua = req.headers?.["user-agent"] || "Navigateur inconnu"
-        const deviceHash = createHash("sha256").update(ua).digest("hex")
+        const deviceId = typeof credentials.deviceId === "string" && /^[a-f0-9-]{32,64}$/i.test(credentials.deviceId) ? credentials.deviceId : ua\n        const deviceHash = createHash("sha256").update(user.id + ":" + deviceId).digest("hex")
         const label = ua.slice(0, 180)
         const knownDevice = await prisma.loginDevice.findUnique({
           where: { userId_deviceHash: { userId: user.id, deviceHash } }
