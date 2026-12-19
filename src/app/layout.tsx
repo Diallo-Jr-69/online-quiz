@@ -8,6 +8,12 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "Online Quiz | Plateforme d'évaluation en ligne",
   description: "Créez et passez des évaluations chronométrées sécurisées",
+  referrer: "strict-origin-when-cross-origin",
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: { index: false, follow: false },
+  },
 };
 
 export default function RootLayout({
@@ -19,6 +25,10 @@ export default function RootLayout({
     <html lang="fr">
       <body className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}>
         <Providers>{children}</Providers>
+        <footer className="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
+          © {new Date().getFullYear()} Online Quiz. Tous droits réservés. Toute reproduction,
+          distribution ou réutilisation non autorisée du contenu et du code est interdite.
+        </footer>
       </body>
     </html>
   );
