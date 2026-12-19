@@ -53,7 +53,7 @@ export default function RegisterPage() {
         return;
       }
 
-      router.push("/auth/login?registered=1");
+      router.push("/auth/login?verification=sent");
     } catch {
       setError("Erreur réseau");
       setLoading(false);
@@ -61,7 +61,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-slate-50">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#07070b] text-white">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <Link href="/" className="inline-flex items-center gap-2 font-bold text-xl text-indigo-700">
@@ -69,10 +69,10 @@ export default function RegisterPage() {
             Online Quiz
           </Link>
           <h1 className="mt-6 text-2xl font-bold">Créer un compte enseignant</h1>
-          <p className="text-slate-600 mt-1">Commencez à créer vos évaluations</p>
+          <p className="text-slate-400 mt-1">Commencez à créer vos évaluations</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white p-8 rounded-2xl shadow-sm border space-y-4">
+        <form onSubmit={handleSubmit} className="bg-[#101019] p-8 rounded-2xl shadow-[0_0_35px_rgba(34,211,238,.10)] border border-cyan-400/20 space-y-4">
           {error && (
             <div className="p-3 rounded-lg bg-red-50 text-red-700 text-sm">{error}</div>
           )}
@@ -84,7 +84,7 @@ export default function RegisterPage() {
                 required
                 value={form.firstName}
                 onChange={(e) => update("firstName", e.target.value)}
-                className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3 py-2 border border-slate-700 bg-[#090910] text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-400"
               />
             </div>
             <div>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
               <select
                 value={form.phoneCountry}
                 onChange={(e) => update("phoneCountry", e.target.value)}
-                className="px-2 py-2 border rounded-lg bg-white"
+                className="px-2 py-2 border rounded-lg bg-[#090910] text-white"
               >
                 <option value="+224">+224 (GN)</option>
                 <option value="+221">+221 (SN)</option>
@@ -158,7 +158,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
+            className="w-full py-2.5 bg-cyan-400 text-black font-semibold rounded-lg hover:bg-cyan-300 disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
           >
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Créer mon compte
