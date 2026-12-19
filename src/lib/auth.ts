@@ -15,17 +15,13 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null
 
         const email = credentials.email.trim().toLowerCase()
-        const user = await prisma.user.findUnique({
-          where: { email }
-        })
-
+        const user = await prisma.user.findUnique({ where: { email } })
         if (!user || !user.password) return null
 
         const isValid = await bcrypt.compare(credentials.password, user.password)
         if (!isValid) return null
+        if (!user.emailVerified) throw new Error("EMAIL_NOT_VERIFIED")
 
-        // Only the server-configured email can receive ADMIN privileges.
-        // Public registration always creates TEACHER accounts.
         const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
         const isConfiguredAdmin = Boolean(configuredAdminEmail) && email === configuredAdminEmail
         const role = isConfiguredAdmin ? "ADMIN" : user.role
@@ -40,9 +36,7 @@ export const authOptions: NextAuthOptions = {
     })
   ],
   session: { strategy: "jwt" },
-  pages: {
-    signIn: "/auth/login",
-  },
+  pages: { signIn: "/auth/login" },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
