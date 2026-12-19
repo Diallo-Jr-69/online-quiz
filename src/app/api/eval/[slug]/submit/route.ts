@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"
+import { prisma } from "@/lib/prisma"\nimport { logActivity } from "@/lib/activity"
 
 export async function POST(
   req: Request,
@@ -18,11 +18,11 @@ export async function POST(
     include: { questions: true },
   })
 
-  if (!evaluation) {
+  if (!evaluation || evaluation.isDeleted) {
     return NextResponse.json({ error: "Évaluation introuvable" }, { status: 404 })
   }
 
-  const attempt = await prisma.attempt.findUnique({
+  if (!evaluation.isActive) return NextResponse.json({ error: "Cette évaluation est suspendue." }, { status: 403 })\n\n  const attempt = await prisma.attempt.findUnique({
     where: {
       evaluationId_deviceId: {
         evaluationId: evaluation.id,
