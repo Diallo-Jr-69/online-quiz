@@ -34,3 +34,21 @@ table { border-collapse: collapse; }
   form .flex.gap-3 > select { max-width: 100%; }
   main { max-width: 100%; }
 }
+
+
+/* Global black / neon interface skin */
+:root { color-scheme: dark; }
+body { background: #07090e; color: #e2e8f0; }
+.bg-slate-50, .bg-gray-50 { background-color: #07090e !important; }
+.bg-white, .bg-slate-100 { background-color: #0e131d !important; }
+.text-slate-900, .text-gray-900 { color: #f1f5f9 !important; }
+.text-slate-800, .text-gray-800 { color: #e2e8f0 !important; }
+.text-slate-700, .text-gray-700 { color: #cbd5e1 !important; }
+.text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500 { color: #94a3b8 !important; }
+.text-indigo-700, .text-indigo-600 { color: #67e8f9 !important; }
+.bg-indigo-600 { background-color: #22d3ee !important; color: #020617 !important; }
+.bg-indigo-50 { background-color: rgba(34,211,238,.10) !important; }
+.border-slate-200, .border-slate-300, .border-gray-200 { border-color: rgba(34,211,238,.16) !important; }
+.shadow-sm { box-shadow: 0 8px 30px rgba(0,0,0,.22), 0 0 20px rgba(34,211,238,.035) !important; }
+input, select, textarea { color-scheme: dark; }
+::selection { background: rgba(34,211,238,.35); color: #fff; }
