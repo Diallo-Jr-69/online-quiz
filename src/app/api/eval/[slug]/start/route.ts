@@ -29,8 +29,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
         return { kind: "result" as const, attempt: existing, details };
       }
       if (existing) {
-        const ids: string[] = JSON.parse(existing.questionIds);
-        return { kind: "resume" as const, attempt: existing, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
+        // Rebind an unfinished attempt to the current browser so its final submission is accepted.
+        const resumed = existing.deviceId === deviceId ? existing : await tx.attempt.update({
+          where: { id: existing.id },
+          data: { deviceId, studentName: name, studentFirstName: firstName },
+        });
+        const ids: string[] = JSON.parse(resumed.questionIds);
+        return { kind: "resume" as const, attempt: resumed, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
       }
       const count = Math.min(evaluation.questionsPerStudent, evaluation.questions.length);
       const selected = [...evaluation.questions].sort(() => Math.random() - 0.5).slice(0, count);
