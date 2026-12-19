@@ -3,10 +3,11 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { generateSlug } from "@/lib/utils"
+import { logActivity } from "@/lib/activity"
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions)
-  if (!session?.user) {
+  if (!session?.user || (session.user as any).role !== "TEACHER") {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
   }
 
@@ -55,5 +56,5 @@ export async function POST(req: Request) {
     },
   })
 
-  return NextResponse.json({ id: evaluation.id, slug: evaluation.slug })
+  await logActivity(teacherId, "EVALUATION_CREATED", `${evaluation.title} · ${evaluation.slug}`)\n  return NextResponse.json({ id: evaluation.id, slug: evaluation.slug })
 }
