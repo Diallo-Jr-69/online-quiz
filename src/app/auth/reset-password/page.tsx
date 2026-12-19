@@ -1,0 +1,12 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+
+export default function ResetPasswordPage() {
+  const token = typeof window === "undefined" ? "" : new URLSearchParams(window.location.search).get("token") || "";
+  const [password,setPassword]=useState(""); const [confirm,setConfirm]=useState("");
+  const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [done,setDone]=useState(false); const [loading,setLoading]=useState(false);
+  async function submit(e:React.FormEvent){e.preventDefault();setError("");setMessage("");if(password!==confirm){setError("Les mots de passe ne correspondent pas.");return;}setLoading(true);try{const r=await fetch("/api/auth/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password})});const d=await r.json();if(!r.ok)throw new Error(d.error);setDone(true);setMessage("Mot de passe modifié. Toutes les sessions précédentes ont été révoquées.");}catch(e:any){setError(e.message||"Erreur");}finally{setLoading(false);}}
+  return <main className="min-h-screen bg-[#07070b] text-white flex items-center justify-center p-5"><form onSubmit={submit} className="w-full max-w-md rounded-2xl border border-cyan-400/20 bg-[#101019] p-8 shadow-[0_0_40px_rgba(34,211,238,.12)]"><p className="text-xs uppercase tracking-[.3em] text-cyan-300">Online Quiz</p><h1 className="mt-4 text-2xl font-bold">Nouveau mot de passe</h1>{!done&&<><input required minLength={10} maxLength={128} type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Nouveau mot de passe (10 caractères min.)" className="mt-6 w-full rounded-lg border border-slate-700 bg-black/40 px-4 py-3 text-white outline-none focus:border-cyan-300"/><input required type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="Confirmer le mot de passe" className="mt-3 w-full rounded-lg border border-slate-700 bg-black/40 px-4 py-3 text-white outline-none focus:border-cyan-300"/><button disabled={loading||!token} className="mt-5 w-full rounded-lg bg-cyan-300 py-3 font-semibold text-black disabled:opacity-50">{loading?"Modification...":"Modifier le mot de passe"}</button></>}{error&&<p className="mt-3 text-sm text-red-400">{error}</p>}{message&&<p className="mt-3 text-sm text-emerald-300">{message}</p>}{done&&<Link href="/auth/login" className="mt-5 block text-center text-cyan-300">Se connecter</Link>}</form></main>;
+}
