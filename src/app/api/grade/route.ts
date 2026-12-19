@@ -6,7 +6,7 @@ import { logActivity } from "@/lib/activity"
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions)
-  if (!session?.user) {
+  if (!session?.user || (session.user as any).role !== "TEACHER") {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
   }
 
