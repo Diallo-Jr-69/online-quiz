@@ -118,8 +118,18 @@ export default function StudentEvalPage() {
   }, [step, currentIdx, questions]);
 
 
+  const latestAnswers = useRef<Record<string, string>>({});
+  useEffect(() => { latestAnswers.current = answers; }, [answers]);
+
   useEffect(() => {
     if (step !== "quiz" || !attemptId || !deviceId) return;
+    const onExit = () => {
+      const payload = JSON.stringify({ deviceId, answers: latestAnswers.current, autoExit: true });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon(`/api/eval/${slug}/submit`, new Blob([payload], { type: "application/json" }));
+      }
+    };
+    window.addEventListener("pagehide", onExit);
     const beat = () => fetch("/api/student-presence", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -128,8 +138,11 @@ export default function StudentEvalPage() {
     }).catch(() => {});
     beat();
     const timer = window.setInterval(beat, 30000);
-    return () => window.clearInterval(timer);
-  }, [step, attemptId, deviceId]);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", onExit);
+    };
+  }, [step, attemptId, deviceId, slug]);
 
   async function startQuiz() {
     if (!form.name || !form.firstName || !form.matricule || !deviceId) return;
@@ -143,6 +156,11 @@ export default function StudentEvalPage() {
     if (!res.ok) {
       setErrorMsg(data.error || "Erreur");
       setStep("error");
+      return;
+    }
+    if (data.alreadyCompleted) {
+      setScore(data);
+      setStep("result");
       return;
     }
     setAttemptId(data.attemptId);
