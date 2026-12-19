@@ -16,6 +16,10 @@ export default function LoginPage() {
     e.preventDefault();setLoading(true);setError("");
     let deviceId = localStorage.getItem("onlinequiz_device_id");
     if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem("onlinequiz_device_id", deviceId); }
+    const statusResponse = await fetch("/api/auth/account-status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const accountStatus = await statusResponse.json().catch(() => ({}));
+    if (accountStatus.status === "SUSPENDED") { setLoading(false); setError("Votre compte est temporairement mis en pause par l’administrateur. Vos activités sont suspendues. Contactez l’administrateur pour rétablir votre accès."); return; }
+    if (accountStatus.status === "BANNED") { setLoading(false); setError("Votre compte a été bloqué par l’administrateur. Contactez le support."); return; }
     const res=await signIn("credentials",{email,password,deviceId,redirect:false});
     if(res?.error){setLoading(false);setError("Connexion refusée. Vérifiez vos identifiants et confirmez votre adresse email.");return;}
     const sessionResponse=await fetch("/api/auth/session",{cache:"no-store"});
