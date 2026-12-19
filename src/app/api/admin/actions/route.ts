@@ -17,6 +17,7 @@ export async function POST(req: Request) {
     if (["suspend_teacher", "restore_teacher", "ban_teacher"].includes(action)) {
       const teacher = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, status: true } });
       if (!teacher || teacher.role !== "TEACHER") return NextResponse.json({ error: "Enseignant introuvable." }, { status: 404 });
+      if (action === "restore_teacher" && teacher.status === "BANNED") return NextResponse.json({ error: "Un blocage définitif ne peut pas être levé depuis cette action." }, { status: 409 });
       const status = action === "suspend_teacher" ? "SUSPENDED" : action === "ban_teacher" ? "BANNED" : "ACTIVE";
       await prisma.user.update({ where: { id }, data: { status, authVersion: { increment: 1 } } });
       if (status !== "ACTIVE") await prisma.session.deleteMany({ where: { userId: id } });
