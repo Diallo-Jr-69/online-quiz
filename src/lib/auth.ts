@@ -24,11 +24,10 @@ export const authOptions: NextAuthOptions = {
         const isValid = await bcrypt.compare(credentials.password, user.password)
         if (!isValid) return null
 
-        // Only the email configured on the server can receive ADMIN privileges.
-        // The public registration endpoint always creates TEACHER accounts.
-        const isConfiguredAdmin =
-          Boolean(process.env.ADMIN_EMAIL) &&
-          email === process.env.ADMIN_EMAIL.trim().toLowerCase()
+        // Only the server-configured email can receive ADMIN privileges.
+        // Public registration always creates TEACHER accounts.
+        const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+        const isConfiguredAdmin = Boolean(configuredAdminEmail) && email === configuredAdminEmail
         const role = isConfiguredAdmin ? "ADMIN" : user.role
 
         return {
