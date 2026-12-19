@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/admin";
 import { logActivity } from "@/lib/activity";
 
 const schema = z.object({
-  action: z.enum(["suspend_teacher", "restore_teacher", "ban_teacher", "pause_evaluation", "resume_evaluation", "delete_evaluation"]),
+  action: z.enum(["suspend_teacher", "restore_teacher", "ban_teacher", "pause_evaluation", "resume_evaluation", "delete_evaluation", "delete_history"]),
   id: z.string().min(1).max(100),
 });
 
@@ -24,9 +24,9 @@ export async function POST(req: Request) {
       await logActivity((auth.session!.user as any).id, "ADMIN_" + action.toUpperCase(), id);
       return NextResponse.json({ success: true });
     }
-    const evaluation = await prisma.evaluation.findUnique({ where: { id }, select: { id: true } });
+    const evaluation = await prisma.evaluation.findUnique({ where: { id }, select: { id: true, title: true } });
     if (!evaluation) return NextResponse.json({ error: "Évaluation introuvable." }, { status: 404 });
-    const data = action === "pause_evaluation" ? { isActive: false } :
+    if (action === "delete_history") {\n      await logActivity((auth.session!.user as any).id, "ADMIN_DELETE_STUDENT_HISTORY", evaluation.title + " · suppression définitive des tentatives");\n      await prisma.$transaction([prisma.attempt.deleteMany({ where: { evaluationId: id } }), prisma.evaluation.update({ where: { id }, data: { isActive: false, isDeleted: true } })]);\n      return NextResponse.json({ success: true });\n    }\n    const data = action === "pause_evaluation" ? { isActive: false } :
       action === "resume_evaluation" ? { isActive: true, isDeleted: false } : { isActive: false, isDeleted: true };
     await prisma.evaluation.update({ where: { id }, data });
     await logActivity((auth.session!.user as any).id, "ADMIN_" + action.toUpperCase(), id);
