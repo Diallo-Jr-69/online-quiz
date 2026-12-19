@@ -8,7 +8,7 @@ export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
   const since = new Date(Date.now() - 2 * 60 * 1000);
-  const [users, onlineTeachers, onlineStudents, evaluations, attempts, teachers, recentActivity] = await Promise.all([
+  const [users, onlineTeachers, onlineStudents, evaluations, attempts, teachers, recentActivity, studentRecords] = await Promise.all([
     prisma.user.count(),
     prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),
     prisma.attempt.count({ where: { status: "IN_PROGRESS", lastSeenAt: { gte: since }, evaluation: { isActive: true, isDeleted: false } } }),
@@ -34,7 +34,11 @@ export async function GET() {
     prisma.activityLog.findMany({
       take: 50, orderBy: { createdAt: "desc" },
       include: { user: { select: { firstName: true, name: true, email: true } } }
+    }),
+    prisma.attempt.findMany({
+      take: 300, orderBy: { createdAt: "desc" },
+      select: { id: true, studentFirstName: true, studentName: true, matricule: true, score: true, maxScore: true, status: true, startedAt: true, finishedAt: true, evaluation: { select: { title: true, teacher: { select: { firstName: true, name: true } } } } }
     })
   ]);
-  return NextResponse.json({ stats: { users, online: onlineTeachers + onlineStudents, onlineTeachers, onlineStudents, evaluations, attempts }, teachers, recentActivity });
+  return NextResponse.json({ stats: { users, online: onlineTeachers + onlineStudents, onlineTeachers, onlineStudents, evaluations, attempts }, teachers, recentActivity, studentRecords });
 }
