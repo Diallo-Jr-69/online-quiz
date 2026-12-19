@@ -1,0 +1,355 @@
+"use client";
+
+import { useEffect, useState, useRef } from "react";
+import { useParams } from "next/navigation";
+import { Loader2, Clock, CheckCircle, XCircle, Download, AlertTriangle } from "lucide-react";
+import { formatTime } from "@/lib/utils";
+
+type Question = {
+  id: string;
+  type: string;
+  text: string;
+  options: string[] | null;
+  points: number;
+  timeLimit: number | null;
+};
+
+type EvaluationInfo = {
+  id: string;
+  title: string;
+  description: string | null;
+  startAt: string;
+  endAt: string;
+  totalDuration: number;
+  status: "not_started" | "open" | "closed";
+};
+
+export default function StudentEvalPage() {
+  const params = useParams();
+  const slug = params.slug as string;
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  const [step, setStep] = useState<"loading" | "info" | "form" | "waiting" | "quiz" | "result" | "error">("loading");
+  const [evalInfo, setEvalInfo] = useState<EvaluationInfo | null>(null);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [form, setForm] = useState({ name: "", firstName: "", matricule: "" });
+  const [deviceId, setDeviceId] = useState("");
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [currentIdx, setCurrentIdx] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [questionTimeLeft, setQuestionTimeLeft] = useState(0);
+  const [score, setScore] = useState<any>(null);
+  const [countdown, setCountdown] = useState(0);
+  const [pdfLoading, setPdfLoading] = useState(false);
+
+  useEffect(() => {
+    async function loadFp() {
+      try {
+        const FingerprintJS = (await import("@fingerprintjs/fingerprintjs")).default;
+        const fp = await FingerprintJS.load();
+        const result = await fp.get();
+        setDeviceId(result.visitorId);
+      } catch {
+        setDeviceId("fallback-" + Math.random().toString(36).slice(2));
+      }
+    }
+    loadFp();
+  }, []);
+
+  useEffect(() => {
+    if (!slug) return;
+    fetch(`/api/eval/${slug}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.error) {
+          setErrorMsg(data.error);
+          setStep("error");
+          return;
+        }
+        setEvalInfo(data);
+        if (data.status === "closed") {
+          setStep("error");
+          setErrorMsg("Cette évaluation est fermée.");
+        } else if (data.status === "not_started") {
+          setStep("waiting");
+          const diff = new Date(data.startAt).getTime() - Date.now();
+          setCountdown(Math.max(0, Math.floor(diff / 1000)));
+        } else {
+          setStep("form");
+        }
+      })
+      .catch(() => {
+        setErrorMsg("Impossible de charger l'évaluation");
+        setStep("error");
+      });
+  }, [slug]);
+
+  useEffect(() => {
+    if (step !== "waiting" || countdown <= 0) return;
+    const t = setInterval(() => {
+      setCountdown((c) => {
+        if (c <= 1) {
+          setStep("form");
+          return 0;
+        }
+        return c - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [step, countdown]);
+
+  useEffect(() => {
+    if (step !== "quiz" || questions.length === 0) return;
+    const q = questions[currentIdx];
+    if (!q?.timeLimit) return;
+    setQuestionTimeLeft(q.timeLimit);
+    const t = setInterval(() => {
+      setQuestionTimeLeft((prev) => {
+        if (prev <= 1) {
+          if (currentIdx < questions.length - 1) setCurrentIdx((i) => i + 1);
+          else submitQuiz();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, [step, currentIdx, questions]);
+
+  async function startQuiz() {
+    if (!form.name || !form.firstName || !form.matricule || !deviceId) return;
+    setStep("loading");
+    const res = await fetch(`/api/eval/${slug}/start`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...form, deviceId }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setErrorMsg(data.error || "Erreur");
+      setStep("error");
+      return;
+    }
+    setQuestions(data.questions);
+    setStep("quiz");
+  }
+
+  async function submitQuiz() {
+    setStep("loading");
+    const res = await fetch(`/api/eval/${slug}/submit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, answers }),
+    });
+    const data = await res.json();
+    if (data.score !== undefined) {
+      setScore(data);
+      setStep("result");
+    } else {
+      setErrorMsg(data.error || "Erreur de soumission");
+      setStep("error");
+    }
+  }
+
+  function nextQuestion() {
+    if (currentIdx < questions.length - 1) setCurrentIdx((i) => i + 1);
+    else submitQuiz();
+  }
+
+  async function downloadPdf() {
+    if (!score) return;
+    setPdfLoading(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF();
+      const margin = 15;
+      let y = 20;
+      doc.setFontSize(18);
+      doc.text(score.evaluationTitle || "Fiche d'évaluation", margin, y);
+      y += 12;
+      doc.setFontSize(11);
+      doc.text(`Étudiant : ${score.student.firstName} ${score.student.name}`, margin, y);
+      y += 7;
+      doc.text(`Matricule : ${score.student.matricule}`, margin, y);
+      y += 7;
+      doc.text(`Note : ${score.score} / ${score.max}`, margin, y);
+      y += 12;
+      doc.setFontSize(10);
+      score.details.forEach((d: any, i: number) => {
+        if (y > 270) { doc.addPage(); y = 20; }
+        doc.setFont("helvetica", "bold");
+        doc.text(`Q${i + 1}. ${d.questionText.substring(0, 80)}${d.questionText.length > 80 ? "..." : ""}`, margin, y);
+        y += 6;
+        doc.setFont("helvetica", "normal");
+        doc.text(`Réponse : ${d.studentAnswer || "(vide)"}`, margin, y);
+        y += 5;
+        const status = d.isCorrect === true ? `Correct (+${d.pointsAwarded})` : d.isCorrect === false ? `Incorrect (0/${d.maxPoints})` : `En attente (0/${d.maxPoints})`;
+        doc.text(status, margin, y);
+        y += 10;
+      });
+      doc.save(`fiche-${score.student.matricule || "evaluation"}.pdf`);
+    } catch (e) {
+      console.error(e);
+      alert("Erreur lors de la génération du PDF");
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
+  if (step === "loading") {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+      </div>
+    );
+  }
+
+  if (step === "error") {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
+          <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <h1 className="text-xl font-bold mb-2">Impossible de continuer</h1>
+          <p className="text-slate-600">{errorMsg}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === "waiting" && evalInfo) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
+          <Clock className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <h1 className="text-xl font-bold mb-2">{evalInfo.title}</h1>
+          <p className="text-slate-600 mb-6">L&apos;évaluation n&apos;a pas encore commencé</p>
+          <div className="text-4xl font-mono font-bold text-indigo-600">{formatTime(countdown)}</div>
+          <p className="text-sm text-slate-500 mt-2">Temps restant avant le début</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === "form" && evalInfo) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4 py-12">
+        <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md w-full">
+          <h1 className="text-xl font-bold mb-1">{evalInfo.title}</h1>
+          {evalInfo.description && <p className="text-slate-600 text-sm mb-6">{evalInfo.description}</p>}
+          <div className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">Prénom</label>
+              <input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Nom</label>
+              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">Matricule</label>
+              <input value={form.matricule} onChange={(e) => setForm({ ...form, matricule: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+            </div>
+            <button onClick={startQuiz} disabled={!form.name || !form.firstName || !form.matricule} className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
+              Commencer l&apos;évaluation
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (step === "quiz" && questions.length > 0) {
+    const q = questions[currentIdx];
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <header className="bg-white border-b sticky top-0 z-40 px-4 py-3">
+          <div className="max-w-3xl mx-auto flex items-center justify-between">
+            <span className="font-medium">Question {currentIdx + 1} / {questions.length}</span>
+            {q.timeLimit && (
+              <span className={`flex items-center gap-1 font-mono text-sm ${questionTimeLeft < 30 ? "text-red-600" : ""}`}>
+                <Clock className="w-4 h-4" />
+                {formatTime(questionTimeLeft)}
+              </span>
+            )}
+          </div>
+        </header>
+        <main className="max-w-3xl mx-auto px-4 py-8">
+          <div className="bg-white rounded-2xl border p-6 shadow-sm">
+            <p className="text-lg font-medium mb-6">{q.text}</p>
+            {(q.type === "QCM" || q.type === "SELECT") ? (
+              <div className="space-y-3">
+                {(q.options || []).map((opt, i) => (
+                  <label key={i} className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${answers[q.id] === opt ? "border-indigo-500 bg-indigo-50" : "hover:bg-slate-50"}`}>
+                    <input type="radio" name={q.id} checked={answers[q.id] === opt} onChange={() => setAnswers({ ...answers, [q.id]: opt })} className="text-indigo-600" />
+                    <span>{opt}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <textarea value={answers[q.id] || ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} rows={5} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Votre réponse..." />
+            )}
+            <div className="mt-8 flex justify-end">
+              <button onClick={nextQuestion} className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
+                {currentIdx < questions.length - 1 ? "Question suivante" : "Terminer"}
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (step === "result" && score) {
+    return (
+      <div className="min-h-screen bg-slate-50 py-12 px-4">
+        <div className="max-w-2xl mx-auto">
+          <div ref={resultRef} className="bg-white rounded-2xl border shadow-sm p-8">
+            <div className="text-center mb-6">
+              <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
+              <h1 className="text-xl font-bold">Évaluation terminée</h1>
+              <p className="text-slate-600">{score.evaluationTitle}</p>
+            </div>
+            <div className="bg-indigo-50 rounded-xl p-6 text-center mb-8">
+              <p className="text-sm text-indigo-700 mb-1">Votre note</p>
+              <p className="text-4xl font-bold text-indigo-700">{score.score} <span className="text-2xl font-normal">/ {score.max}</span></p>
+              {score.details.some((d: any) => d.isCorrect === null) && (
+                <p className="text-xs text-amber-700 mt-2 flex items-center justify-center gap-1">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  Certaines questions ouvertes sont en attente de correction
+                </p>
+              )}
+            </div>
+            <div className="mb-6 text-sm text-slate-600 space-y-1">
+              <p><strong>Étudiant :</strong> {score.student.firstName} {score.student.name}</p>
+              <p><strong>Matricule :</strong> {score.student.matricule}</p>
+            </div>
+            <h2 className="font-semibold mb-4">Détail des réponses</h2>
+            <div className="space-y-4">
+              {score.details.map((d: any, i: number) => (
+                <div key={d.questionId} className={`p-4 rounded-xl border ${d.isCorrect === true ? "border-green-200 bg-green-50/50" : d.isCorrect === false ? "border-red-200 bg-red-50/50" : "border-amber-200 bg-amber-50/50"}`}>
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <p className="font-medium text-sm">Q{i + 1}. {d.questionText}</p>
+                    <span className="text-xs font-medium whitespace-nowrap">
+                      {d.isCorrect === true && <span className="text-green-700">+{d.pointsAwarded} pt</span>}
+                      {d.isCorrect === false && <span className="text-red-700">0 / {d.maxPoints}</span>}
+                      {d.isCorrect === null && <span className="text-amber-700">En attente</span>}
+                    </span>
+                  </div>
+                  <p className="text-sm text-slate-600"><span className="font-medium">Votre réponse :</span> {d.studentAnswer || <em className="text-slate-400">(vide)</em>}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-6 flex justify-center">
+            <button onClick={downloadPdf} disabled={pdfLoading} className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 disabled:opacity-60">
+              {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              Télécharger la fiche en PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return null;
+}
