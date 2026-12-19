@@ -56,5 +56,6 @@ export async function POST(req: Request) {
     },
   })
 
-  await logActivity(teacherId, "EVALUATION_CREATED", `${evaluation.title} · ${evaluation.slug}`)\n  return NextResponse.json({ id: evaluation.id, slug: evaluation.slug })
+  await logActivity(teacherId, "EVALUATION_CREATED", `${evaluation.title} · ${evaluation.slug}`)
+  return NextResponse.json({ id: evaluation.id, slug: evaluation.slug })
 }
