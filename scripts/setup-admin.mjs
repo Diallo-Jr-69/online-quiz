@@ -1,4 +1,4 @@
-import { createHash, pbkdf2Sync, randomBytes } from "node:crypto";
+import { pbkdf2Sync, randomBytes } from "node:crypto";
 import { stdin, stdout } from "node:process";
 
 const iterations = 310_000;
@@ -58,12 +58,12 @@ try {
   const derived = pbkdf2Sync(password, salt, iterations, 32, "sha256");
   const passwordHash = `pbkdf2$${iterations}$${salt.toString("hex")}$${derived.toString("hex")}`;
 
-  stdout.write("\\nAjoute ces deux variables dans Vercel > Project Settings > Environment Variables.\\n");
+  stdout.write("\nAjoute ces deux variables dans Vercel > Project Settings > Environment Variables.\\n");
   stdout.write("ADMIN_PANEL_PASSWORD_HASH=" + passwordHash + "\n");
   stdout.write("ADMIN_PANEL_COOKIE_SECRET=" + cookieSecret + "\n");
-  stdout.write("\\nCoche Production (et Preview si nécessaire), sauvegarde, puis redéploie.\\n");
+  stdout.write("\nCoche Production (et Preview si nécessaire), sauvegarde, puis redéploie.\\n");
   stdout.write("Ne partage pas ces valeurs et ne les ajoute jamais au dépôt Git.\\n");
 } catch (error) {
-  console.error("\\nErreur : " + error.message);
+  console.error("\nErreur : " + error.message);
   process.exitCode = 1;
 }
