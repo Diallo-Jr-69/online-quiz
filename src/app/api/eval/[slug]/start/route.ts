@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"\nimport { logActivity } from "@/lib/activity"
+import { prisma } from "@/lib/prisma"
+import { logActivity } from "@/lib/activity"
 
 export async function POST(
   req: Request,
@@ -22,7 +23,9 @@ export async function POST(
     return NextResponse.json({ error: "Évaluation introuvable" }, { status: 404 })
   }
 
-  if (!evaluation.isActive) return NextResponse.json({ error: "Cette évaluation est suspendue." }, { status: 403 })\n\n  const now = new Date()
+  if (!evaluation.isActive) return NextResponse.json({ error: "Cette évaluation est suspendue." }, { status: 403 })
+
+  const now = new Date()
   if (now < evaluation.startAt) {
     return NextResponse.json({ error: "L'évaluation n'a pas encore commencé" }, { status: 403 })
   }
@@ -68,7 +71,9 @@ export async function POST(
     })
   }
 
-  await logActivity(null, "STUDENT_STARTED_EVALUATION", `${firstName} ${name} · ${matricule} · ${evaluation.title}`)\n\n  const questionsForStudent = selected.map((q) => ({
+  await logActivity(null, "STUDENT_STARTED_EVALUATION", `${firstName} ${name} · ${matricule} · ${evaluation.title}`)
+
+  const questionsForStudent = selected.map((q) => ({
     id: q.id,
     type: q.type,
     text: q.text,
