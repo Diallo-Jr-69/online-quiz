@@ -29,4 +29,8 @@ table { border-collapse: collapse; }
 @media (max-width: 640px) {
   .mobile-stack { flex-direction: column; align-items: stretch; }
   .mobile-full { width: 100%; }
+  .grid.grid-cols-2, .grid.grid-cols-3 { grid-template-columns: minmax(0, 1fr); }
+  form .flex.gap-3 { flex-wrap: wrap; }
+  form .flex.gap-3 > select { max-width: 100%; }
+  main { max-width: 100%; }
 }
