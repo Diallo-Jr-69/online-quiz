@@ -21,20 +21,20 @@ export async function POST(req: Request) {
       const status = action === "suspend_teacher" ? "SUSPENDED" : action === "ban_teacher" ? "BANNED" : "ACTIVE";
       await prisma.user.update({ where: { id }, data: { status, authVersion: { increment: 1 } } });
       if (status !== "ACTIVE") await prisma.session.deleteMany({ where: { userId: id } });
-      await logActivity((auth.session!.user as any).id, "ADMIN_" + action.toUpperCase(), id);
+      await logActivity(null, "ADMIN_" + action.toUpperCase(), id);
       return NextResponse.json({ success: true });
     }
     const evaluation = await prisma.evaluation.findUnique({ where: { id }, select: { id: true, title: true } });
     if (!evaluation) return NextResponse.json({ error: "Évaluation introuvable." }, { status: 404 });
     if (action === "delete_history") {
-      await logActivity((auth.session!.user as any).id, "ADMIN_DELETE_STUDENT_HISTORY", evaluation.title + " · suppression définitive des tentatives");
+      await logActivity(null, "ADMIN_DELETE_STUDENT_HISTORY", evaluation.title + " · suppression définitive des tentatives");
       await prisma.$transaction([prisma.attempt.deleteMany({ where: { evaluationId: id } }), prisma.evaluation.update({ where: { id }, data: { isActive: false, isDeleted: true } })]);
       return NextResponse.json({ success: true });
     }
     const data = action === "pause_evaluation" ? { isActive: false } :
       action === "resume_evaluation" ? { isActive: true, isDeleted: false } : { isActive: false, isDeleted: true };
     await prisma.evaluation.update({ where: { id }, data });
-    await logActivity((auth.session!.user as any).id, "ADMIN_" + action.toUpperCase(), id);
+    await logActivity(null, "ADMIN_" + action.toUpperCase(), id);
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Action impossible." }, { status: 400 });
