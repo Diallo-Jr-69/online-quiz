@@ -10,13 +10,13 @@ export async function GET(
     where: { slug },
   })
 
-  if (!evaluation) {
+  if (!evaluation || evaluation.isDeleted) {
     return NextResponse.json({ error: "Évaluation introuvable" }, { status: 404 })
   }
 
   const now = new Date()
   let status: "not_started" | "open" | "closed" = "open"
-  if (now < evaluation.startAt) status = "not_started"
+  if (!evaluation.isActive) status = "closed"\n  else if (now < evaluation.startAt) status = "not_started"
   else if (now > evaluation.endAt) status = "closed"
 
   return NextResponse.json({
