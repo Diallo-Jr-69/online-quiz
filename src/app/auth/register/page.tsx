@@ -31,8 +31,8 @@ export default function RegisterPage() {
       setError("Les mots de passe ne correspondent pas");
       return;
     }
-    if (form.password.length < 6) {
-      setError("Le mot de passe doit contenir au moins 6 caractères");
+    if (form.password.length < 10) {
+      setError("Le mot de passe doit contenir au moins 10 caractères");
       return;
     }
 
