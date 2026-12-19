@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Activity, Users, ClipboardList, ShieldCheck, RefreshCw, LockKeyhole, Pause, Play, Ban, RotateCcw, Trash2, LogOut } from "lucide-react";
+
+type Payload = {
+  stats: { users: number; online: number; evaluations: number; attempts: number };
+  teachers: any[];
+  recentActivity: any[];
+};
+
+export default function AdminConsole({ email }: { email: string }) {
+  const [data,setData]=useState<Payload|null>(null);
+  const [password,setPassword]=useState("");
+  const [unlocked,setUnlocked]=useState(false);
+  const [loading,setLoading]=useState(false);
+  const [error,setError]=useState("");
+  const [busy,setBusy]=useState("");
+  const [notice,setNotice]=useState("");
+
+  async function load(){
+    setLoading(true);setError("");
+    try{const r=await fetch("/api/admin/overview",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Chargement impossible");setData(d);}
+    catch(e:any){setError(e.message||"Erreur");}finally{setLoading(false);}
+  }
+  async function unlock(e:React.FormEvent){
+    e.preventDefault();setLoading(true);setError("");
+    try{const r=await fetch("/api/admin/unlock",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Accès refusé");setUnlocked(true);setPassword("");await load();}
+    catch(e:any){setError(e.message||"Mot de passe incorrect");}finally{setLoading(false);}
+  }
+  async function action(actionName:string,id:string){
+    const labels:any={suspend_teacher:"Suspendre temporairement cet enseignant ?",restore_teacher:"Rétablir l'accès de cet enseignant ?",ban_teacher:"Bloquer définitivement cet enseignant ?",pause_evaluation:"Mettre cette évaluation en pause ?",resume_evaluation:"Réactiver cette évaluation ?",delete_evaluation:"Archiver cette évaluation ? Son historique sera conservé."};
+    if(!window.confirm(labels[actionName]||"Confirmer cette action ?"))return;
+    setBusy(id+actionName);setNotice("");setError("");
+    try{const r=await fetch("/api/admin/actions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:actionName,id})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Action impossible");setNotice("Modification enregistrée.");await load();}
+    catch(e:any){setError(e.message||"Erreur");}finally{setBusy("");}
+  }
+
+  if(!unlocked)return <main className="min-h-screen bg-[#06070b] text-white flex items-center justify-center p-5"><form onSubmit={unlock} className="w-full max-w-md rounded-3xl border border-cyan-400/30 bg-[#10141e] p-8 shadow-[0_0_55px_rgba(34,211,238,.12)]"><div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-300/10 text-cyan-300"><LockKeyhole/></div><p className="text-xs uppercase tracking-[.3em] text-cyan-300">Online Quiz · sécurité renforcée</p><h1 className="mt-3 text-2xl font-bold">Accès administrateur</h1><p className="mt-2 text-sm text-slate-400">Connecté en tant que {email}. Saisissez le mot de passe administrateur supplémentaire.</p><input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mot de passe administrateur" className="mt-6 w-full rounded-xl border border-slate-700 bg-black/40 px-4 py-3 outline-none focus:border-cyan-300"/>{error&&<p className="mt-3 text-sm text-rose-400">{error}</p>}<button disabled={loading} className="mt-5 w-full rounded-xl bg-cyan-300 py-3 font-bold text-slate-950 disabled:opacity-50">{loading?"Vérification...":"Déverrouiller la console"}</button><p className="mt-4 text-xs text-slate-500">La session d'administration renforcée expire automatiquement après 15 minutes.</p></form></main>;
+
+  return <main className="min-h-screen bg-[#06070b] text-slate-100">
+    <header className="sticky top-0 z-20 border-b border-cyan-400/15 bg-[#090c13]/95 backdrop-blur"><div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4"><div className="flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-xl border border-cyan-300/30 bg-cyan-300/10 text-cyan-300"><ShieldCheck/></div><div><p className="font-bold tracking-wide">ONLINE QUIZ <span className="text-cyan-300">/ ADMIN</span></p><p className="text-xs text-slate-500">Console de supervision sécurisée</p></div></div><div className="flex items-center gap-3"><span className="hidden text-xs text-slate-400 sm:block">{email}</span><button onClick={load} className="rounded-lg border border-slate-700 p-2 text-cyan-300"><RefreshCw size={17}/></button><a href="/api/auth/signout" className="rounded-lg border border-slate-700 p-2 text-slate-400"><LogOut size={17}/></a></div></div></header>
+    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8">
+      {error&&<div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm text-rose-300">{error}</div>}
+      {notice&&<div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-300">{notice}</div>}
+      <section><p className="text-xs font-bold uppercase tracking-[.3em] text-cyan-300">Vue générale</p><h1 className="mt-2 text-3xl font-bold">Centre de contrôle</h1><p className="mt-2 text-sm text-slate-400">Activité des enseignants, évaluations, participants et résultats.</p></section>
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[
+        ["Comptes",data?.stats.users??"—",Users],["En ligne (2 min)",data?.stats.online??"—",Activity],["Évaluations",data?.stats.evaluations??"—",ClipboardList],["Participations",data?.stats.attempts??"—",ShieldCheck]
+      ].map(([label,value,Icon]:any)=><div key={label} className="rounded-2xl border border-cyan-400/15 bg-gradient-to-br from-[#111a26] to-[#0b0e15] p-5 shadow-[0_0_28px_rgba(34,211,238,.05)]"><div className="flex items-center justify-between"><span className="text-sm text-slate-400">{label}</span><Icon className="text-cyan-300" size={20}/></div><p className="mt-3 text-3xl font-bold">{value}</p></div>)}</section>
+      <section className="space-y-4"><div className="flex items-center justify-between"><h2 className="text-xl font-bold">Enseignants et évaluations</h2><span className="text-xs text-slate-500">{data?.teachers.length??0} compte(s)</span></div>
+      {data?.teachers.map((teacher:any)=><article key={teacher.id} className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#0d111a]">
+        <div className="flex flex-col gap-3 border-b border-slate-800 p-5 lg:flex-row lg:items-center lg:justify-between"><div><h3 className="font-bold">{teacher.firstName} {teacher.name}</h3><p className="mt-1 text-sm text-slate-400">{teacher.email} · {teacher.phone||"Téléphone non renseigné"}</p><p className="mt-1 text-xs text-slate-500">Inscrit le {new Date(teacher.createdAt).toLocaleString("fr-FR")} · État : <span className={teacher.status==="ACTIVE"?"text-emerald-300":"text-rose-300"}>{teacher.status}</span></p></div><div className="flex flex-wrap gap-2">{teacher.status==="ACTIVE"?<><button disabled={!!busy} onClick={()=>action("suspend_teacher",teacher.id)} className="rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-300"><Pause size={14} className="mr-1 inline"/>Suspendre</button><button disabled={!!busy} onClick={()=>action("ban_teacher",teacher.id)} className="rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300"><Ban size={14} className="mr-1 inline"/>Bloquer définitivement</button></>:<button disabled={!!busy||teacher.status==="BANNED"} onClick={()=>action("restore_teacher",teacher.id)} className="rounded-lg border border-emerald-400/30 px-3 py-2 text-xs text-emerald-300"><RotateCcw size={14} className="mr-1 inline"/>Rétablir</button>}</div></div>
+        <div className="space-y-3 p-4">{teacher.evaluations.length===0&&<p className="text-sm text-slate-500">Aucune évaluation active ou archivée.</p>}{teacher.evaluations.map((ev:any)=><div key={ev.id} className="rounded-xl border border-slate-800 bg-black/20 p-4"><div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between"><div><h4 className="font-semibold text-cyan-100">{ev.title}</h4><p className="mt-1 text-xs text-slate-500">{ev.level||"Niveau non précisé"} · {ev._count.attempts} étudiant(s) · {ev.isActive?"Active":"En pause"}</p></div><div className="flex flex-wrap gap-2">{ev.isActive?<button onClick={()=>action("pause_evaluation",ev.id)} className="rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-300"><Pause size={13} className="mr-1 inline"/>Pause</button>:<button onClick={()=>action("resume_evaluation",ev.id)} className="rounded-lg border border-emerald-400/30 px-3 py-2 text-xs text-emerald-300"><Play size={13} className="mr-1 inline"/>Réactiver</button>}<button onClick={()=>action("delete_evaluation",ev.id)} className="rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300"><Trash2 size={13} className="mr-1 inline"/>Archiver</button></div></div>
+        {ev.attempts.length>0&&<div className="mt-4 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="text-slate-500"><tr><th className="pb-2">Étudiant</th><th className="pb-2">Matricule</th><th className="pb-2">Note</th><th className="pb-2">État</th><th className="pb-2">Date</th></tr></thead><tbody>{ev.attempts.map((a:any)=><tr key={a.id} className="border-t border-slate-800"><td className="py-2">{a.studentFirstName} {a.studentName}</td><td className="py-2 font-mono">{a.matricule}</td><td className="py-2">{a.score===null?"—":`${a.score} / ${a.maxScore??"?"}`}</td><td className="py-2">{a.status}</td><td className="py-2">{a.finishedAt?new Date(a.finishedAt).toLocaleString("fr-FR"):"En cours"}</td></tr>)}</tbody></table></div>}</div>)}</div>
+      </article>)}</section>
+      <section className="rounded-2xl border border-slate-800 bg-[#0d111a] p-5"><h2 className="mb-4 text-xl font-bold">Journal des activités récentes</h2><div className="divide-y divide-slate-800">{data?.recentActivity.map((a:any)=><div key={a.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">{a.type}</p><p className="text-xs text-slate-500">{a.user? a.user.firstName+" "+a.user.name+" · "+a.user.email : "Système / compte supprimé"} {a.details? "· "+a.details:""}</p></div><time className="text-xs text-slate-500">{new Date(a.createdAt).toLocaleString("fr-FR")}</time></div>)}</div></section>
+      <p className="text-center text-xs text-slate-600">Présence calculée sur les deux dernières minutes via un signal périodique. Les étudiants sont identifiés par les informations de leurs tentatives d'évaluation.</p>
+    </div>
+  </main>;
+}
