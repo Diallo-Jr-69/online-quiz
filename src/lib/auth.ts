@@ -1,7 +1,10 @@
 import { NextAuthOptions } from "next-auth"
 import CredentialsProvider from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
+import { createHash } from "node:crypto"
 import { prisma } from "./prisma"
+import { sendGmail } from "./gmail"
+import { logActivity } from "./activity"
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -11,27 +14,48 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" }
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null
-
         const email = credentials.email.trim().toLowerCase()
         const user = await prisma.user.findUnique({ where: { email } })
-        if (!user || !user.password) return null
-
-        const isValid = await bcrypt.compare(credentials.password, user.password)
-        if (!isValid) return null
+        if (!user || !user.password || user.status !== "ACTIVE") return null
+        if (!(await bcrypt.compare(credentials.password, user.password))) return null
         if (!user.emailVerified) throw new Error("EMAIL_NOT_VERIFIED")
 
         const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
         const isConfiguredAdmin = Boolean(configuredAdminEmail) && email === configuredAdminEmail
         const role = isConfiguredAdmin ? "ADMIN" : user.role
 
+        const ua = req.headers?.["user-agent"] || "Navigateur inconnu"
+        const deviceHash = createHash("sha256").update(ua).digest("hex")
+        const label = ua.slice(0, 180)
+        const knownDevice = await prisma.loginDevice.findUnique({
+          where: { userId_deviceHash: { userId: user.id, deviceHash } }
+        })
+        await prisma.loginDevice.upsert({
+          where: { userId_deviceHash: { userId: user.id, deviceHash } },
+          create: { userId: user.id, deviceHash, label, lastSeenAt: new Date() },
+          update: { label, lastSeenAt: new Date(), revokedAt: null }
+        })
+        if (!knownDevice || knownDevice.revokedAt) {
+          try {
+            await sendGmail(
+              user.email,
+              "Nouvelle connexion à votre compte Online Quiz",
+              `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111"><h2>Nouvelle connexion détectée</h2><p>Une connexion à votre compte Online Quiz vient d'être effectuée depuis un appareil ou navigateur qui n'avait pas encore été reconnu.</p><p><b>Appareil / navigateur :</b> ${label.replace(/[<>&"]/g, "")}</p><p>Si vous ne reconnaissez pas cette activité, changez immédiatement votre mot de passe et contactez l'administrateur.</p></div>`
+            )
+          } catch (error) {
+            console.error("New-device notification failed:", error)
+          }
+        }
+        await logActivity(user.id, "LOGIN", knownDevice ? "Connexion depuis un appareil reconnu" : "Nouvel appareil ou navigateur")
         return {
           id: user.id,
           email: user.email,
           name: `${user.firstName} ${user.name}`,
           role,
-        }
+          authVersion: user.authVersion,
+        } as any
       }
     })
   ],
@@ -42,6 +66,17 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.role = (user as any).role
         token.id = user.id
+        token.authVersion = (user as any).authVersion
+      } else if (token.id) {
+        const current = await prisma.user.findUnique({
+          where: { id: String(token.id) },
+          select: { status: true, authVersion: true }
+        })
+        if (!current || current.status !== "ACTIVE" || current.authVersion !== token.authVersion) {
+          token.role = "REVOKED"
+          token.email = undefined
+          token.name = undefined
+        }
       }
       return token
     },
