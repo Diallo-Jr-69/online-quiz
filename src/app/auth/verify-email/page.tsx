@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 
 export default function VerifyEmailPage() {
-  const params = useSearchParams();
   const [message, setMessage] = useState("Vérification de votre adresse email...");
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    const token = params.get("token");
+    const token = new URLSearchParams(window.location.search).get("token");
     if (!token) { setMessage("Lien de vérification manquant."); return; }
     fetch("/api/auth/verify-email", {
       method: "POST",
@@ -22,7 +20,7 @@ export default function VerifyEmailPage() {
       setDone(true);
       setMessage("Adresse email confirmée. Vous pouvez maintenant vous connecter.");
     }).catch((e) => setMessage(e.message));
-  }, [params]);
+  }, []);
 
   return <main className="min-h-screen bg-[#07070b] text-white flex items-center justify-center p-6">
     <section className="w-full max-w-md rounded-2xl border border-cyan-400/30 bg-[#101019] p-8 text-center shadow-[0_0_35px_rgba(34,211,238,.12)]">
