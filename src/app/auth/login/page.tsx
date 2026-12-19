@@ -14,7 +14,9 @@ export default function LoginPage() {
 
   async function handleSubmit(e:React.FormEvent){
     e.preventDefault();setLoading(true);setError("");
-    let deviceId = localStorage.getItem("onlinequiz_device_id");\n    if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem("onlinequiz_device_id", deviceId); }\n    const res=await signIn("credentials",{email,password,deviceId,redirect:false});
+    let deviceId = localStorage.getItem("onlinequiz_device_id");
+    if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem("onlinequiz_device_id", deviceId); }
+    const res=await signIn("credentials",{email,password,deviceId,redirect:false});
     if(res?.error){setLoading(false);setError("Connexion refusée. Vérifiez vos identifiants et confirmez votre adresse email.");return;}
     const sessionResponse=await fetch("/api/auth/session",{cache:"no-store"});
     const session=await sessionResponse.json();setLoading(false);
