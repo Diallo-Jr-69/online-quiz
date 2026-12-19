@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { logActivity } from "@/lib/activity";
 
 export async function POST(req: Request) {
   try {
@@ -19,6 +20,7 @@ export async function POST(req: Request) {
       where: { id: user.id },
       data: { emailVerified: new Date(), emailVerificationTokenHash: null, emailVerificationExpires: null },
     });
+    await logActivity(user.id, "EMAIL_VERIFIED", "Adresse email confirmée");
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json({ error: "Vérification impossible." }, { status: 400 });
