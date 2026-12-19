@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -24,7 +25,7 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}>
-        <Providers>{children}</Providers>
+        <Providers>{children}<PresenceHeartbeat /></Providers>
         <footer className="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} Online Quiz. Tous droits réservés. Toute reproduction,
           distribution ou réutilisation non autorisée du contenu et du code est interdite.
