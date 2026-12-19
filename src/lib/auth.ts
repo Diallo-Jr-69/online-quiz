@@ -12,7 +12,8 @@ export const authOptions: NextAuthOptions = {
       name: "credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
+        deviceId: { label: "Device ID", type: "text" }
       },
       async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null
