@@ -8,9 +8,9 @@ export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
   const since = new Date(Date.now() - 2 * 60 * 1000);
-  const [users, online, evaluations, attempts, teachers, recentActivity] = await Promise.all([
+  const [users, onlineTeachers, onlineStudents, evaluations, attempts, teachers, recentActivity] = await Promise.all([
     prisma.user.count(),
-    prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),
+    prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),\n    prisma.attempt.count({ where: { status: "IN_PROGRESS", lastSeenAt: { gte: since }, evaluation: { isActive: true, isDeleted: false } } }),
     prisma.evaluation.count({ where: { isDeleted: false } }),
     prisma.attempt.count(),
     prisma.user.findMany({
@@ -35,5 +35,5 @@ export async function GET() {
       include: { user: { select: { firstName: true, name: true, email: true } } }
     })
   ]);
-  return NextResponse.json({ stats: { users, online, evaluations, attempts }, teachers, recentActivity });
+  return NextResponse.json({ stats: { users, online: onlineTeachers + onlineStudents, onlineTeachers, onlineStudents, evaluations, attempts }, teachers, recentActivity });
 }
