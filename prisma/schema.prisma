@@ -1,0 +1,123 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String       @id @default(cuid())
+  name          String
+  firstName     String
+  email         String       @unique
+  password      String?
+  phone         String?
+  phoneCountry  String?
+  role          String       @default("TEACHER")
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  evaluations   Evaluation[]
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Evaluation {
+  id              String     @id @default(cuid())
+  slug            String     @unique
+  title           String
+  description     String?
+  level           String?
+  questionsPerStudent Int    @default(10)
+  totalDuration   Int
+  startAt         DateTime
+  endAt           DateTime
+  isActive        Boolean    @default(true)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  teacherId       String
+  teacher         User       @relation(fields: [teacherId], references: [id])
+  questions       Question[]
+  attempts        Attempt[]
+}
+
+model Question {
+  id            String     @id @default(cuid())
+  evaluationId  String
+  evaluation    Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  type          String
+  text          String
+  options       String?
+  correctAnswer String?
+  points        Float      @default(1)
+  timeLimit     Int?
+  order         Int        @default(0)
+  createdAt     DateTime   @default(now())
+  answers       Answer[]
+}
+
+model Attempt {
+  id              String     @id @default(cuid())
+  evaluationId    String
+  evaluation      Evaluation @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  studentName     String
+  studentFirstName String
+  matricule       String
+  deviceId        String
+  startedAt       DateTime   @default(now())
+  finishedAt      DateTime?
+  timeSpent       Int?
+  leftEarly       Boolean    @default(false)
+  score           Float?
+  maxScore        Float?
+  status          String     @default("IN_PROGRESS")
+  questionIds     String
+  createdAt       DateTime   @default(now())
+  answers         Answer[]
+
+  @@unique([evaluationId, deviceId])
+  @@index([evaluationId, matricule])
+}
+
+model Answer {
+  id            String   @id @default(cuid())
+  attemptId     String
+  attempt       Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  questionId    String
+  question      Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  studentAnswer String?
+  isCorrect     Boolean?
+  pointsAwarded Float?
+  gradedByTeacher Boolean @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
