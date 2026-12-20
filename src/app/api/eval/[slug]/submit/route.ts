@@ -51,7 +51,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
     const details = result.saved.map(a => ({
       questionId: a.questionId, questionText: a.question.text, type: a.question.type,
-      studentAnswer: a.studentAnswer, isCorrect: a.isCorrect, pointsAwarded: a.pointsAwarded,
+      expectedAnswer: a.question.correctAnswer, studentAnswer: a.studentAnswer, isCorrect: a.isCorrect, pointsAwarded: a.pointsAwarded,
       maxPoints: a.question.points, gradedByTeacher: a.gradedByTeacher,
     }));
     await logActivity(null, "STUDENT_SUBMITTED_EVALUATION", result.attempt.studentFirstName + " " + result.attempt.studentName + " · " + result.attempt.matricule + " · " + evaluation.title + " · Note " + (result.attempt.score ?? 0) + "/" + (result.attempt.maxScore ?? 0));
