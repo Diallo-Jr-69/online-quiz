@@ -84,7 +84,7 @@ export default function StudentEvalPage() {
         }
       })
       .catch(() => {
-        setErrorMsg("Impossible de charger l'évaluation");
+        setErrorMsg("Impossible de charger cette évaluation. Vérifiez le lien ou réessayez plus tard.");
         setStep("error");
       });
   }, [slug]);
@@ -242,7 +242,7 @@ export default function StudentEvalPage() {
       }
     } catch {
       submissionStartedRef.current = false;
-      setErrorMsg("La soumission a échoué. Vérifiez votre connexion.");
+      setErrorMsg("L’envoi de vos réponses a échoué. Vérifiez votre connexion, puis réessayez.");
       setStep("error");
     }
   }
@@ -318,9 +318,9 @@ export default function StudentEvalPage() {
         <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
           <Clock className="w-12 h-12 text-amber-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">{evalInfo.title}</h1>
-          <p className="text-slate-600 mb-6">L&apos;évaluation n&apos;a pas encore commencé</p>
+          <p className="text-slate-600 mb-6">Cette évaluation n’a pas encore commencé.</p>
           <div className="text-4xl font-mono font-bold text-indigo-600">{formatTime(countdown)}</div>
-          <p className="text-sm text-slate-500 mt-2">Temps restant avant le début</p>
+          <p className="text-sm text-slate-500 mt-2">Début de l’évaluation dans</p>
         </div>
       </div>
     );
@@ -346,7 +346,7 @@ export default function StudentEvalPage() {
               <input value={form.matricule} onChange={(e) => setForm({ ...form, matricule: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
             </div>
             <button onClick={startQuiz} disabled={!form.name || !form.firstName || !form.matricule} className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-              Commencer l&apos;évaluation
+              Commencer l’évaluation
             </button>
           </div>
         </div>
@@ -386,7 +386,7 @@ export default function StudentEvalPage() {
             )}
             <div className="mt-8 flex justify-end">
               <button onClick={nextQuestion} className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
-                {currentIdx < questions.length - 1 ? "Question suivante" : "Terminer"}
+                {currentIdx < questions.length - 1 ? "Passer à la question suivante" : "Soumettre mes réponses"}
               </button>
             </div>
           </div>
@@ -402,16 +402,16 @@ export default function StudentEvalPage() {
           <div ref={resultRef} className="bg-white rounded-2xl border shadow-sm p-8">
             <div className="text-center mb-6">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
-              <h1 className="text-xl font-bold">Évaluation terminée</h1>
+              <h1 className="text-xl font-bold">Évaluation soumise</h1>
               <p className="text-slate-600">{score.evaluationTitle}</p>
             </div>
             <div className="bg-indigo-50 rounded-xl p-6 text-center mb-8">
-              <p className="text-sm text-indigo-700 mb-1">Votre note</p>
+              <p className="text-sm text-indigo-700 mb-1">Note obtenue</p>
               <p className="text-4xl font-bold text-indigo-700">{score.score} <span className="text-2xl font-normal">/ {score.max}</span></p>
               {score.details.some((d: any) => d.isCorrect === null) && (
                 <p className="text-xs text-amber-700 mt-2 flex items-center justify-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  Certaines questions ouvertes sont en attente de correction
+                  Certaines réponses ouvertes sont en attente de correction par l’enseignant.
                 </p>
               )}
             </div>
@@ -419,7 +419,7 @@ export default function StudentEvalPage() {
               <p><strong>Étudiant :</strong> {score.student.firstName} {score.student.name}</p>
               <p><strong>Matricule :</strong> {score.student.matricule}</p>
             </div>
-            <h2 className="font-semibold mb-4">Détail des réponses</h2>
+            <h2 className="font-semibold mb-4">Récapitulatif de vos réponses</h2>
             <div className="space-y-4">
               {score.details.map((d: any, i: number) => (
                 <div key={d.questionId} className={`p-4 rounded-xl border ${d.isCorrect === true ? "border-green-200 bg-green-50/50" : d.isCorrect === false ? "border-red-200 bg-red-50/50" : "border-amber-200 bg-amber-50/50"}`}>
@@ -439,7 +439,7 @@ export default function StudentEvalPage() {
           <div className="mt-6 flex justify-center">
             <button onClick={downloadPdf} disabled={pdfLoading} className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 disabled:opacity-60">
               {pdfLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-              Télécharger la fiche en PDF
+              Télécharger mon relevé de résultats
             </button>
           </div>
         </div>
