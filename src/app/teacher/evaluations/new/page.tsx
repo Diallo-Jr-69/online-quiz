@@ -44,7 +44,12 @@ export default function NewEvaluationPage() {
 
   function updateOption(qIdx: number, oIdx: number, value: string) {
     const next = [...questions];
+    const previousValue = next[qIdx].options[oIdx];
     next[qIdx].options[oIdx] = value;
+    // Keep the teacher-selected correct choice synchronized if its text is edited.
+    if (next[qIdx].correctAnswer === previousValue && previousValue !== "") {
+      next[qIdx].correctAnswer = value;
+    }
     setQuestions(next);
   }
 
