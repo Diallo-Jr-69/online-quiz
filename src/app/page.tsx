@@ -74,12 +74,12 @@ export default function HomePage() {
           <div className="max-w-2xl">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-xs font-semibold tracking-wide text-cyan-200 sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]" />
-              LA PLATEFORME D’ÉVALUATION EN LIGNE
+              PLATEFORME DE GESTION DES ÉVALUATIONS
             </div>
 
             <h1 className="text-4xl font-black leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Évaluez les connaissances.
-              <span className="mt-2 block text-cyan-300">Suivez chaque progrès.</span>
+              Organisez vos évaluations.
+              <span className="mt-2 block text-cyan-300">Suivez les résultats.</span>
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
@@ -92,7 +92,7 @@ export default function HomePage() {
                 href="/auth/register"
                 className="inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-cyan-300 px-7 text-base font-extrabold text-slate-950 shadow-xl shadow-cyan-500/15 transition hover:-translate-y-0.5 hover:bg-cyan-200"
               >
-                Accéder à la plateforme <ArrowRight size={19} />
+                Découvrir la plateforme <ArrowRight size={19} />
               </Link>
               <Link
                 href="/auth/login"
@@ -105,7 +105,7 @@ export default function HomePage() {
             <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-slate-400">
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Espace enseignant</span>
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Espace étudiant</span>
-              <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Suivi des notes</span>
+              <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Consultation des notes</span>
             </div>
           </div>
 
@@ -117,8 +117,8 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-cyan-300">Des outils utiles</p>
-            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Tout le nécessaire pour vos évaluations</h2>
-            <p className="mt-4 leading-7 text-slate-400">Une expérience pensée pour simplifier le travail des enseignants et le passage des évaluations par les étudiants.</p>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Tous vos outils au même endroit</h2>
+            <p className="mt-4 leading-7 text-slate-400">Un espace conçu pour accompagner les enseignants dans la création des sujets et les étudiants pendant leurs évaluations.</p>
           </div>
 
           <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
