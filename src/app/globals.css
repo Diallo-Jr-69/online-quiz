@@ -52,3 +52,56 @@ body { background: #07090e; color: #e2e8f0; }
 .shadow-sm { box-shadow: 0 8px 30px rgba(0,0,0,.22), 0 0 20px rgba(34,211,238,.035) !important; }
 input, select, textarea { color-scheme: dark; }
 ::selection { background: rgba(34,211,238,.35); color: #fff; }
+
+
+/* Clean, readable print layout for teacher reports */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html, body {
+    min-width: 0 !important;
+    width: 100% !important;
+    background: #fff !important;
+    color: #111827 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body > footer { display: none !important; }
+  body, body * {
+    color: #111827 !important;
+    text-shadow: none !important;
+  }
+  body { font-size: 10pt !important; }
+  main { width: 100% !important; max-width: none !important; }
+  .print\\:hidden, [class~="print:hidden"] { display: none !important; }
+  [class~="print:block"] { display: block !important; }
+  [class~="print:break-inside-avoid"] { break-inside: avoid; page-break-inside: avoid; }
+  [class~="print:break-before-page"] { break-before: page; page-break-before: always; }
+  table { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; }
+  th, td { padding: 5px 4px !important; border-color: #cbd5e1 !important; overflow-wrap: anywhere !important; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  section { box-shadow: none !important; }
+  /* Keep the score distribution chart visible in print/PDF. */
+  [role="img"][aria-label*="Histogramme"] {
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    break-inside: avoid;
+  }
+  [role="img"][aria-label*="Histogramme"] > div { display: flex !important; }
+  [role="img"][aria-label*="Histogramme"] > div > div {
+    display: flex !important;
+    visibility: visible !important;
+  }
+  [role="img"][aria-label*="Histogramme"] [style*="height"] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    background: #0891b2 !important;
+  }
+  .bg-indigo-50 { background: #eef2ff !important; }
+  .bg-emerald-50 { background: #ecfdf5 !important; }
+  .bg-slate-100 { background: #f1f5f9 !important; }
+  .text-slate-500, .text-slate-600, .text-slate-700 { color: #475569 !important; }
+  a { color: #111827 !important; text-decoration: none !important; }
+}
