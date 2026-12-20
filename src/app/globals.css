@@ -105,3 +105,34 @@ input, select, textarea { color-scheme: dark; }
   .text-slate-500, .text-slate-600, .text-slate-700 { color: #475569 !important; }
   a { color: #111827 !important; text-decoration: none !important; }
 }
+
+
+/* Final report-sheet refinements: consistent typography, spacing and pagination */
+@media print {
+  @page { size: A4 portrait; margin: 14mm 12mm; }
+  html, body { background: #fff !important; color: #172033 !important; }
+  body { font-family: Arial, Helvetica, sans-serif !important; font-size: 9.5pt !important; line-height: 1.4 !important; }
+  main { padding: 0 !important; }
+  h1 { font-size: 21pt !important; line-height: 1.2 !important; margin-bottom: 5mm !important; }
+  h2 { font-size: 14pt !important; margin-bottom: 3mm !important; }
+  h3 { font-size: 11pt !important; }
+  article, section { border-color: #d6dce5 !important; }
+  article { margin-bottom: 5mm !important; }
+  [class*="rounded-"] { border-radius: 5px !important; }
+  [class*="shadow"] { box-shadow: none !important; }
+  [class*="bg-"] { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  [class*="text-cyan-"], [class*="text-indigo-"] { color: #0e7490 !important; }
+  [class*="text-slate-"] { color: #334155 !important; }
+  [class*="border-cyan-"], [class*="border-indigo-"] { border-color: #cbd5e1 !important; }
+  table { font-size: 7.5pt !important; }
+  th { background: #eef2f7 !important; color: #1e293b !important; }
+  td, th { vertical-align: top !important; }
+  .print\\:hidden, [class~="print:hidden"] { display: none !important; }
+  [class~="print:block"] { display: block !important; }
+  [class~="print:break-before-page"] { break-before: page !important; page-break-before: always !important; }
+  [class~="print:break-inside-avoid"] { break-inside: avoid !important; page-break-inside: avoid !important; }
+  /* Do not force an entire long section onto one page. */
+  section { break-inside: auto !important; page-break-inside: auto !important; }
+  section > article { break-inside: avoid !important; page-break-inside: avoid !important; }
+  a { text-decoration: none !important; }
+}
