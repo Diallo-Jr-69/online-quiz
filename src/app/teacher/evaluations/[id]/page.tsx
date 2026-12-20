@@ -84,53 +84,6 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           </div>
         </section>
         {toGrade.length > 0 && <section className="mb-10 print:break-before-page"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
-        <section className="mb-10 space-y-4 print:break-before-page">
-          <div className="flex flex-col gap-1 border-b border-slate-200 pb-3">
-            <p className="text-xs font-bold uppercase tracking-[.18em] text-cyan-600">Détail des copies</p>
-            <h2 className="text-xl font-bold text-slate-900">Correction individuelle des étudiants</h2>
-            <p className="text-sm text-slate-500">Réponses données, réponses attendues et points attribués pour chaque question.</p>
-          </div>
-          {evaluation.attempts.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-500">Aucune copie à afficher.</p>
-          ) : evaluation.attempts.map((attempt, index) => (
-            <article key={attempt.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:break-inside-avoid print:rounded-lg print:border-slate-300 print:shadow-none">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-5">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">Copie n° {index + 1}</p>
-                  <h3 className="mt-1 text-base font-bold text-slate-900">{attempt.studentFirstName} {attempt.studentName}</h3>
-                  <p className="mt-1 text-xs text-slate-500">Matricule : {attempt.matricule}</p>
-                </div>
-                <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2 text-right">
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-cyan-700">Note finale</p>
-                  <p className="text-lg font-extrabold text-slate-900">{attempt.score != null ? `${attempt.score} / ${attempt.maxScore ?? "—"}` : "En attente"}</p>
-                </div>
-              </div>
-              <div className="space-y-3 p-4 sm:p-5">
-                {attempt.answers.length === 0 ? (
-                  <p className="text-sm text-slate-500">Aucune réponse enregistrée pour cette copie.</p>
-                ) : [...attempt.answers].sort((a,b) => a.question.order - b.question.order).map((answer, answerIndex) => (
-                  <div key={answer.id} className="rounded-xl border border-slate-200 p-3 sm:p-4 print:break-inside-avoid">
-                    <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
-                      <p className="min-w-0 flex-1 text-sm font-semibold leading-6 text-slate-900">Question {answerIndex + 1}. {answer.question.text}</p>
-                      <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">{answer.pointsAwarded ?? 0} / {answer.question.points} pt</span>
-                    </div>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      <div className={`rounded-lg border p-3 ${answer.isCorrect === true ? "border-emerald-200 bg-emerald-50" : answer.isCorrect === false ? "border-rose-200 bg-rose-50" : "border-slate-200 bg-slate-50"}`}>
-                        <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-slate-500">Réponse de l’étudiant</p>
-                        <p className="whitespace-pre-wrap break-words text-sm font-medium text-slate-900">{answer.studentAnswer?.trim() || "Aucune réponse"}</p>
-                      </div>
-                      <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3">
-                        <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-emerald-700">Réponse attendue</p>
-                        <p className="whitespace-pre-wrap break-words text-sm font-semibold text-slate-900">{answer.question.correctAnswer?.trim() || (answer.question.type === "OPEN" ? "Correction par l’enseignant" : "Non renseignée")}</p>
-                      </div>
-                    </div>
-                    <p className="mt-2 text-xs text-slate-500">{answer.isCorrect === true ? "Réponse correcte" : answer.isCorrect === false ? "Réponse incorrecte" : answer.gradedByTeacher ? "Corrigée par l’enseignant" : "Correction en attente"}</p>
-                  </div>
-                ))}
-              </div>
-            </article>
-          ))}
-        </section>
         <section className="mb-10">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
