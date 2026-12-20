@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/admin";
 import { logActivity } from "@/lib/activity";
 
 const schema = z.object({
-  action: z.enum(["suspend_teacher", "restore_teacher", "ban_teacher", "pause_evaluation", "resume_evaluation", "delete_evaluation", "delete_history"]),
+  action: z.enum(["suspend_teacher", "restore_teacher", "ban_teacher", "pause_evaluation", "resume_evaluation", "delete_evaluation", "delete_history", "delete_teacher"]),
   id: z.string().min(1).max(100),
 });
 
@@ -14,6 +14,24 @@ export async function POST(req: Request) {
   if (auth.error) return auth.error;
   try {
     const { action, id } = schema.parse(await req.json());
+    if (action === "delete_teacher") {
+      const teacher = await prisma.user.findUnique({
+        where: { id },
+        select: { id: true, role: true, firstName: true, name: true, email: true, evaluations: { select: { id: true } } },
+      });
+      if (!teacher || teacher.role !== "TEACHER") return NextResponse.json({ error: "Compte enseignant introuvable." }, { status: 404 });
+      await prisma.$transaction(async (tx) => {
+        await tx.activityLog.create({ data: { type: "ADMIN_DELETE_TEACHER_ACCOUNT", details: JSON.stringify({
+          userId: teacher.id, name: teacher.firstName + " " + teacher.name, email: teacher.email,
+          evaluationCount: teacher.evaluations.length, deletedAt: new Date().toISOString(),
+        }) } });
+        if (teacher.evaluations.length) {
+          await tx.evaluation.deleteMany({ where: { teacherId: teacher.id } });
+        }
+        await tx.user.delete({ where: { id: teacher.id } });
+      });
+      return NextResponse.json({ success: true });
+    }
     if (["suspend_teacher", "restore_teacher", "ban_teacher"].includes(action)) {
       const teacher = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, status: true } });
       if (!teacher || teacher.role !== "TEACHER") return NextResponse.json({ error: "Enseignant introuvable." }, { status: 404 });
