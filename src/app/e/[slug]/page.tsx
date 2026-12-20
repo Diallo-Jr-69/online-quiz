@@ -277,11 +277,17 @@ export default function StudentEvalPage() {
         doc.text(`Q${i + 1}. ${d.questionText.substring(0, 80)}${d.questionText.length > 80 ? "..." : ""}`, margin, y);
         y += 6;
         doc.setFont("helvetica", "normal");
-        doc.text(`Réponse : ${d.studentAnswer || "(vide)"}`, margin, y);
-        y += 5;
-        const status = d.isCorrect === true ? `Correct (+${d.pointsAwarded})` : d.isCorrect === false ? `Incorrect (0/${d.maxPoints})` : `En attente (0/${d.maxPoints})`;
+        const answerLines = doc.splitTextToSize(`Votre réponse : ${d.studentAnswer || "(vide)"}`, 180);
+        doc.text(answerLines, margin, y);
+        y += answerLines.length * 5 + 2;
+        const expectedLines = doc.splitTextToSize(`Réponse attendue : ${d.expectedAnswer || "Non renseignée par l’enseignant"}`, 180);
+        doc.setFont("helvetica", "bold");
+        doc.text(expectedLines, margin, y);
+        y += expectedLines.length * 5 + 2;
+        doc.setFont("helvetica", "normal");
+        const status = d.isCorrect === true ? `Correct (+${d.pointsAwarded} / ${d.maxPoints} pt)` : d.isCorrect === false ? `Incorrect (0 / ${d.maxPoints} pt)` : `En attente de correction (${d.pointsAwarded ?? 0} / ${d.maxPoints} pt)`;
         doc.text(status, margin, y);
-        y += 10;
+        y += 9;
       });
       doc.save(`fiche-${score.student.matricule || "evaluation"}.pdf`);
     } catch (e) {
@@ -431,7 +437,20 @@ export default function StudentEvalPage() {
                       {d.isCorrect === null && <span className="text-amber-700">En attente</span>}
                     </span>
                   </div>
-                  <p className="text-sm text-slate-600"><span className="font-medium">Votre réponse :</span> {d.studentAnswer || <em className="text-slate-400">(vide)</em>}</p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
+                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">Votre réponse</p>
+                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">{d.studentAnswer || <em className="text-slate-400">Aucune réponse fournie</em>}</p>
+                    </div>
+                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">Réponse attendue</p>
+                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">{d.expectedAnswer || "Réponse de référence non renseignée par l’enseignant."}</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 text-xs text-slate-500">
+                    <span>Barème : {d.maxPoints} point(s)</span>
+                    <span>Points obtenus : {d.pointsAwarded ?? 0} / {d.maxPoints}</span>
+                  </div>
                 </div>
               ))}
             </div>
