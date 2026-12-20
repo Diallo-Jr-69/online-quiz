@@ -41,16 +41,17 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:py-4">
-          <Link href="/teacher" aria-label="Retour au tableau de bord" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-indigo-600"><ArrowLeft className="h-5 w-5" /></Link>
-          <Link href="/teacher" className="flex items-center gap-2 font-bold text-indigo-700"><BookOpen className="h-5 w-5" /> Online Quiz</Link>
-          <span className="hidden text-sm text-slate-400 sm:inline">/ Détails de l’évaluation</span>
+      <header className="sticky top-0 z-40 border-b border-cyan-400/15 bg-[#0b1019]/95 shadow-[0_4px_24px_rgba(0,0,0,.22)] backdrop-blur print:hidden">
+        <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-3 px-4 py-3 sm:py-4">
+          <Link href="/teacher" aria-label="Retour au tableau de bord" className="rounded-xl border border-cyan-400/15 bg-cyan-300/5 p-2 text-cyan-300 transition hover:border-cyan-300/40 hover:bg-cyan-300/10"><ArrowLeft className="h-5 w-5" /></Link>
+          <Link href="/teacher" className="flex items-center gap-2 text-base font-bold tracking-tight text-cyan-300"><BookOpen className="h-5 w-5" /> Online Quiz</Link>
+          <span className="ml-auto hidden rounded-full border border-cyan-400/15 px-3 py-1 text-xs font-medium text-slate-400 sm:inline">Espace enseignant · Résultats</span>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-9">
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-9 print:mx-0 print:max-w-none print:px-0 print:py-0">
         <div className="mb-7">
-          <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link>
+          <div className="mb-4 hidden border-b border-slate-200 pb-4 print:block"><p className="text-xs font-semibold uppercase tracking-[.18em] text-slate-500">Online Quiz · Rapport de résultats</p><p className="mt-1 text-xs text-slate-500">Document destiné à l’enseignant</p></div>
+          <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 print:hidden"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link>
           <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{evaluation.title}</h1>
           <p className="mt-2 text-sm text-slate-600">{evaluation.level ? `${evaluation.level} · ` : ""}{evaluation.questions.length} questions · {evaluation.attempts.length} participants</p>
         </div>
@@ -63,12 +64,12 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           </div>
           <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
         </section>
-        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 print:grid-cols-3 print:gap-2">
           <InfoCard icon={<ClipboardList className="h-5 w-5" />} label="Questions" value={evaluation.questions.length} />
           <InfoCard icon={<Users className="h-5 w-5" />} label="Participants" value={evaluation.attempts.length} />
           <InfoCard icon={<Clock3 className="h-5 w-5" />} label="Durée" value={`${evaluation.totalDuration} min`} />
         </section>
-        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6">
+        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6 print:break-inside-avoid print:border-slate-300 print:bg-white print:shadow-none">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Analyse des résultats</p><h2 className="mt-1 text-xl font-bold text-slate-900">Indicateurs de réussite</h2><p className="mt-1 text-sm text-slate-500">Calculés à partir des copies corrigées disposant d’un barème.</p></div>
             <span className="text-xs text-slate-500">{gradedAttempts.length} copie(s) analysée(s)</span>
@@ -82,7 +83,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             {gradedAttempts.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">Les graphiques apparaîtront après la correction des premières copies.</p> : <div className="grid grid-cols-5 items-end gap-2 sm:gap-4" role="img" aria-label="Histogramme de répartition des notes en cinq tranches">{scoreBands.map(band => <div key={band.label} className="flex min-w-0 flex-col items-center gap-2"><span className="text-xs font-bold text-slate-700">{band.count}</span><div className="flex h-36 w-full items-end overflow-hidden rounded-t-lg bg-slate-100"><div className="w-full rounded-t-lg bg-gradient-to-t from-indigo-700 to-cyan-400" style={{height: (band.count ? Math.max(8, band.count / chartMax * 100) : 0) + "%"}} /></div><span className="text-center text-[10px] leading-4 text-slate-500 sm:text-xs">{band.label}</span></div>)}</div>}
           </div>
         </section>
-        {toGrade.length > 0 && <section className="mb-10"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
+        {toGrade.length > 0 && <section className="mb-10 print:break-before-page"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
         <section className="mb-10">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -97,16 +98,16 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             }))} evaluationTitle={evaluation.title} />}
           </div>
           {evaluation.attempts.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Aucun étudiant n'a encore passé cette évaluation. Partagez le lien ci-dessus pour commencer.</div> : (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[1050px] border-collapse text-left text-sm">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:overflow-visible print:rounded-none print:border-slate-300 print:shadow-none">
+              <div className="overflow-x-auto print:overflow-visible">
+                <table className="w-full min-w-[1050px] border-collapse text-left text-sm print:min-w-0 print:table-fixed print:text-[8px]">
                   <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
                     <tr>
-                      <th className="border-b px-4 py-4 font-bold">N°</th>
+                      <th className="border-b px-4 py-4 font-bold print:px-1 print:py-2">N°</th>
                       <th className="border-b px-4 py-4 font-bold">Prénom</th>
                       <th className="border-b px-4 py-4 font-bold">Nom</th>
                       <th className="border-b px-4 py-4 font-bold">Matricule</th>
-                      <th className="border-b px-4 py-4 text-center font-bold">Note</th>
+                      <th className="border-b px-4 py-4 text-center font-bold print:px-1 print:py-2">Note</th>
                       <th className="border-b px-4 py-4 text-center font-bold">Statut</th>
                       <th className="border-b px-4 py-4 text-center font-bold">Durée</th>
                       <th className="border-b px-4 py-4 font-bold">Début</th>
@@ -115,14 +116,14 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
                   </thead>
                   <tbody>{evaluation.attempts.map((a, index) => (
                     <tr key={a.id} className="border-b border-slate-100 even:bg-slate-50/70 hover:bg-indigo-50/60">
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-400">{index + 1}</td>
-                      <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800">{a.studentFirstName}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-slate-400 print:px-1 print:py-2">{index + 1}</td>
+                      <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800 print:px-1 print:py-2 print:whitespace-normal">{a.studentFirstName}</td>
                       <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800">{a.studentName}</td>
-                      <td className="whitespace-nowrap px-4 py-4 font-mono text-slate-600">{a.matricule}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center font-bold text-slate-900">{a.score != null ? `${a.score} / ${a.maxScore ?? "—"}` : "En attente de correction"}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${a.status === "COMPLETED" || a.status === "GRADED" ? "bg-emerald-100 text-emerald-700" : a.leftEarly ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>{a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"}</span></td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center text-slate-600">{a.timeSpent != null ? `${Math.floor(a.timeSpent / 60)} min` : "—"}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-500">{a.startedAt.toLocaleString("fr-FR")}</td>
+                      <td className="whitespace-nowrap px-4 py-4 font-mono text-slate-600 print:px-1 print:py-2">{a.matricule}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-center font-bold text-slate-900 print:px-1 print:py-2">{a.score != null ? `${a.score} / ${a.maxScore ?? "—"}` : "En attente de correction"}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-center print:px-1 print:py-2"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${a.status === "COMPLETED" || a.status === "GRADED" ? "bg-emerald-100 text-emerald-700" : a.leftEarly ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>{a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"}</span></td>
+                      <td className="whitespace-nowrap px-4 py-4 text-center text-slate-600 print:px-1 print:py-2">{a.timeSpent != null ? `${Math.floor(a.timeSpent / 60)} min` : "—"}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-slate-500 print:px-1 print:py-2 print:whitespace-normal">{a.startedAt.toLocaleString("fr-FR")}</td>
                       <td className="whitespace-nowrap px-4 py-4 text-slate-500">{a.finishedAt ? a.finishedAt.toLocaleString("fr-FR") : "—"}</td>
                     </tr>
                   ))}</tbody>
