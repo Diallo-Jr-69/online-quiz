@@ -38,21 +38,21 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:py-4">
           <Link href="/teacher" aria-label="Retour au tableau de bord" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-indigo-600"><ArrowLeft className="h-5 w-5" /></Link>
           <Link href="/teacher" className="flex items-center gap-2 font-bold text-indigo-700"><BookOpen className="h-5 w-5" /> Online Quiz</Link>
-          <span className="hidden text-sm text-slate-400 sm:inline">/ Gestion de l'évaluation</span>
+          <span className="hidden text-sm text-slate-400 sm:inline">/ Détails de l’évaluation</span>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6 sm:py-9">
         <div className="mb-7">
-          <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"><ArrowLeft className="h-4 w-4" /> Toutes les évaluations</Link>
+          <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link>
           <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{evaluation.title}</h1>
           <p className="mt-2 text-sm text-slate-600">{evaluation.level ? `${evaluation.level} · ` : ""}{evaluation.questions.length} questions · {evaluation.attempts.length} participants</p>
         </div>
         <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5">
-          <div className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><ExternalLink className="h-5 w-5 text-indigo-600" /> Lien à partager avec les étudiants</div>
-          <p className="mb-3 text-sm text-slate-500">Les étudiants peuvent ouvrir directement cette adresse pour accéder à l'évaluation.</p>
+          <div className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><ExternalLink className="h-5 w-5 text-indigo-600" /> Lien d’accès à partager</div>
+          <p className="mb-3 text-sm text-slate-500">Partagez cette adresse avec vos étudiants. Elle leur permettra d’ouvrir directement le sujet.</p>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
             <Link href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-all rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-mono text-xs leading-relaxed text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 sm:text-sm">{shareLink}</Link>
-            <a href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"><ExternalLink className="h-4 w-4" /> Ouvrir le lien</a>
+            <a href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"><ExternalLink className="h-4 w-4" /> Tester le lien</a>
           </div>
           <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
         </section>
@@ -61,12 +61,12 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           <InfoCard icon={<Users className="h-5 w-5" />} label="Participants" value={evaluation.attempts.length} />
           <InfoCard icon={<Clock3 className="h-5 w-5" />} label="Durée" value={`${evaluation.totalDuration} min`} />
         </section>
-        {toGrade.length > 0 && <section className="mb-10"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Copies à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
+        {toGrade.length > 0 && <section className="mb-10"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
         <section className="mb-10">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="flex items-center gap-2 text-lg font-semibold"><Users className="h-5 w-5 text-indigo-600" /> Liste des étudiants ({evaluation.attempts.length})</h2>
-              <p className="mt-1 text-sm text-slate-500">Résultats présentés en colonnes et prêts à être exportés.</p>
+              <h2 className="flex items-center gap-2 text-lg font-semibold"><Users className="h-5 w-5 text-indigo-600" /> Résultats des étudiants ({evaluation.attempts.length})</h2>
+              <p className="mt-1 text-sm text-slate-500">Consultez les notes et les statuts de participation. Vous pouvez également exporter les résultats.</p>
             </div>
             {evaluation.attempts.length > 0 && <ResultsExport attempts={evaluation.attempts.map((a) => ({
               firstName: a.studentFirstName, lastName: a.studentName, matricule: a.matricule,
@@ -98,8 +98,8 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
                       <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800">{a.studentFirstName}</td>
                       <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800">{a.studentName}</td>
                       <td className="whitespace-nowrap px-4 py-4 font-mono text-slate-600">{a.matricule}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center font-bold text-slate-900">{a.score != null ? `${a.score} / ${a.maxScore ?? "—"}` : "Non noté"}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${a.status === "COMPLETED" || a.status === "GRADED" ? "bg-emerald-100 text-emerald-700" : a.leftEarly ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>{a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Sorti avant" : "En cours"}</span></td>
+                      <td className="whitespace-nowrap px-4 py-4 text-center font-bold text-slate-900">{a.score != null ? `${a.score} / ${a.maxScore ?? "—"}` : "En attente de correction"}</td>
+                      <td className="whitespace-nowrap px-4 py-4 text-center"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${a.status === "COMPLETED" || a.status === "GRADED" ? "bg-emerald-100 text-emerald-700" : a.leftEarly ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>{a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"}</span></td>
                       <td className="whitespace-nowrap px-4 py-4 text-center text-slate-600">{a.timeSpent != null ? `${Math.floor(a.timeSpent / 60)} min` : "—"}</td>
                       <td className="whitespace-nowrap px-4 py-4 text-slate-500">{a.startedAt.toLocaleString("fr-FR")}</td>
                       <td className="whitespace-nowrap px-4 py-4 text-slate-500">{a.finishedAt ? a.finishedAt.toLocaleString("fr-FR") : "—"}</td>
@@ -107,7 +107,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
                   ))}</tbody>
                 </table>
               </div>
-              <p className="border-t bg-slate-50 px-4 py-3 text-xs text-slate-500">Sur téléphone, faites défiler horizontalement le tableau pour consulter toutes les colonnes.</p>
+              <p className="border-t bg-slate-50 px-4 py-3 text-xs text-slate-500">Sur téléphone, faites glisser le tableau horizontalement pour afficher toutes les colonnes.</p>
             </div>
           )}
         </section>
