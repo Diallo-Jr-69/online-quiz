@@ -54,7 +54,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{evaluation.title}</h1>
           <p className="mt-2 text-sm text-slate-600">{evaluation.level ? `${evaluation.level} · ` : ""}{evaluation.questions.length} questions · {evaluation.attempts.length} participants</p>
         </div>
-        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5">
+        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5 print:hidden">
           <div className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><ExternalLink className="h-5 w-5 text-indigo-600" /> Lien d’accès à partager</div>
           <p className="mb-3 text-sm text-slate-500">Partagez cette adresse avec vos étudiants. Elle leur permettra d’ouvrir directement le sujet.</p>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
@@ -128,7 +128,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
                   ))}</tbody>
                 </table>
               </div>
-              <p className="border-t bg-slate-50 px-4 py-3 text-xs text-slate-500">Sur téléphone, faites glisser le tableau horizontalement pour afficher toutes les colonnes.</p>
+              <p className="border-t bg-slate-50 px-4 py-3 text-xs text-slate-500 print:hidden">Sur téléphone, faites glisser le tableau horizontalement pour afficher toutes les colonnes.</p>
             </div>
           )}
         </section>
