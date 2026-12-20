@@ -31,8 +31,8 @@ export default function NewEvaluationPage() {
 
   function addQuestion() {
     setQuestions([
+      { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 0, timeLimit: 60 },
       ...questions,
-      { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 1, timeLimit: 60 },
     ]);
   }
 
@@ -78,8 +78,8 @@ export default function NewEvaluationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b">
+    <div className="min-h-screen bg-[#07090e] text-slate-100">
+      <header className="border-b border-cyan-300/15 bg-[#0c1420]">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-2">
           <Link href="/teacher" className="font-bold text-indigo-700 flex items-center gap-2">
             <BookOpen className="w-5 h-5" /> Online Quiz
@@ -95,7 +95,7 @@ export default function NewEvaluationPage() {
         <form onSubmit={handleSubmit} className="space-y-8">
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
-          <div className="bg-white rounded-xl border p-6 space-y-4">
+          <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
             <h2 className="font-semibold">Informations générales</h2>
             <div>
               <label className="block text-sm font-medium mb-1">Titre *</label>
@@ -131,14 +131,14 @@ export default function NewEvaluationPage() {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border p-6 space-y-6">
-            <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-2 flex items-center justify-between border-b bg-white/95 px-6 py-4 backdrop-blur">
-              <div>
-                <h2 className="font-semibold">Questions ({questions.length})</h2>
-                <p className="text-xs text-slate-500">La nouvelle question apparaît en haut de la liste.</p>
+          <div className="space-y-6 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
+            <div className="sticky top-0 z-20 -mx-6 -mt-6 mb-2 flex flex-col gap-3 border-b border-cyan-300/15 bg-[#0c1420]/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+              <div className="min-w-0">
+                <h2 className="font-semibold text-white">Questions ({questions.length})</h2>
+                <p className="mt-1 text-xs leading-5 text-slate-400">Les nouvelles questions sont ajoutées au début de la liste.</p>
               </div>
-              <button type="button" onClick={addQuestion} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-indigo-600 px-3 text-sm font-medium text-white hover:bg-indigo-700">
-                <Plus className="w-4 h-4" /> Ajouter une question
+              <button type="button" onClick={addQuestion} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-200 sm:w-auto">
+                <Plus className="h-4 w-4 shrink-0" /> Ajouter une question
               </button>
             </div>
 
@@ -156,8 +156,8 @@ export default function NewEvaluationPage() {
                   <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Points
                     <input aria-label={`Points de la question ${idx + 1}`} type="number" min={0} step={0.5} value={q.points} onChange={(e) => updateQuestion(idx, "points", Number(e.target.value))} className="w-24 rounded-lg border px-2 py-2 text-sm text-slate-900" />
                   </label>
-                  <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Durée (minutes)
-                    <input aria-label={`Durée de la question ${idx + 1} en minutes`} type="number" min={0.1} step={0.1} value={q.timeLimit / 60} onChange={(e) => updateQuestion(idx, "timeLimit", Math.round(Number(e.target.value) * 60))} className="w-28 rounded-lg border px-2 py-2 text-sm text-slate-900" />
+                  <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Durée (secondes)
+                    <input aria-label={`Durée de la question ${idx + 1} en secondes`} type="number" min={1} step={1} value={q.timeLimit} onChange={(e) => updateQuestion(idx, "timeLimit", Number(e.target.value))} className="w-28 rounded-lg border px-2 py-2 text-sm text-slate-900" />
                   </label>
                 </div>
                 <textarea required value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
@@ -176,7 +176,7 @@ export default function NewEvaluationPage() {
             ))}
           </div>
 
-          <button type="submit" disabled={loading} className="w-full py-3 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 disabled:opacity-60 flex items-center justify-center gap-2">
+          <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 disabled:opacity-60">
             {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             Créer l&apos;évaluation
           </button>
