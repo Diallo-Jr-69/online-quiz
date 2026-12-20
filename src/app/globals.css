@@ -136,3 +136,72 @@ input, select, textarea { color-scheme: dark; }
   section > article { break-inside: avoid !important; page-break-inside: avoid !important; }
   a { text-decoration: none !important; }
 }
+
+
+/* Improve contrast and semantic color consistency across the dark interface */
+.text-indigo-950, .text-emerald-950, .text-slate-950 { color: #eafaff !important; }
+.text-emerald-700 { color: #6ee7b7 !important; }
+.text-rose-700 { color: #fda4af !important; }
+.text-amber-700 { color: #fcd34d !important; }
+.bg-emerald-50 { background-color: rgba(16,185,129,.12) !important; }
+.bg-rose-50 { background-color: rgba(244,63,94,.12) !important; }
+.bg-amber-50 { background-color: rgba(245,158,11,.12) !important; }
+.bg-slate-100 { background-color: #151e2b !important; }
+.border-emerald-200 { border-color: rgba(52,211,153,.35) !important; }
+.border-rose-200 { border-color: rgba(251,113,133,.35) !important; }
+.border-amber-200 { border-color: rgba(251,191,36,.35) !important; }
+
+/* Paper output: white page, dark readable type, preserve chart and table structure */
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  html, body, body > div, main {
+    background: #ffffff !important;
+    color: #172033 !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+  }
+  body, body * {
+    color: #172033 !important;
+    text-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  main { padding: 0 !important; }
+  main section, main article, main table, main th, main td {
+    background-color: #ffffff !important;
+    color: #172033 !important;
+    border-color: #d7dee8 !important;
+    box-shadow: none !important;
+  }
+  main h1, main h2, main h3, main p, main span, main strong, main a {
+    color: #172033 !important;
+  }
+  main [class*="bg-indigo-"], main [class*="bg-emerald-"], main [class*="bg-slate-"] {
+    background-color: #f1f5f9 !important;
+  }
+  main [class*="text-indigo-"], main [class*="text-cyan-"] { color: #075985 !important; }
+  main [class*="text-emerald-"] { color: #047857 !important; }
+  main [class*="text-rose-"] { color: #be123c !important; }
+  main [class*="text-amber-"] { color: #92400e !important; }
+  main [role="img"][aria-label*="Histogramme"] { display: grid !important; visibility: visible !important; opacity: 1 !important; }
+  main [role="img"][aria-label*="Histogramme"] > div { display: flex !important; }
+  main [role="img"][aria-label*="Histogramme"] > div > div { display: flex !important; visibility: visible !important; }
+  main [role="img"][aria-label*="Histogramme"] [style*="height"] {
+    background: #0891b2 !important;
+    background-image: none !important;
+  }
+  main thead, main th { background: #e8eef5 !important; color: #172033 !important; }
+  main tr:nth-child(even) td { background: #f8fafc !important; }
+  main table { width: 100% !important; min-width: 0 !important; table-layout: fixed !important; font-size: 8pt !important; }
+  main th, main td { padding: 5px 4px !important; overflow-wrap: anywhere !important; vertical-align: top !important; }
+  main a { text-decoration: none !important; }
+  .print\\:hidden, [class~="print:hidden"] { display: none !important; }
+  [class~="print:block"] { display: block !important; }
+  [class~="print:break-inside-avoid"] { break-inside: avoid !important; page-break-inside: avoid !important; }
+  [class~="print:break-before-page"] { break-before: page !important; page-break-before: always !important; }
+  main section { break-inside: auto !important; page-break-inside: auto !important; }
+  main section > article { break-inside: avoid !important; page-break-inside: avoid !important; }
+}
