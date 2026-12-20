@@ -24,7 +24,7 @@ export default function NewEvaluationPage() {
   const [startAt, setStartAt] = useState("");
   const [endAt, setEndAt] = useState("");
   const [questions, setQuestions] = useState<Q[]>([
-    { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 1, timeLimit: 60 },
+    { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 0, timeLimit: 60 },
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -132,10 +132,13 @@ export default function NewEvaluationPage() {
           </div>
 
           <div className="bg-white rounded-xl border p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Questions ({questions.length})</h2>
-              <button type="button" onClick={addQuestion} className="inline-flex items-center gap-1 text-sm text-indigo-600 font-medium">
-                <Plus className="w-4 h-4" /> Ajouter
+            <div className="sticky top-0 z-10 -mx-6 -mt-6 mb-2 flex items-center justify-between border-b bg-white/95 px-6 py-4 backdrop-blur">
+              <div>
+                <h2 className="font-semibold">Questions ({questions.length})</h2>
+                <p className="text-xs text-slate-500">La nouvelle question apparaît en haut de la liste.</p>
+              </div>
+              <button type="button" onClick={addQuestion} className="inline-flex min-h-10 items-center gap-1 rounded-lg bg-indigo-600 px-3 text-sm font-medium text-white hover:bg-indigo-700">
+                <Plus className="w-4 h-4" /> Ajouter une question
               </button>
             </div>
 
@@ -150,8 +153,12 @@ export default function NewEvaluationPage() {
                     <option value="SELECT">Choix unique</option>
                     <option value="OPEN">Question ouverte</option>
                   </select>
-                  <input type="number" min={0.5} step={0.5} value={q.points} onChange={(e) => updateQuestion(idx, "points", Number(e.target.value))} className="w-20 px-2 py-1.5 border rounded-lg text-sm" placeholder="Points" />
-                  <input type="number" min={10} value={q.timeLimit} onChange={(e) => updateQuestion(idx, "timeLimit", Number(e.target.value))} className="w-24 px-2 py-1.5 border rounded-lg text-sm" placeholder="Temps (secondes)" />
+                  <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Points
+                    <input aria-label={`Points de la question ${idx + 1}`} type="number" min={0} step={0.5} value={q.points} onChange={(e) => updateQuestion(idx, "points", Number(e.target.value))} className="w-24 rounded-lg border px-2 py-2 text-sm text-slate-900" />
+                  </label>
+                  <label className="flex flex-col gap-1 text-xs font-medium text-slate-600">Durée (minutes)
+                    <input aria-label={`Durée de la question ${idx + 1} en minutes`} type="number" min={0.1} step={0.1} value={q.timeLimit / 60} onChange={(e) => updateQuestion(idx, "timeLimit", Math.round(Number(e.target.value) * 60))} className="w-28 rounded-lg border px-2 py-2 text-sm text-slate-900" />
+                  </label>
                 </div>
                 <textarea required value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
                 {(q.type === "QCM" || q.type === "SELECT") && (
