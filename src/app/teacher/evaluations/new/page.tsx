@@ -107,7 +107,7 @@ export default function NewEvaluationPage() {
                 <input value={level} onChange={(e) => setLevel(e.target.value)} className="w-full px-3 py-2 border rounded-lg" placeholder="ex: Terminale S" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Questions par étudiant</label>
+                <label className="block text-sm font-medium mb-1">Nombre de questions par étudiant</label>
                 <input type="number" min={1} value={questionsPerStudent} onChange={(e) => setQuestionsPerStudent(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg" />
               </div>
             </div>
@@ -117,15 +117,15 @@ export default function NewEvaluationPage() {
             </div>
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Durée totale (min)</label>
+                <label className="block text-sm font-medium mb-1">Durée de l’évaluation (minutes)</label>
                 <input type="number" min={5} value={totalDuration} onChange={(e) => setTotalDuration(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Début *</label>
+                <label className="block text-sm font-medium mb-1">Date et heure de début *</label>
                 <input type="datetime-local" required value={startAt} onChange={(e) => setStartAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Fin *</label>
+                <label className="block text-sm font-medium mb-1">Date et heure de fin *</label>
                 <input type="datetime-local" required value={endAt} onChange={(e) => setEndAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
               </div>
             </div>
@@ -151,9 +151,9 @@ export default function NewEvaluationPage() {
                     <option value="OPEN">Question ouverte</option>
                   </select>
                   <input type="number" min={0.5} step={0.5} value={q.points} onChange={(e) => updateQuestion(idx, "points", Number(e.target.value))} className="w-20 px-2 py-1.5 border rounded-lg text-sm" placeholder="Points" />
-                  <input type="number" min={10} value={q.timeLimit} onChange={(e) => updateQuestion(idx, "timeLimit", Number(e.target.value))} className="w-24 px-2 py-1.5 border rounded-lg text-sm" placeholder="Temps (s)" />
+                  <input type="number" min={10} value={q.timeLimit} onChange={(e) => updateQuestion(idx, "timeLimit", Number(e.target.value))} className="w-24 px-2 py-1.5 border rounded-lg text-sm" placeholder="Temps (secondes)" />
                 </div>
-                <textarea required value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Énoncé de la question..." />
+                <textarea required value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
                 {(q.type === "QCM" || q.type === "SELECT") && (
                   <div className="space-y-2">
                     {q.options.map((opt, oIdx) => (
@@ -162,7 +162,7 @@ export default function NewEvaluationPage() {
                         <input value={opt} onChange={(e) => updateOption(idx, oIdx, e.target.value)} className="flex-1 px-3 py-1.5 border rounded-lg text-sm" placeholder={`Option ${oIdx + 1}`} />
                       </div>
                     ))}
-                    <p className="text-xs text-slate-500">Cochez la bonne réponse</p>
+                    <p className="text-xs text-slate-500">Sélectionnez la bonne réponse pour la correction automatique.</p>
                   </div>
                 )}
               </div>
