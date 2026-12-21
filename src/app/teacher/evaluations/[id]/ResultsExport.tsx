@@ -42,8 +42,8 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     summary.columns = [{ width: 34 }, { width: 22 }, { width: 5 }, { width: 22 }, { width: 18 }]
     summary.mergeCells("A1:E1")
     summary.getCell("A1").value = "ONLINE QUIZ  |  RAPPORT DE RÉSULTATS"
-    summary.getCell("A1").font = { name: "Aptos Display", size: 18, bold: true, color: { argb: "FFFFFFFF" } }
-    summary.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0B1724" } }
+    summary.getCell("A1").font = { name: "Aptos Display", size: 16, bold: true, color: { argb: "FF172033" } }
+    summary.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } }
     summary.getRow(1).height = 34
     summary.mergeCells("A2:E2")
     summary.getCell("A2").value = evaluationTitle
@@ -61,17 +61,14 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       r.getCell(2).value = row[1] as number | null
       r.getCell(1).font = { bold: true, color: { argb: "FF334155" } }
       r.getCell(2).font = { bold: true, color: { argb: "FF0E7490" }, size: 12 }
-      r.getCell(1).fill = r.getCell(2).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEFFBFD" } }
+      r.getCell(1).fill = r.getCell(2).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFFFFFF" } }
       r.height = 23
     })
     summary.getCell("B6").numFmt = "0.0%"
     summary.getCell("B7").numFmt = "0.0%"
-    summary.getCell("A10").value = "RÉPARTITION DES NOTES"
-    summary.getCell("A10").font = { bold: true, color: { argb: "FF087E91" }, size: 12 }
-    summary.getRow(11).values = ["Tranche de note", "Nombre d'étudiants"]
-    summary.getRow(11).font = { bold: true, color: { argb: "FFFFFFFF" } }
-    summary.getRow(11).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF123047" } }
-    bands.forEach((band, i) => { summary.getRow(12 + i).values = band; summary.getRow(12 + i).fill = { type: "pattern", pattern: "solid", fgColor: { argb: i % 2 ? "FFF1F5F9" : "FFFFFFFF" } } })
+    summary.getCell("A10").value = "Répartition des notes"
+    summary.getCell("A10").font = { bold: true, color: { argb: "FF334155" }, size: 12 }
+    summary.spliceRows(11, 6)
     // Insert a real chart image in the workbook so the Excel export keeps the visual report.
     const chartCanvas = document.createElement("canvas")
     chartCanvas.width = 1200
@@ -105,7 +102,7 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
         chartContext.fillText(String(band[0]), x + barWidth / 2, 435)
       })
       const imageId = workbook.addImage({ base64: chartCanvas.toDataURL("image/png"), extension: "png" })
-      summary.addImage(imageId, { tl: { col: 0, row: 18 }, ext: { width: 780, height: 312 } })
+      summary.addImage(imageId, { tl: { col: 0, row: 11 }, ext: { width: 780, height: 312 } })
     }
     summary.getColumn(2).alignment = { horizontal: "center" }
     summary.views = [{ state: "frozen", ySplit: 3 }]
