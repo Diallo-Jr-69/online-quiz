@@ -48,7 +48,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           <span className="ml-auto hidden rounded-full border border-cyan-400/15 px-3 py-1 text-xs font-medium text-slate-400 sm:inline">Espace enseignant · Résultats</span>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-9 print:mx-0 print:max-w-none print:px-0 print:py-0">
+      <main className="print-report mx-auto max-w-6xl px-4 py-6 sm:py-9 print:mx-0 print:max-w-none print:px-0 print:py-0">
         <div className="mb-7">
           <div className="mb-4 hidden border-b border-slate-200 pb-4 print:block"><p className="text-xs font-semibold uppercase tracking-[.18em] text-slate-500">Online Quiz · Rapport de résultats</p><p className="mt-1 text-xs text-slate-500">Document destiné à l’enseignant</p></div>
           <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 print:hidden"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link>
