@@ -60,7 +60,7 @@ input, select, textarea { color-scheme: dark; }
 
 /* Printable teacher report: dedicated paper palette, independent from the dark UI theme. */
 @media print {
-  @page { size: A4 landscape; margin: 10mm; }
+  @page { size: A4 portrait; margin: 12mm; }
   html, body {
     width: 100% !important;
     min-width: 0 !important;
@@ -161,4 +161,130 @@ input, select, textarea { color-scheme: dark; }
   [class~="print:block"] { display: block !important; }
   [class~="print:break-before-page"] { break-before: page !important; page-break-before: always !important; }
   [class~="print:break-inside-avoid"] { break-inside: avoid !important; page-break-inside: avoid !important; }
+}
+
+/* Rapport imprimé : reproduction sobre de la feuille de résultats de référence. */
+@media print {
+  .report-analysis {
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    margin-top: 8mm !important;
+    background: #fff !important;
+    color: #172033 !important;
+    box-shadow: none !important;
+  }
+  .report-analysis-heading > div > p:first-child {
+    color: #0e7490 !important;
+    letter-spacing: .08em !important;
+  }
+  .report-analysis-heading h2 {
+    color: #172033 !important;
+    font-size: 13pt !important;
+    font-weight: 600 !important;
+  }
+  .report-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8mm !important;
+    margin-top: 7mm !important;
+    background: #fff !important;
+  }
+  .report-metrics > div {
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .report-metrics > div p:first-child {
+    color: #64748b !important;
+    font-size: 8pt !important;
+    font-weight: 400 !important;
+  }
+  .report-metrics > div p:last-child {
+    color: #172033 !important;
+    font-size: 15pt !important;
+    font-weight: 700 !important;
+  }
+  .report-chart {
+    margin-top: 12mm !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+  .report-chart h3 {
+    margin-bottom: 5mm !important;
+    color: #334155 !important;
+    font-size: 9pt !important;
+    font-weight: 500 !important;
+  }
+  .report-chart [role="img"][aria-label*="Histogramme"] {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: end !important;
+    gap: 5mm !important;
+    min-height: 68mm !important;
+    background: #fff !important;
+  }
+  .report-chart [role="img"][aria-label*="Histogramme"] > div {
+    display: flex !important;
+    align-items: center !important;
+    background: #fff !important;
+  }
+  .report-chart [role="img"][aria-label*="Histogramme"] > div > div:nth-child(2) {
+    height: 48mm !important;
+    width: 100% !important;
+    background: #fff !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+  }
+  .report-chart [role="img"][aria-label*="Histogramme"] > div > div:nth-child(2) > div {
+    background: #356fbd !important;
+    background-image: none !important;
+    border-radius: 0 !important;
+  }
+  .report-chart [role="img"][aria-label*="Histogramme"] span {
+    color: #475569 !important;
+    font-size: 7pt !important;
+  }
+  .report-participants {
+    break-before: page !important;
+    page-break-before: always !important;
+    margin: 0 !important;
+    padding-top: 3mm !important;
+  }
+  .report-participants h2 svg { display: none !important; }
+  .report-participants h2 {
+    color: #172033 !important;
+    font-size: 13pt !important;
+    font-weight: 500 !important;
+  }
+  .report-participants > div:first-child { margin-bottom: 5mm !important; }
+  .report-participants table {
+    width: 100% !important;
+    min-width: 0 !important;
+    table-layout: auto !important;
+    font-size: 7pt !important;
+  }
+  .report-participants th {
+    background: #fff !important;
+    color: #475569 !important;
+    border-top: 1px solid #d9e0e8 !important;
+    border-bottom: 1px solid #d9e0e8 !important;
+    font-size: 6.5pt !important;
+    font-weight: 700 !important;
+  }
+  .report-participants td {
+    color: #334155 !important;
+    background: #fff !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    font-size: 7pt !important;
+  }
+  .report-participants tr:nth-child(even) td { background: #fff !important; }
+  .report-participants > div {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
 }
