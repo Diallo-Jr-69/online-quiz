@@ -185,7 +185,7 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" })
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
-    const margin = 14
+    const margin = 12
     const contentWidth = pageWidth - margin * 2
     const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
     const values = graded.map(a => Math.max(0, Math.min(100, Number(a.score) / Number(a.maxScore) * 100)))
@@ -198,123 +198,102 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       { label: "60–79 %", count: values.filter(v => v >= 60 && v < 80).length },
       { label: "80–100 %", count: values.filter(v => v >= 80).length },
     ]
-    const navy: [number, number, number] = [15, 35, 58]
-    const cyan: [number, number, number] = [8, 145, 178]
-    const muted: [number, number, number] = [91, 105, 122]
-    const line: [number, number, number] = [218, 226, 235]
-    const drawHeader = (label: string) => {
-      doc.setFillColor(255, 255, 255)
-      doc.rect(0, 0, pageWidth, pageHeight, "F")
-      doc.setFillColor(...navy)
-      doc.rect(0, 0, pageWidth, 16, "F")
-      doc.setTextColor(255, 255, 255)
-      doc.setFont("helvetica", "bold")
-      doc.setFontSize(9)
-      doc.text("ONLINE QUIZ  |  RAPPORT DE RÉSULTATS", margin, 10)
-      doc.setFont("helvetica", "normal")
-      doc.setFontSize(7)
-      doc.text(label, pageWidth - margin, 10, { align: "right" })
-    }
+    const ink: [number, number, number] = [35, 42, 52]
+    const muted: [number, number, number] = [105, 114, 126]
+    const rule: [number, number, number] = [220, 226, 233]
+    const blue: [number, number, number] = [53, 111, 189]
     const drawFooter = (page: number, total: number) => {
-      doc.setDrawColor(...line)
+      doc.setDrawColor(...rule)
       doc.line(margin, pageHeight - 13, pageWidth - margin, pageHeight - 13)
       doc.setFont("helvetica", "normal")
       doc.setFontSize(7)
       doc.setTextColor(...muted)
-      doc.text("Online Quiz · Document destiné à l’enseignant", margin, pageHeight - 8)
+      doc.text("© Online Quiz · Tous droits réservés", margin, pageHeight - 8)
       doc.text(`Page ${page}/${total}`, pageWidth - margin, pageHeight - 8, { align: "right" })
     }
 
-    drawHeader("Synthèse")
-    doc.setTextColor(...navy)
-    doc.setFont("helvetica", "bold")
-    doc.setFontSize(19)
-    const titleLines = doc.splitTextToSize(evaluationTitle, contentWidth)
-    doc.text(titleLines, margin, 29)
-    const titleBottom = 29 + titleLines.length * 8
+    // Page 1 : synthèse et diagramme, sans encadrés décoratifs.
+    doc.setFillColor(255, 255, 255)
+    doc.rect(0, 0, pageWidth, pageHeight, "F")
+    doc.setTextColor(...ink)
     doc.setFont("helvetica", "normal")
     doc.setFontSize(8)
+    doc.text("Rapport des résultats", margin, 15)
+    doc.setFontSize(7)
     doc.setTextColor(...muted)
-    doc.text(`Généré le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)`, margin, titleBottom + 2)
+    doc.text(evaluationTitle, margin, 22)
 
-    const cardY = titleBottom + 10
-    const gap = 4
-    const cardWidth = (contentWidth - gap * 2) / 3
-    const cards = [
-      { label: "MOYENNE DE LA CLASSE", value: graded.length ? `${average.toFixed(1)} %` : "—", fill: [239, 246, 255] as [number, number, number], color: [29, 78, 216] as [number, number, number] },
-      { label: "TAUX DE RÉUSSITE (≥ 50 %)", value: graded.length ? `${success.toFixed(1)} %` : "—", fill: [236, 253, 245] as [number, number, number], color: [4, 120, 87] as [number, number, number] },
-      { label: "COPIES CORRIGÉES", value: `${graded.length} / ${attempts.length}`, fill: [241, 245, 249] as [number, number, number], color: navy },
+    const metricY = 34
+    const metricGap = 5
+    const metricWidth = (contentWidth - metricGap * 2) / 3
+    const metrics = [
+      { label: "Copies corrigées", value: `${graded.length}/${attempts.length}` },
+      { label: "Moyenne", value: graded.length ? `${average.toFixed(1)} %` : "—" },
+      { label: "Taux de réussite (≥ 50 %)", value: graded.length ? `${success.toFixed(1)} %` : "—" },
     ]
-    cards.forEach((card, index) => {
-      const x = margin + index * (cardWidth + gap)
-      doc.setFillColor(...card.fill)
-      doc.roundedRect(x, cardY, cardWidth, 23, 2, 2, "F")
-      doc.setFont("helvetica", "bold")
-      doc.setFontSize(6.2)
+    metrics.forEach((metric, index) => {
+      const x = margin + index * (metricWidth + metricGap)
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(7)
       doc.setTextColor(...muted)
-      doc.text(card.label, x + 3, cardY + 7)
-      doc.setFontSize(14)
-      doc.setTextColor(...card.color)
-      doc.text(card.value, x + 3, cardY + 18)
+      doc.text(metric.label, x, metricY)
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(10)
+      doc.setTextColor(...ink)
+      doc.text(metric.value, x, metricY + 7)
     })
 
-    const chartTitleY = cardY + 36
-    doc.setFont("helvetica", "bold")
-    doc.setFontSize(11)
-    doc.setTextColor(...navy)
+    const chartTitleY = 57
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(9)
+    doc.setTextColor(...ink)
     doc.text("Répartition des notes", margin, chartTitleY)
-    const chartTop = chartTitleY + 10
-    const chartBottom = chartTop + 59
-    const chartLeft = margin + 9
+    const chartTop = chartTitleY + 12
+    const chartBottom = chartTop + 62
+    const chartLeft = margin + 8
     const chartRight = pageWidth - margin - 4
     const chartHeight = chartBottom - chartTop
     const maxCount = Math.max(1, ...bands.map(b => b.count))
     for (let tick = 0; tick <= 4; tick++) {
       const yy = chartBottom - chartHeight * tick / 4
-      doc.setDrawColor(232, 237, 243)
+      doc.setDrawColor(235, 238, 242)
       doc.line(chartLeft, yy, chartRight, yy)
-      doc.setFont("helvetica", "normal")
-      doc.setFontSize(6)
-      doc.setTextColor(...muted)
-      doc.text(String(Math.round(maxCount * tick / 4)), chartLeft - 3, yy + 1, { align: "right" })
     }
     const slot = (chartRight - chartLeft) / bands.length
     bands.forEach((band, index) => {
-      const barWidth = Math.min(19, slot * 0.48)
-      const barHeight = band.count ? Math.max(1, band.count / maxCount * chartHeight) : 0
+      const barWidth = Math.min(18, slot * 0.48)
+      const barHeight = band.count ? Math.max(1.2, band.count / maxCount * chartHeight) : 0
       const x = chartLeft + index * slot + (slot - barWidth) / 2
       const yy = chartBottom - barHeight
       if (barHeight > 0) {
-        doc.setFillColor(...cyan)
-        doc.roundedRect(x, yy, barWidth, barHeight, 1, 1, "F")
+        doc.setFillColor(...blue)
+        doc.rect(x, yy, barWidth, barHeight, "F")
       }
-      doc.setFont("helvetica", "bold")
-      doc.setFontSize(8)
-      doc.setTextColor(...navy)
-      doc.text(String(band.count), x + barWidth / 2, Math.max(chartTop + 4, yy - 2), { align: "center" })
       doc.setFont("helvetica", "normal")
       doc.setFontSize(7)
+      doc.setTextColor(...ink)
+      doc.text(String(band.count), x + barWidth / 2, Math.max(chartTop + 4, yy - 2), { align: "center" })
       doc.setTextColor(...muted)
       doc.text(band.label, x + barWidth / 2, chartBottom + 7, { align: "center" })
     })
     if (!graded.length) {
-      doc.setFont("helvetica", "italic")
+      doc.setFont("helvetica", "normal")
       doc.setFontSize(8)
       doc.setTextColor(...muted)
-      doc.text("Aucune copie corrigée disponible pour établir la répartition.", margin, chartBottom + 19)
+      doc.text("Aucune copie corrigée disponible pour établir la répartition.", margin, chartBottom + 18)
     }
-    drawFooter(1, 2)
 
+    // Page 2 : tableau des participants, sans carte ni texte d'aide mobile.
     doc.addPage("a4", "portrait")
-    drawHeader("Résultats des participants")
-    doc.setFont("helvetica", "bold")
-    doc.setFontSize(15)
-    doc.setTextColor(...navy)
-    doc.text("Tableau des participants", margin, 29)
+    doc.setFillColor(255, 255, 255)
+    doc.rect(0, 0, pageWidth, pageHeight, "F")
     doc.setFont("helvetica", "normal")
-    doc.setFontSize(8)
+    doc.setFontSize(10)
+    doc.setTextColor(...ink)
+    doc.text("Tableau des participants", margin, 18)
+    doc.setFontSize(7)
     doc.setTextColor(...muted)
-    doc.text(`${attempts.length} participant(s) · ${evaluationTitle}`, margin, 36)
+    doc.text(`${attempts.length} participant(s) · ${evaluationTitle}`, margin, 25)
 
     const columns = [
       { label: "N°", width: 8 }, { label: "PRÉNOM", width: 25 }, { label: "NOM", width: 24 },
@@ -324,13 +303,14 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     const tableWidth = columns.reduce((sum, col) => sum + col.width, 0)
     const tableX = (pageWidth - tableWidth) / 2
     const rowHeight = 9
-    let y = 43
+    let y = 33
     const drawTableHeader = () => {
-      doc.setFillColor(232, 239, 246)
-      doc.rect(tableX, y, tableWidth, rowHeight, "F")
+      doc.setDrawColor(...rule)
+      doc.line(tableX, y, tableX + tableWidth, y)
+      doc.line(tableX, y + rowHeight, tableX + tableWidth, y + rowHeight)
       doc.setFont("helvetica", "bold")
       doc.setFontSize(6)
-      doc.setTextColor(...navy)
+      doc.setTextColor(...muted)
       let x = tableX
       columns.forEach(col => { doc.text(col.label, x + 1.2, y + 5.8); x += col.width })
       y += rowHeight
@@ -339,13 +319,10 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     attempts.forEach((a, index) => {
       if (y > pageHeight - 22) {
         doc.addPage("a4", "portrait")
-        drawHeader("Suite des résultats")
-        y = 25
+        doc.setFillColor(255, 255, 255)
+        doc.rect(0, 0, pageWidth, pageHeight, "F")
+        y = 18
         drawTableHeader()
-      }
-      if (index % 2 === 1) {
-        doc.setFillColor(248, 250, 252)
-        doc.rect(tableX, y, tableWidth, rowHeight, "F")
       }
       const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis auto." : "En cours"
       const duration = a.timeSpent == null ? "—" : `${Math.floor(a.timeSpent / 60)} min`
@@ -353,14 +330,14 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       const cells = [String(index + 1), a.firstName || "—", a.lastName || "—", a.matricule || "—", a.score == null ? "En attente" : `${a.score}/${a.maxScore ?? "—"}`, status, duration, dateText(a.startedAt), dateText(a.finishedAt)]
       doc.setFont("helvetica", "normal")
       doc.setFontSize(6.2)
-      doc.setTextColor(...navy)
+      doc.setTextColor(...ink)
       let x = tableX
       cells.forEach((value, cellIndex) => {
         const text = doc.splitTextToSize(String(value), columns[cellIndex].width - 2.4)[0] || ""
         doc.text(text, x + 1.2, y + 5.8)
         x += columns[cellIndex].width
       })
-      doc.setDrawColor(...line)
+      doc.setDrawColor(...rule)
       doc.line(tableX, y + rowHeight, tableX + tableWidth, y + rowHeight)
       y += rowHeight
     })
