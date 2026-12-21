@@ -64,31 +64,31 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           </div>
           <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
         </section>
-        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 print:grid-cols-3 print:gap-2">
+        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 print:hidden">
           <InfoCard icon={<ClipboardList className="h-5 w-5" />} label="Questions" value={evaluation.questions.length} />
           <InfoCard icon={<Users className="h-5 w-5" />} label="Participants" value={evaluation.attempts.length} />
           <InfoCard icon={<Clock3 className="h-5 w-5" />} label="Durée" value={`${evaluation.totalDuration} min`} />
         </section>
-        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-6 print:break-inside-avoid print:border-slate-300 print:bg-white print:shadow-none">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Analyse des résultats</p><h2 className="mt-1 text-xl font-bold text-slate-900">Indicateurs de réussite</h2><p className="mt-1 text-sm text-slate-500">Calculés à partir des copies corrigées disposant d’un barème.</p></div>
-            <span className="text-xs text-slate-500">{gradedAttempts.length} copie(s) analysée(s)</span>
+        <section className="report-analysis mb-8 bg-white p-5 sm:p-6 print:mb-0 print:break-inside-avoid">
+          <div className="report-analysis-heading flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Analyse des résultats</p><h2 className="mt-1 text-xl font-bold text-slate-900">Indicateurs de réussite</h2><p className="mt-1 text-sm text-slate-500 print:hidden">Calculés à partir des copies corrigées disposant d’un barème.</p></div>
+            <span className="text-xs text-slate-500 print:hidden">{gradedAttempts.length} copie(s) analysée(s)</span>
           </div>
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="report-metrics mt-5 grid gap-3 sm:grid-cols-3">
             <div className="rounded-xl bg-indigo-50 p-4"><p className="text-xs font-medium text-indigo-700">Moyenne de la classe</p><p className="mt-1 text-2xl font-bold text-indigo-950">{gradedAttempts.length ? averagePercent.toFixed(1) + " %" : "—"}</p></div>
             <div className="rounded-xl bg-emerald-50 p-4"><p className="text-xs font-medium text-emerald-700">Taux de réussite (≥ 50 %)</p><p className="mt-1 text-2xl font-bold text-emerald-950">{gradedAttempts.length ? successRate.toFixed(1) + " %" : "—"}</p></div>
             <div className="rounded-xl bg-slate-100 p-4"><p className="text-xs font-medium text-slate-600">Copies corrigées</p><p className="mt-1 text-2xl font-bold text-slate-950">{gradedAttempts.length} / {evaluation.attempts.length}</p></div>
           </div>
-          <div className="mt-6"><h3 className="mb-4 text-sm font-semibold text-slate-800">Répartition des notes</h3>
+          <div className="report-chart mt-6"><h3 className="mb-4 text-sm font-semibold text-slate-800">Répartition des notes</h3>
             {gradedAttempts.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">Les graphiques apparaîtront après la correction des premières copies.</p> : <div className="grid grid-cols-5 items-end gap-2 sm:gap-4" role="img" aria-label="Histogramme de répartition des notes en cinq tranches">{scoreBands.map(band => <div key={band.label} className="flex min-w-0 flex-col items-center gap-2"><span className="text-xs font-bold text-slate-700">{band.count}</span><div className="flex h-36 w-full items-end overflow-hidden rounded-t-lg bg-slate-100"><div className="w-full rounded-t-lg bg-gradient-to-t from-indigo-700 to-cyan-400" style={{height: (band.count ? Math.max(8, band.count / chartMax * 100) : 0) + "%"}} /></div><span className="text-center text-[10px] leading-4 text-slate-500 sm:text-xs">{band.label}</span></div>)}</div>}
           </div>
         </section>
         {toGrade.length > 0 && <section className="mb-10 print:break-before-page"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
-        <section className="mb-10">
+        <section className="report-participants mb-10 print:break-before-page">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="flex items-center gap-2 text-lg font-semibold"><Users className="h-5 w-5 text-indigo-600" /> Résultats des étudiants ({evaluation.attempts.length})</h2>
-              <p className="mt-1 text-sm text-slate-500">Consultez les notes et les statuts de participation. Vous pouvez également exporter les résultats.</p>
+              <p className="mt-1 text-sm text-slate-500 print:hidden">Consultez les notes et les statuts de participation. Vous pouvez également exporter les résultats.</p>
             </div>
             {evaluation.attempts.length > 0 && <ResultsExport attempts={evaluation.attempts.map((a) => ({
               firstName: a.studentFirstName, lastName: a.studentName, matricule: a.matricule,
