@@ -14,7 +14,7 @@ export async function GET() {
     where: { teacherId: (session.user as any).id, isDeleted: false },
     orderBy: { createdAt: "desc" },
     select: {
-      id: true, title: true, level: true, createdAt: true,
+      id: true, title: true, level: true, description: true, questionsPerStudent: true, totalDuration: true, createdAt: true,
       questions: { orderBy: { order: "asc" }, select: {
         id: true, type: true, text: true, options: true,
         correctAnswer: true, points: true, timeLimit: true
