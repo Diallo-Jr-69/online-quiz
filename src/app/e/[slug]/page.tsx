@@ -285,7 +285,7 @@ export default function StudentEvalPage() {
         doc.text(expectedLines, margin, y);
         y += expectedLines.length * 5 + 2;
         doc.setFont("helvetica", "normal");
-        const status = d.isCorrect === true ? `Correct (+${d.pointsAwarded} / ${d.maxPoints} pt)` : d.isCorrect === false ? `Incorrect (0 / ${d.maxPoints} pt)` : `En attente de correction (${d.pointsAwarded ?? 0} / ${d.maxPoints} pt)`;
+        const status = d.isCorrect === true ? `Correct (+${d.pointsAwarded} / ${d.maxPoints} pt)` : d.isCorrect === false && (d.pointsAwarded ?? 0) > 0 ? `Partiellement correct (${d.pointsAwarded} / ${d.maxPoints} pt)` : d.isCorrect === false ? `Incorrect (0 / ${d.maxPoints} pt)` : `En attente de correction (${d.pointsAwarded ?? 0} / ${d.maxPoints} pt)`;
         doc.text(status, margin, y);
         y += 9;
       });
@@ -441,7 +441,7 @@ export default function StudentEvalPage() {
                     <p className="font-medium text-sm">Q{i + 1}. {d.questionText}</p>
                     <span className="text-xs font-medium whitespace-nowrap">
                       {d.isCorrect === true && <span className="text-green-700">+{d.pointsAwarded} pt</span>}
-                      {d.isCorrect === false && <span className="text-red-700">0 / {d.maxPoints}</span>}
+                      {d.isCorrect === false && <span className={d.pointsAwarded > 0 ? "text-amber-700" : "text-red-700"}>{d.pointsAwarded > 0 ? "Partiellement correct · " : ""}{d.pointsAwarded ?? 0} / {d.maxPoints} pt</span>}
                       {d.isCorrect === null && <span className="text-amber-700">En attente</span>}
                     </span>
                   </div>
