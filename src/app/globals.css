@@ -82,14 +82,13 @@ option { background: #111a26; color: #f1f5f9; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   RAPPORT ENSEIGNANT — Mise en page A4 unifiée (impression)
-   Marges : 15 mm haut / 14 mm côtés / 16 mm bas
-   Palette papier claire, indépendante du thème sombre de l'app
+   RAPPORT ENSEIGNANT — Design A4 cool & pro (impression)
+   Marges : 14 mm · Accent cyan · Typo affirmée
    ═══════════════════════════════════════════════════════════════ */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 15mm 14mm 16mm;
+    margin: 14mm 13mm 15mm;
   }
 
   html, body {
@@ -98,10 +97,11 @@ option { background: #111a26; color: #f1f5f9; }
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
-    color: #1f2937 !important;
+    color: #0f172a !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   }
 
   body * {
@@ -125,40 +125,65 @@ option { background: #111a26; color: #f1f5f9; }
     margin: 0 !important;
     padding: 0 !important;
     background: #ffffff !important;
-    color: #1f2937 !important;
+    color: #0f172a !important;
   }
 
   .print-report * {
-    color: #1f2937 !important;
+    color: #0f172a !important;
   }
 
+  /* En-tête document avec bandeau accent */
   .print-report > div:first-child {
-    margin-bottom: 6mm !important;
+    margin-bottom: 7mm !important;
   }
   .print-report > div:first-child .print\:block {
     display: block !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    padding-bottom: 3mm !important;
-    margin-bottom: 4mm !important;
+    border: 0 !important;
+    padding: 0 0 3mm !important;
+    margin: 0 0 4mm !important;
   }
+  .print-report > div:first-child .print\:block::before {
+    content: "" !important;
+    display: block !important;
+    height: 3.5px !important;
+    width: 100% !important;
+    background: #0891b2 !important;
+    margin-bottom: 4mm !important;
+    border-radius: 2px !important;
+  }
+  .print-report > div:first-child .print\:block p:first-child {
+    color: #0e7490 !important;
+    font-size: 8pt !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    margin: 0 0 1mm !important;
+  }
+  .print-report > div:first-child .print\:block p:last-child {
+    color: #64748b !important;
+    font-size: 7.5pt !important;
+    margin: 0 !important;
+  }
+
   .print-report h1 {
-    font-size: 18pt !important;
-    font-weight: 700 !important;
-    line-height: 1.25 !important;
+    font-size: 17pt !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
     margin: 0 0 2mm !important;
-    color: #0f172a !important;
+    color: #020617 !important;
+    letter-spacing: -0.01em !important;
   }
   .print-report > div:first-child > p {
-    font-size: 9pt !important;
+    font-size: 8.5pt !important;
     color: #64748b !important;
     margin: 0 !important;
   }
 
   .print-report .report-analysis {
-    margin: 0 0 8mm !important;
+    margin: 0 0 7mm !important;
     padding: 0 0 6mm !important;
     border: 0 !important;
-    border-bottom: 1px solid #e2e8f0 !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
     border-radius: 0 !important;
     background: #ffffff !important;
     break-inside: avoid !important;
@@ -166,16 +191,16 @@ option { background: #111a26; color: #f1f5f9; }
   }
 
   .print-report .report-analysis-heading p:first-child {
-    color: #0e7490 !important;
-    font-size: 7.5pt !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.12em !important;
+    color: #0891b2 !important;
+    font-size: 7pt !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.14em !important;
     text-transform: uppercase !important;
     margin: 0 0 1mm !important;
   }
   .print-report .report-analysis-heading h2 {
-    font-size: 12pt !important;
-    font-weight: 600 !important;
+    font-size: 11.5pt !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
     margin: 0 !important;
   }
@@ -183,48 +208,53 @@ option { background: #111a26; color: #f1f5f9; }
   .print-report .report-metrics {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 8mm !important;
-    margin-top: 6mm !important;
+    gap: 6mm !important;
+    margin-top: 5mm !important;
     background: #ffffff !important;
   }
   .print-report .report-metrics > div {
-    padding: 0 !important;
+    padding: 3.5mm 3.5mm 3.5mm 4mm !important;
     border: 0 !important;
+    border-left: 3px solid #22d3ee !important;
     border-radius: 0 !important;
-    background: #ffffff !important;
+    background: #f8fafc !important;
     box-shadow: none !important;
   }
   .print-report .report-metrics > div p:first-child {
-    font-size: 7.5pt !important;
-    font-weight: 500 !important;
+    font-size: 7pt !important;
+    font-weight: 600 !important;
     color: #64748b !important;
     margin: 0 0 1.5mm !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
   }
   .print-report .report-metrics > div p:last-child {
-    font-size: 14pt !important;
-    font-weight: 700 !important;
+    font-size: 15pt !important;
+    font-weight: 800 !important;
     color: #0f172a !important;
     margin: 0 !important;
+    letter-spacing: -0.02em !important;
   }
 
   .print-report .report-chart {
-    margin-top: 8mm !important;
+    margin-top: 7mm !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
   .print-report .report-chart h3 {
     font-size: 9pt !important;
-    font-weight: 600 !important;
-    color: #334155 !important;
+    font-weight: 700 !important;
+    color: #1e293b !important;
     margin: 0 0 4mm !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     align-items: end !important;
-    gap: 4mm !important;
-    min-height: 55mm !important;
+    gap: 3.5mm !important;
+    min-height: 52mm !important;
     background: #ffffff !important;
+    padding: 0 2mm !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div {
     display: flex !important;
@@ -234,28 +264,29 @@ option { background: #111a26; color: #f1f5f9; }
     background: transparent !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > span:first-child {
-    font-size: 7pt !important;
-    font-weight: 700 !important;
-    color: #1e293b !important;
+    font-size: 7.5pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > div {
     width: 100% !important;
-    max-width: 18mm !important;
-    height: 42mm !important;
-    background: #f1f5f9 !important;
-    border-radius: 0 !important;
+    max-width: 16mm !important;
+    height: 40mm !important;
+    background: #e2e8f0 !important;
+    border-radius: 3px 3px 0 0 !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: flex-end !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > div > div {
     width: 100% !important;
-    background: #356fbd !important;
+    background: #0e7490 !important;
     background-image: none !important;
-    border-radius: 0 !important;
+    border-radius: 3px 3px 0 0 !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > span:last-child {
     font-size: 6.5pt !important;
+    font-weight: 600 !important;
     color: #64748b !important;
     text-align: center !important;
   }
@@ -268,15 +299,17 @@ option { background: #111a26; color: #f1f5f9; }
   }
   .print-report .report-participants h2 {
     font-size: 12pt !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     color: #0f172a !important;
-    margin: 0 0 4mm !important;
+    margin: 0 0 1.5mm !important;
   }
   .print-report .report-participants h2 svg {
     display: none !important;
   }
   .print-report .report-participants > div:first-child {
     margin-bottom: 4mm !important;
+    padding-bottom: 2mm !important;
+    border-bottom: 2px solid #0e7490 !important;
   }
   .print-report .report-participants > div {
     border: 0 !important;
@@ -302,24 +335,21 @@ option { background: #111a26; color: #f1f5f9; }
     display: table-header-group !important;
   }
   .print-report .report-participants th {
-    background: #edf2f7 !important;
-    color: #334155 !important;
+    background: #0f172a !important;
+    color: #f8fafc !important;
     font-size: 6.5pt !important;
     font-weight: 700 !important;
     text-transform: uppercase !important;
-    letter-spacing: 0.02em !important;
-    padding: 4px 3px !important;
-    border-top: 1px solid #cbd5e1 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    border-left: 0 !important;
-    border-right: 0 !important;
+    letter-spacing: 0.04em !important;
+    padding: 5px 3px !important;
+    border: 0 !important;
     vertical-align: middle !important;
   }
   .print-report .report-participants td {
     color: #1e293b !important;
     background: #ffffff !important;
     font-size: 7pt !important;
-    padding: 4px 3px !important;
+    padding: 4.5px 3px !important;
     border-bottom: 1px solid #e2e8f0 !important;
     border-left: 0 !important;
     border-right: 0 !important;
@@ -331,7 +361,7 @@ option { background: #111a26; color: #f1f5f9; }
     page-break-inside: avoid !important;
   }
   .print-report .report-participants tr:nth-child(even) td {
-    background: #f8fafc !important;
+    background: #f1f5f9 !important;
   }
 
   [class~="print:block"] { display: block !important; }
@@ -344,5 +374,5 @@ option { background: #111a26; color: #f1f5f9; }
     page-break-inside: avoid !important;
   }
 
-  a { color: #1f2937 !important; text-decoration: none !important; }
+  a { color: #0f172a !important; text-decoration: none !important; }
 }
