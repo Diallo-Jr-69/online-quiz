@@ -37,7 +37,7 @@ export default function StudentEvalPage() {
   const [attemptId, setAttemptId] = useState("");
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [questionTimeLeft, setQuestionTimeLeft] = useState(0);
   const [score, setScore] = useState<any>(null);
   const [countdown, setCountdown] = useState(0);
@@ -122,7 +122,7 @@ export default function StudentEvalPage() {
   }, [step, currentIdx, questions]);
 
 
-  const latestAnswers = useRef<Record<string, string>>({});
+  const latestAnswers = useRef<Record<string, string | string[]>>({});
   useEffect(() => { latestAnswers.current = answers; }, [answers]);
 
   useEffect(() => {
@@ -380,15 +380,23 @@ export default function StudentEvalPage() {
             <p className="text-lg font-medium mb-6">{q.text}</p>
             {(q.type === "QCM" || q.type === "SELECT") ? (
               <div className="space-y-3">
-                {(q.options || []).map((opt, i) => (
-                  <label key={i} className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition ${answers[q.id] === opt ? "border-indigo-500 bg-indigo-50" : "hover:bg-slate-50"}`}>
-                    <input type="radio" name={q.id} checked={answers[q.id] === opt} onChange={() => setAnswers({ ...answers, [q.id]: opt })} className="text-indigo-600" />
+                {q.type === "QCM" && <p className="text-sm text-slate-500">Plusieurs réponses peuvent être correctes.</p>}
+                {(q.options || []).map((opt, i) => {
+                  const selected = answers[q.id];
+                  const checked = q.type === "QCM" ? Array.isArray(selected) && selected.includes(opt) : selected === opt;
+                  return <label key={i} className={`flex items-center gap-3 rounded-lg border p-3 transition cursor-pointer ${checked ? "border-indigo-500 bg-indigo-50" : "hover:bg-slate-50"}`}>
+                    <input type={q.type === "QCM" ? "checkbox" : "radio"} name={q.id} checked={checked} onChange={(e) => {
+                      if (q.type === "QCM") {
+                        const current = Array.isArray(selected) ? selected : [];
+                        setAnswers({ ...answers, [q.id]: e.target.checked ? [...current, opt] : current.filter((v) => v !== opt) });
+                      } else setAnswers({ ...answers, [q.id]: opt });
+                    }} className="text-indigo-600" />
                     <span>{opt}</span>
-                  </label>
-                ))}
+                  </label>;
+                })}
               </div>
             ) : (
-              <textarea value={answers[q.id] || ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} rows={5} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Votre réponse..." />
+              <textarea value={typeof answers[q.id] === "string" ? answers[q.id] as string : ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} rows={5} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Votre réponse..." />
             )}
             <div className="mt-8 flex justify-end">
               <button onClick={nextQuestion} className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
