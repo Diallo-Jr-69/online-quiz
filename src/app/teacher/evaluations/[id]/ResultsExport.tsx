@@ -15,7 +15,8 @@ type AttemptRow = {
   leftEarly: boolean
 }
 
-const safeFileName = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "evaluation"
+const safeFileName = (value: string) =>
+  value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "evaluation"
 
 export function ResultsExport({ attempts, evaluationTitle }: { attempts: AttemptRow[]; evaluationTitle: string }) {
   async function exportExcel() {
@@ -26,16 +27,16 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     workbook.title = `Résultats - ${evaluationTitle}`
     workbook.created = new Date()
 
-    const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
-    const percentages = graded.map(a => Math.max(0, Math.min(100, Number(a.score) / Number(a.maxScore) * 100)))
+    const graded = attempts.filter((a) => a.score != null && (a.maxScore ?? 0) > 0)
+    const percentages = graded.map((a) => Math.max(0, Math.min(100, (Number(a.score) / Number(a.maxScore)) * 100)))
     const average = percentages.length ? percentages.reduce((sum, value) => sum + value, 0) / percentages.length : 0
-    const passed = percentages.filter(value => value >= 50).length
+    const passed = percentages.filter((value) => value >= 50).length
     const bands = [
-      ["0–19 %", percentages.filter(v => v < 20).length],
-      ["20–39 %", percentages.filter(v => v >= 20 && v < 40).length],
-      ["40–59 %", percentages.filter(v => v >= 40 && v < 60).length],
-      ["60–79 %", percentages.filter(v => v >= 60 && v < 80).length],
-      ["80–100 %", percentages.filter(v => v >= 80).length],
+      ["0–19 %", percentages.filter((v) => v < 20).length],
+      ["20–39 %", percentages.filter((v) => v >= 20 && v < 40).length],
+      ["40–59 %", percentages.filter((v) => v >= 40 && v < 60).length],
+      ["60–79 %", percentages.filter((v) => v >= 60 && v < 80).length],
+      ["80–100 %", percentages.filter((v) => v >= 80).length],
     ]
 
     const summary = workbook.addWorksheet("Analyse", { properties: { tabColor: { argb: "FF22D3EE" } } })
@@ -77,17 +78,20 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       chartContext.fillStyle = "#ffffff"
       chartContext.fillRect(0, 0, chartCanvas.width, chartCanvas.height)
       const left = 75, right = 1150, top = 55, bottom = 390
-      const maxCount = Math.max(1, ...bands.map(b => Number(b[1])))
+      const maxCount = Math.max(1, ...bands.map((b) => Number(b[1])))
       for (let tick = 0; tick <= 4; tick++) {
-        const y = bottom - (bottom - top) * tick / 4
+        const y = bottom - ((bottom - top) * tick) / 4
         chartContext.strokeStyle = "#e2e8f0"
-        chartContext.beginPath(); chartContext.moveTo(left, y); chartContext.lineTo(right, y); chartContext.stroke()
+        chartContext.beginPath()
+        chartContext.moveTo(left, y)
+        chartContext.lineTo(right, y)
+        chartContext.stroke()
       }
       const slot = (right - left) / bands.length
       bands.forEach((band, index) => {
         const count = Number(band[1])
         const barWidth = Math.min(130, slot * 0.5)
-        const barHeight = count ? Math.max(4, count / maxCount * (bottom - top)) : 0
+        const barHeight = count ? Math.max(4, (count / maxCount) * (bottom - top)) : 0
         const x = left + index * slot + (slot - barWidth) / 2
         const y = bottom - barHeight
         chartContext.fillStyle = "#356fbd"
@@ -133,7 +137,7 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     sheet.getRow(4).values = ["N°", "Prénom", "Nom", "Matricule", "Note obtenue", "Note maximale", "Pourcentage", "Statut", "Durée (min)", "Début", "Fin", "Sortie anticipée"]
     const header = sheet.getRow(4)
     header.height = 28
-    header.eachCell(cell => {
+    header.eachCell((cell) => {
       cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 }
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF123047" } }
       cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true }
@@ -142,8 +146,13 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     attempts.forEach((a, index) => {
       const percent = a.score != null && (a.maxScore ?? 0) > 0 ? Number(a.score) / Number(a.maxScore) : null
       const row = sheet.addRow({
-        number: index + 1, firstName: a.firstName, lastName: a.lastName, matricule: a.matricule,
-        score: a.score, maxScore: a.maxScore, percentage: percent,
+        number: index + 1,
+        firstName: a.firstName,
+        lastName: a.lastName,
+        matricule: a.matricule,
+        score: a.score,
+        maxScore: a.maxScore,
+        percentage: percent,
         status: a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours",
         duration: a.timeSpent == null ? null : Math.round(a.timeSpent / 60),
         startedAt: new Date(a.startedAt).toLocaleString("fr-FR"),
@@ -151,19 +160,31 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
         leftEarly: a.leftEarly ? "Oui" : "Non",
       })
       row.height = 23
-      row.eachCell(cell => {
+      row.eachCell((cell) => {
         cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true }
         cell.border = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } }
         if (index % 2 === 1) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F7FA" } }
       })
       row.getCell(7).numFmt = "0.0%"
       row.getCell(7).alignment = { horizontal: "center", vertical: "middle" }
-      row.getCell(8).font = { bold: true, color: { argb: a.status === "COMPLETED" || a.status === "GRADED" ? "FF047857" : a.leftEarly ? "FFBE123C" : "FFB45309" } }
+      row.getCell(8).font = {
+        bold: true,
+        color: { argb: a.status === "COMPLETED" || a.status === "GRADED" ? "FF047857" : a.leftEarly ? "FFBE123C" : "FFB45309" },
+      }
       row.getCell(5).font = { bold: true, color: { argb: "FF0E7490" } }
     })
     sheet.autoFilter = { from: "A4", to: "L4" }
-    sheet.views = [{ state: "frozen", ySplit: 4 }
-    sheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalDpi: 300, verticalDpi: 300, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
+    sheet.views = [{ state: "frozen", ySplit: 4 }]
+    sheet.pageSetup = {
+      paperSize: 9,
+      orientation: "landscape",
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
+      horizontalDpi: 300,
+      verticalDpi: 300,
+      margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 },
+    }
     sheet.pageSetup.printTitlesRow = "1:4"
     sheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
     sheet.properties.defaultRowHeight = 22
@@ -179,12 +200,12 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     URL.revokeObjectURL(url)
   }
 
-  // TEMP: PDF and Word will be restored in next commit with improved A4 layout
   async function exportPdfReport() {
-    alert("PDF en cours de mise à jour — utilisez Imprimer pour le moment.")
+    alert("PDF en cours de finalisation — utilisez le bouton Imprimer pour générer le rapport A4.")
   }
+
   function exportWordReport() {
-    alert("Word en cours de mise à jour — utilisez Imprimer pour le moment.")
+    alert("Word en cours de finalisation — utilisez le bouton Imprimer pour générer le rapport A4.")
   }
 
   return (
@@ -192,8 +213,12 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       <button type="button" onClick={exportExcel} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
         <Download className="h-4 w-4" /> Télécharger Excel (.xlsx)
       </button>
-      <button type="button" onClick={exportPdfReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"><Download className="h-4 w-4" /> Télécharger PDF</button>
-      <button type="button" onClick={exportWordReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><Download className="h-4 w-4" /> Télécharger Word (.doc)</button>
+      <button type="button" onClick={exportPdfReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100">
+        <Download className="h-4 w-4" /> Télécharger PDF
+      </button>
+      <button type="button" onClick={exportWordReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+        <Download className="h-4 w-4" /> Télécharger Word (.doc)
+      </button>
       <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
         <Printer className="h-4 w-4" /> Imprimer
       </button>
