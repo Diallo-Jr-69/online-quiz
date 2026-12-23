@@ -84,7 +84,16 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             <div className="rounded-xl bg-slate-100 p-4"><p className="text-xs font-medium text-slate-600">Copies corrigées</p><p className="mt-1 text-2xl font-bold text-slate-950">{gradedAttempts.length} / {evaluation.attempts.length}</p></div>
           </div>
           <div className="report-chart mt-6"><h3 className="mb-4 text-sm font-semibold text-slate-800">Répartition des notes</h3>
-            {gradedAttempts.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">Les graphiques apparaîtront après la correction des premières copies.</p> : <div className="grid grid-cols-5 items-end gap-2 sm:gap-4" role="img" aria-label="Histogramme de répartition des notes en cinq tranches">{scoreBands.map(band => <div key={band.label} className="flex min-w-0 flex-col items-center gap-2"><span className="text-xs font-bold text-slate-700">{band.count}</span><div className="flex h-36 w-full items-end overflow-hidden rounded-t-lg bg-slate-100"><div className="w-full rounded-t-lg bg-gradient-to-t from-indigo-700 to-cyan-400" style={{height: `${(band.count / chartMax) * 144}px`, minHeight: 0}} /></div><span className="text-center text-[10px] leading-4 text-slate-500 sm:text-xs">{band.label}</span></div>)}</div>}
+            {gradedAttempts.length === 0 ? <p className="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">Les graphiques apparaîtront après la correction des premières copies.</p> : <div className="grid grid-cols-5 items-end gap-2 sm:gap-4" role="img" aria-label="Histogramme de répartition des notes en cinq tranches">{scoreBands.map(band => {
+              const barHeight = band.count === 0 ? 0 : Math.max(6, (band.count / chartMax) * 144);
+              return <div key={band.label} className="flex min-w-0 flex-col items-center gap-2">
+                <span className={`text-xs font-bold ${band.count === 0 ? "text-slate-400" : "text-slate-800"}`}>{band.count}</span>
+                <div className="flex h-36 w-full items-end justify-center border-b border-slate-200">
+                  {band.count > 0 && <div className="w-full max-w-16 rounded-t-lg bg-gradient-to-t from-indigo-700 to-cyan-400 transition-[height] duration-500" style={{ height: `${barHeight}px` }} />}
+                </div>
+                <span className="text-center text-[10px] leading-4 text-slate-500 sm:text-xs">{band.label}</span>
+              </div>;
+            })}</div>}
           </div>
         </section>
         {toGrade.length > 0 && <section className="mb-10 print:break-before-page"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
