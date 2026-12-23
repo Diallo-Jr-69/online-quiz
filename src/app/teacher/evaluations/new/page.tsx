@@ -38,15 +38,35 @@ export default function NewEvaluationPage() {
   }, []);
 
   const sourceEvaluation = savedEvaluations.find((item) => item.id === sourceEvaluationId);
-  function importSelectedQuestions() {
-    if (!sourceEvaluation) return;
-    const copies = sourceEvaluation.questions.filter((question: any) => selectedSavedQuestions.includes(question.id)).map((question: any) => ({
+  function copyQuestionsFromEvaluation(evaluation: any) {
+    return evaluation.questions.map((question: any) => ({
       type: question.type, text: question.text, options: [...(question.options || [])],
       correctAnswer: Array.isArray(question.correctAnswer) ? [...question.correctAnswer] : question.correctAnswer,
       points: Number(question.points ?? 0), timeLimit: Number(question.timeLimit ?? 60),
     } as Q));
+  }
+
+  function importSelectedQuestions() {
+    if (!sourceEvaluation) return;
+    const copies = copyQuestionsFromEvaluation(sourceEvaluation).filter((_, index) =>
+      selectedSavedQuestions.includes(sourceEvaluation.questions[index].id)
+    );
     if (copies.length) setQuestions((current) => [...copies, ...current]);
     setSelectedSavedQuestions([]);
+  }
+
+  function reuseWholeEvaluation() {
+    if (!sourceEvaluation) return;
+    setTitle(`${sourceEvaluation.title} (copie)`);
+    setLevel(sourceEvaluation.level || "");
+    setDescription(sourceEvaluation.description || "");
+    setQuestions(copyQuestionsFromEvaluation(sourceEvaluation));
+    setQuestionsPerStudent(Number(sourceEvaluation.questionsPerStudent || sourceEvaluation.questions.length || 10));
+    setTotalDuration(Number(sourceEvaluation.totalDuration || 60));
+    setStartAt("");
+    setEndAt("");
+    setSelectedSavedQuestions([]);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function addQuestion() {
@@ -117,7 +137,8 @@ export default function NewEvaluationPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-6">Créer une évaluation</h1>
+        <h1 className="text-2xl font-bold mb-2">Créer une évaluation</h1>
+        <p className="mb-6 text-sm text-slate-400">Renseignez les informations, ajoutez vos questions ou repartez d’un ancien sujet. Vous pourrez modifier chaque question avant l’enregistrement.</p>
 
         <form onSubmit={handleSubmit} className="space-y-8">
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
@@ -169,6 +190,7 @@ export default function NewEvaluationPage() {
                 </select>
                 <button type="button" disabled={!selectedSavedQuestions.length} onClick={importSelectedQuestions} className="min-h-11 rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 disabled:opacity-40">Importer ({selectedSavedQuestions.length})</button>
               </div>
+              {sourceEvaluation && <button type="button" onClick={reuseWholeEvaluation} className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-cyan-300/30 px-4 py-2 text-sm font-semibold text-cyan-200 transition hover:bg-cyan-300/10">Reprendre toute cette évaluation comme modèle</button>}
               {sourceEvaluation && <div className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-xl border border-slate-700 p-3">
                 <label className="flex items-center gap-2 border-b border-slate-700 pb-2 text-sm font-semibold text-cyan-200"><input type="checkbox" checked={sourceEvaluation.questions.length > 0 && selectedSavedQuestions.length === sourceEvaluation.questions.length} onChange={(e) => setSelectedSavedQuestions(e.target.checked ? sourceEvaluation.questions.map((q: any) => q.id) : [])} /> Tout sélectionner</label>
                 {sourceEvaluation.questions.map((question: any) => <label key={question.id} className="flex cursor-pointer items-start gap-2 rounded-lg p-2 text-sm text-slate-200 hover:bg-white/5"><input type="checkbox" className="mt-1" checked={selectedSavedQuestions.includes(question.id)} onChange={(e) => setSelectedSavedQuestions((current) => e.target.checked ? [...current, question.id] : current.filter((id) => id !== question.id))} /><span className="min-w-0 flex-1"><span className="mr-2 rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{question.type}</span>{question.text}<span className="mt-1 block text-xs text-slate-500">{question.points} point(s) · {question.timeLimit ?? 60} s</span></span></label>)}
@@ -188,7 +210,7 @@ export default function NewEvaluationPage() {
             </div>
 
             {questions.map((q, idx) => (
-              <div key={idx} className="border rounded-lg p-4 space-y-3 relative">
+              <div key={`${idx}-${q.text}`} className="border border-slate-700 bg-[#111a26] rounded-xl p-4 space-y-3 relative">
                 <button type="button" onClick={() => removeQuestion(idx)} className="absolute top-3 right-3 text-slate-400 hover:text-red-500">
                   <Trash2 className="w-4 h-4" />
                 </button>
