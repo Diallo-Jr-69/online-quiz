@@ -164,7 +164,10 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     })
     sheet.autoFilter = { from: "A4", to: "L4" }
     sheet.views = [{ state: "frozen", ySplit: 4 }]
-    sheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } }
+    sheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalDpi: 300, verticalDpi: 300, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
+    sheet.pageSetup.printTitlesRow = "1:4"
+    sheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
+    sheet.properties.defaultRowHeight = 22
     const buffer = await workbook.xlsx.writeBuffer()
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
     const url = URL.createObjectURL(blob)
@@ -346,13 +349,40 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     doc.save(`rapport-resultats-${safeFileName(evaluationTitle)}.pdf`)
   }
 
+  function exportWordReport() {
+    const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
+    const percentages = graded.map(a => Math.max(0, Math.min(100, Number(a.score) / Number(a.maxScore) * 100)))
+    const average = percentages.length ? percentages.reduce((sum, value) => sum + value, 0) / percentages.length : 0
+    const success = percentages.length ? percentages.filter(value => value >= 50).length / percentages.length * 100 : 0
+    const bands = [["0–19 %", percentages.filter(v => v < 20).length], ["20–39 %", percentages.filter(v => v >= 20 && v < 40).length], ["40–59 %", percentages.filter(v => v >= 40 && v < 60).length], ["60–79 %", percentages.filter(v => v >= 60 && v < 80).length], ["80–100 %", percentages.filter(v => v >= 80).length]]
+    const esc = (value: unknown) => String(value ?? "—").replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]!))
+    const date = (value: string | null) => value ? new Date(value).toLocaleString("fr-FR") : "—"
+    const rows = attempts.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.firstName)}</td><td>${esc(a.lastName)}</td><td>${esc(a.matricule)}</td><td class="score">${a.score == null ? "En attente" : esc(a.score) + " / " + esc(a.maxScore)}</td><td>${a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${esc(date(a.startedAt))}</td><td>${esc(date(a.finishedAt))}</td></tr>`).join("")
+    const maxBand = Math.max(1, ...bands.map(b => Number(b[1])))
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Rapport - ${esc(evaluationTitle)}</title><style>
+@page{size:A4 portrait;margin:16mm 14mm 17mm}*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#202b3c;font-size:10pt;line-height:1.4;margin:0}
+h1{font-size:19pt;margin:0 0 5mm}h2{font-size:13pt;margin:0 0 5mm;font-weight:600}.brand{font-size:8pt;letter-spacing:1.5px;color:#087e91;font-weight:bold;margin-bottom:3mm}.meta,.table-meta{color:#64748b;font-size:8pt;margin-bottom:8mm}
+.metrics{display:flex;gap:12mm;margin:8mm 0 12mm}.metric{flex:1}.label{font-size:8pt;color:#64748b}.value{font-size:16pt;font-weight:bold;margin-top:2mm}
+.chart{display:flex;align-items:flex-end;gap:8mm;height:55mm;margin:8mm 0 3mm;border-bottom:1px solid #cbd5e1;padding:0 5mm}.bar-wrap{flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2mm}.bar{width:65%;background:#356fbd;min-height:1mm}.count{font-weight:bold;font-size:9pt}.band{font-size:8pt;color:#64748b}
+.page-break{page-break-before:always;break-before:page}.table-title{margin-bottom:2mm}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5pt}thead{display:table-header-group}tr{page-break-inside:avoid;break-inside:avoid}th{background:#eaf0f6;text-align:left;font-weight:bold}th,td{border-bottom:1px solid #dce3eb;padding:6px 5px;vertical-align:top;overflow-wrap:anywhere}tbody tr:nth-child(even){background:#f7f9fc}.score{font-weight:bold;color:#087e91}.footer{margin-top:8mm;border-top:1px solid #dce3eb;padding-top:3mm;color:#64748b;font-size:8pt}
+</style></head><body><div class="brand">ONLINE QUIZ · RAPPORT DE RÉSULTATS</div><h1>${esc(evaluationTitle)}</h1><div class="meta">Document généré le ${esc(new Date().toLocaleString("fr-FR"))} · ${attempts.length} participant(s)</div>
+<div class="metrics"><div class="metric"><div class="label">Copies corrigées</div><div class="value">${graded.length}/${attempts.length}</div></div><div class="metric"><div class="label">Moyenne</div><div class="value">${percentages.length ? average.toFixed(1) + " %" : "—"}</div></div><div class="metric"><div class="label">Taux de réussite (≥ 50 %)</div><div class="value">${percentages.length ? success.toFixed(1) + " %" : "—"}</div></div></div>
+<h2>Répartition des notes</h2><div class="chart">${bands.map(([label,count])=>`<div class="bar-wrap"><span class="count">${count}</span><div class="bar" style="height:${Math.max(1, Number(count) / maxBand * 42)}mm"></div><span class="band">${label}</span></div>`).join("")}</div><div class="footer">Online Quiz · Rapport destiné à l’enseignant</div>
+<div class="page-break"></div><div class="brand">ONLINE QUIZ · RÉSULTATS</div><h2 class="table-title">Tableau des participants</h2><div class="table-meta">${attempts.length} participant(s) · ${esc(evaluationTitle)}</div>
+<table><thead><tr><th style="width:5%">N°</th><th style="width:11%">Prénom</th><th style="width:11%">Nom</th><th style="width:12%">Matricule</th><th style="width:10%">Note</th><th style="width:14%">Statut</th><th style="width:8%">Durée</th><th style="width:14%">Début</th><th style="width:15%">Fin</th></tr></thead><tbody>${rows}</tbody></table><div class="footer">© Online Quiz · Tous droits réservés</div></body></html>`
+    const blob = new Blob(["\\ufeff", html], { type: "application/msword;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a"); link.href = url; link.download = `rapport-resultats-${safeFileName(evaluationTitle)}.doc`
+    document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="flex flex-wrap gap-2 print:hidden">
       <button type="button" onClick={exportExcel} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
         <Download className="h-4 w-4" /> Télécharger Excel (.xlsx)
       </button>
-      <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"><Download className="h-4 w-4" /> Exporter le rapport PDF</button>
-      <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+      <button type="button" onClick={exportPdfReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"><Download className="h-4 w-4" /> Télécharger PDF</button>
+      <button type="button" onClick={exportWordReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"><Download className="h-4 w-4" /> Télécharger Word (.doc)</button>\n      <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
         <Printer className="h-4 w-4" /> Imprimer
       </button>
     </div>
