@@ -9,7 +9,7 @@ type Q = {
   type: "QCM" | "SELECT" | "OPEN";
   text: string;
   options: string[];
-  correctAnswer: string;
+  correctAnswer: string | string[];
   points: number;
   timeLimit: number;
 };
@@ -24,7 +24,7 @@ export default function NewEvaluationPage() {
   const [startAt, setStartAt] = useState("");
   const [endAt, setEndAt] = useState("");
   const [questions, setQuestions] = useState<Q[]>([
-    { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 0, timeLimit: 60 },
+    { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: [], points: 0, timeLimit: 60 },
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -47,7 +47,9 @@ export default function NewEvaluationPage() {
     const previousValue = next[qIdx].options[oIdx];
     next[qIdx].options[oIdx] = value;
     // Keep the teacher-selected correct choice synchronized if its text is edited.
-    if (next[qIdx].correctAnswer === previousValue && previousValue !== "") {
+    if (Array.isArray(next[qIdx].correctAnswer)) {
+      next[qIdx].correctAnswer = next[qIdx].correctAnswer.map((answer) => answer === previousValue ? value : answer);
+    } else if (next[qIdx].correctAnswer === previousValue && previousValue !== "") {
       next[qIdx].correctAnswer = value;
     }
     setQuestions(next);
@@ -168,13 +170,21 @@ export default function NewEvaluationPage() {
                 <textarea required value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
                 {(q.type === "QCM" || q.type === "SELECT") && (
                   <div className="space-y-2">
+                    <p className="text-xs font-medium text-slate-300">{q.type === "QCM" ? "Cochez toutes les bonnes réponses (plusieurs réponses possibles)." : "Sélectionnez une seule bonne réponse."}</p>
                     {q.options.map((opt, oIdx) => (
                       <div key={oIdx} className="flex items-center gap-2">
-                        <input type="radio" name={`correct-${idx}`} checked={q.correctAnswer === opt && opt !== ""} onChange={() => updateQuestion(idx, "correctAnswer", opt)} />
-                        <input value={opt} onChange={(e) => updateOption(idx, oIdx, e.target.value)} className="flex-1 px-3 py-1.5 border rounded-lg text-sm" placeholder={`Option ${oIdx + 1}`} />
+                        <input type={q.type === "QCM" ? "checkbox" : "radio"} name={"correct-" + idx}
+                          checked={q.type === "QCM" ? Array.isArray(q.correctAnswer) && q.correctAnswer.includes(opt) && opt !== "" : q.correctAnswer === opt && opt !== ""}
+                          onChange={(e) => {
+                            if (q.type === "QCM") {
+                              const selected = Array.isArray(q.correctAnswer) ? q.correctAnswer : [];
+                              updateQuestion(idx, "correctAnswer", e.target.checked ? [...selected, opt].filter(Boolean) : selected.filter((v) => v !== opt));
+                            } else updateQuestion(idx, "correctAnswer", opt);
+                          }} />
+                        <input value={opt} onChange={(e) => updateOption(idx, oIdx, e.target.value)} className="flex-1 rounded-lg border border-slate-600 bg-[#111a26] px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500" placeholder={"Option " + (oIdx + 1)} />
                       </div>
                     ))}
-                    <p className="text-xs text-slate-500">Sélectionnez la bonne réponse pour la correction automatique.</p>
+                    <p className="text-xs text-slate-400">{q.type === "QCM" ? "Les points seront répartis équitablement entre les bonnes réponses." : "La correction automatique attribuera les points si la réponse est exacte."}</p>
                   </div>
                 )}
               </div>
