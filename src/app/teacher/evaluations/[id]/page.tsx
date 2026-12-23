@@ -7,6 +7,7 @@ import { BookOpen, ArrowLeft, Users, ClipboardList, ExternalLink, Clock3 } from 
 import { prisma } from "@/lib/prisma"
 import { GradeOpenQuestions } from "./GradeOpenQuestions"
 import { ResultsExport } from "./ResultsExport"
+import { ParticipantsList } from "./ParticipantsList"
 
 export default async function EvaluationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
@@ -97,41 +98,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
               leftEarly: a.leftEarly,
             }))} evaluationTitle={evaluation.title} />}
           </div>
-          {evaluation.attempts.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Aucun étudiant n'a encore passé cette évaluation. Partagez le lien ci-dessus pour commencer.</div> : (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:overflow-visible print:rounded-none print:border-slate-300 print:shadow-none">
-              <div className="overflow-x-auto print:overflow-visible">
-                <table className="w-full min-w-[1050px] border-collapse text-left text-sm print:min-w-0 print:table-fixed print:text-[8px]">
-                  <thead className="bg-slate-100 text-xs uppercase tracking-wide text-slate-600">
-                    <tr>
-                      <th className="border-b px-4 py-4 font-bold print:px-1 print:py-2">N°</th>
-                      <th className="border-b px-4 py-4 font-bold">Prénom</th>
-                      <th className="border-b px-4 py-4 font-bold">Nom</th>
-                      <th className="border-b px-4 py-4 font-bold">Matricule</th>
-                      <th className="border-b px-4 py-4 text-center font-bold print:px-1 print:py-2">Note</th>
-                      <th className="border-b px-4 py-4 text-center font-bold">Statut</th>
-                      <th className="border-b px-4 py-4 text-center font-bold">Durée</th>
-                      <th className="border-b px-4 py-4 font-bold">Début</th>
-                      <th className="border-b px-4 py-4 font-bold">Fin</th>
-                    </tr>
-                  </thead>
-                  <tbody>{evaluation.attempts.map((a, index) => (
-                    <tr key={a.id} className="border-b border-slate-100 even:bg-slate-50/70 hover:bg-indigo-50/60">
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-400 print:px-1 print:py-2">{index + 1}</td>
-                      <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800 print:px-1 print:py-2 print:whitespace-normal">{a.studentFirstName}</td>
-                      <td className="whitespace-nowrap px-4 py-4 font-medium text-slate-800">{a.studentName}</td>
-                      <td className="whitespace-nowrap px-4 py-4 font-mono text-slate-600 print:px-1 print:py-2">{a.matricule}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center font-bold text-slate-900 print:px-1 print:py-2">{a.score != null ? `${a.score} / ${a.maxScore ?? "—"}` : "En attente de correction"}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center print:px-1 print:py-2"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${a.status === "COMPLETED" || a.status === "GRADED" ? "bg-emerald-100 text-emerald-700" : a.leftEarly ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-700"}`}>{a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"}</span></td>
-                      <td className="whitespace-nowrap px-4 py-4 text-center text-slate-600 print:px-1 print:py-2">{a.timeSpent != null ? `${Math.floor(a.timeSpent / 60)} min` : "—"}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-500 print:px-1 print:py-2 print:whitespace-normal">{a.startedAt.toLocaleString("fr-FR")}</td>
-                      <td className="whitespace-nowrap px-4 py-4 text-slate-500">{a.finishedAt ? a.finishedAt.toLocaleString("fr-FR") : "—"}</td>
-                    </tr>
-                  ))}</tbody>
-                </table>
-              </div>
-              <p className="border-t bg-slate-50 px-4 py-3 text-xs text-slate-500 print:hidden">Sur téléphone, faites glisser le tableau horizontalement pour afficher toutes les colonnes.</p>
-            </div>
-          )}
+          <ParticipantsList participants={evaluation.attempts.map((a) => ({id:a.id,firstName:a.studentFirstName,lastName:a.studentName,matricule:a.matricule,score:a.score,maxScore:a.maxScore,status:a.status,timeSpent:a.timeSpent,startedAt:a.startedAt.toISOString(),finishedAt:a.finishedAt?.toISOString()??null,leftEarly:a.leftEarly,answers:a.answers.map((ans)=>({id:ans.id,questionText:ans.question.text,studentAnswer:ans.studentAnswer,expectedAnswer:ans.question.correctAnswer,pointsAwarded:ans.pointsAwarded,maxPoints:ans.question.points,isCorrect:ans.isCorrect,gradedByTeacher:ans.gradedByTeacher}))}))} />
         </section>
       </main>
     </div>
