@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Plus, LogOut, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { TeacherSignOut } from "@/components/TeacherSignOut";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export default async function TeacherDashboard() {
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="hidden max-w-48 truncate text-sm text-slate-400 sm:block">{session.user.name}</span>
-            <Link href="/api/auth/signout" aria-label="Se déconnecter" title="Se déconnecter" className="rounded-xl border border-slate-700 p-2.5 text-slate-400 transition hover:border-cyan-300/40 hover:text-cyan-200"><LogOut size={17}/></Link>
+            <TeacherSignOut />
           </div>
         </div>
       </header>
