@@ -16,12 +16,16 @@ export default function LoginPage() {
     e.preventDefault();setLoading(true);setError("");
     let deviceId = localStorage.getItem("onlinequiz_device_id");
     if (!deviceId) { deviceId = crypto.randomUUID(); localStorage.setItem("onlinequiz_device_id", deviceId); }
-    const statusResponse = await fetch("/api/auth/account-status", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
-    const accountStatus = await statusResponse.json().catch(() => ({}));
-    if (accountStatus.status === "SUSPENDED") { setLoading(false); setError("Votre compte est temporairement mis en pause par l’administrateur. Vos activités sont suspendues. Contactez l’administrateur pour rétablir votre accès."); return; }
-    if (accountStatus.status === "BANNED") { setLoading(false); setError("L’accès à votre compte est bloqué. Contactez l’administrateur de la plateforme."); return; }
     const res=await signIn("credentials",{email,password,deviceId,redirect:false});
-    if(res?.error){setLoading(false);setError("Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe, puis réessayez.");return;}
+    if(res?.error){
+      setLoading(false);
+      const code = decodeURIComponent(res.error);
+      if (code.includes("ACCOUNT_SUSPENDED")) setError("Compte suspendu par l’administrateur. Vos activités sont temporairement désactivées. Contactez l’administration pour rétablir votre accès.");
+      else if (code.includes("ACCOUNT_BANNED")) setError("L’accès à ce compte enseignant a été révoqué définitivement par l’administrateur.");
+      else if (code.includes("EMAIL_NOT_VERIFIED")) setError("Votre adresse e-mail n’est pas encore confirmée. Consultez votre boîte de réception.");
+      else setError("Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe, puis réessayez.");
+      return;
+    }
     const sessionResponse=await fetch("/api/auth/session",{cache:"no-store"});
     const session=await sessionResponse.json();setLoading(false);
     router.replace(session?.user?.role==="ADMIN"?"/admin":"/teacher");router.refresh();
