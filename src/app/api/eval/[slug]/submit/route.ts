@@ -2,6 +2,14 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity";
 
+function displayAnswer(value: string | null, type: string) {
+  if (!value || type !== "QCM") return value;
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed.join(" ; ") : String(parsed);
+  } catch { return value; }
+}
+
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
@@ -71,7 +79,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
     const details = result.saved.map(a => ({
       questionId: a.questionId, questionText: a.question.text, type: a.question.type,
-      expectedAnswer: a.question.correctAnswer, studentAnswer: a.studentAnswer, isCorrect: a.isCorrect, pointsAwarded: a.pointsAwarded,
+      expectedAnswer: displayAnswer(a.question.correctAnswer, a.question.type), studentAnswer: displayAnswer(a.studentAnswer, a.question.type), isCorrect: a.isCorrect, pointsAwarded: a.pointsAwarded,
       maxPoints: a.question.points, gradedByTeacher: a.gradedByTeacher,
     }));
     await logActivity(null, "STUDENT_SUBMITTED_EVALUATION", result.attempt.studentFirstName + " " + result.attempt.studentName + " · " + result.attempt.matricule + " · " + evaluation.title + " · Note " + (result.attempt.score ?? 0) + "/" + (result.attempt.maxScore ?? 0));
