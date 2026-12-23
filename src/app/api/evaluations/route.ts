@@ -5,6 +5,34 @@ import { prisma } from "@/lib/prisma"
 import { generateSlug } from "@/lib/utils"
 import { logActivity } from "@/lib/activity"
 
+export async function GET() {
+  const session = await getServerSession(authOptions)
+  if (!session?.user || (session.user as any).role !== "TEACHER") {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  }
+  const evaluations = await prisma.evaluation.findMany({
+    where: { teacherId: (session.user as any).id, isDeleted: false },
+    orderBy: { createdAt: "desc" },
+    select: {
+      id: true, title: true, level: true, createdAt: true,
+      questions: { orderBy: { order: "asc" }, select: {
+        id: true, type: true, text: true, options: true,
+        correctAnswer: true, points: true, timeLimit: true
+      }}
+    }
+  })
+  return NextResponse.json(evaluations.map((evaluation) => ({
+    ...evaluation,
+    questions: evaluation.questions.map((question) => ({
+      ...question,
+      options: question.options ? JSON.parse(question.options) : [],
+      correctAnswer: question.type === "QCM"
+        ? (question.correctAnswer ? JSON.parse(question.correctAnswer) : [])
+        : (question.correctAnswer || "")
+    }))
+  })))
+}
+
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions)
   if (!session?.user || (session.user as any).role !== "TEACHER") {
