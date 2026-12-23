@@ -61,7 +61,6 @@ input:focus, select:focus, textarea:focus {
 }
 option { background: #111a26; color: #f1f5f9; }
 
-/* Contraste renforcé pour les alertes, badges et cartes colorées. */
 .bg-red-50 { background-color: rgba(127,29,29,.28) !important; }
 .text-red-700, .text-red-600 { color: #fca5a5 !important; }
 .text-green-700 { color: #86efac !important; }
@@ -82,27 +81,53 @@ option { background: #111a26; color: #f1f5f9; }
 }
 
 /* ═══════════════════════════════════════════════════════════════
-   RAPPORT ENSEIGNANT — Design A4 cool & pro (impression)
-   Marges : 14 mm · Accent cyan · Typo affirmée
+   RAPPORT A4 — Impression lisible, marges, fond blanc
    ═══════════════════════════════════════════════════════════════ */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 14mm 13mm 15mm;
+    margin: 12mm 12mm 14mm;
   }
 
   html, body {
-    width: 100% !important;
+    width: auto !important;
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
+    background: #fff !important;
+    color: #111827 !important;
     overflow: visible !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   }
+
+  /* Annuler TOUTES les surcharges sombre de l’UI */
+  .bg-slate-50, .bg-gray-50,
+  .bg-white, .bg-slate-100,
+  .bg-indigo-50, .bg-emerald-50, .bg-rose-50, .bg-amber-50,
+  .bg-slate-100, .bg-red-50 {
+    background: #fff !important;
+    background-color: #fff !important;
+  }
+
+  .text-slate-900, .text-gray-900,
+  .text-slate-800, .text-gray-800,
+  .text-slate-700, .text-gray-700,
+  .text-slate-600, .text-slate-500, .text-gray-600, .text-gray-500,
+  .text-indigo-700, .text-indigo-600,
+  .text-indigo-950, .text-emerald-950, .text-slate-950,
+  .text-emerald-700, .text-emerald-800,
+  .text-rose-700, .text-amber-700, .text-amber-800,
+  .text-red-700, .text-red-600, .text-green-700 {
+    color: #111827 !important;
+  }
+
+  .border-slate-200, .border-slate-300, .border-gray-200,
+  .border-emerald-200, .border-rose-200, .border-amber-200 {
+    border-color: #d1d5db !important;
+  }
+
+  .shadow-sm { box-shadow: none !important; }
 
   body * {
     text-shadow: none !important;
@@ -111,7 +136,8 @@ option { background: #111a26; color: #f1f5f9; }
     print-color-adjust: exact !important;
   }
 
-  header, nav, footer, button,
+  /* Masquer chrome UI, PAS le contenu des participants */
+  header, nav, footer,
   .print\:hidden,
   [class~="print:hidden"] {
     display: none !important;
@@ -124,156 +150,140 @@ option { background: #111a26; color: #f1f5f9; }
     max-width: none !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: #ffffff !important;
-    color: #0f172a !important;
+    background: #fff !important;
+    color: #111827 !important;
   }
 
+  .print-report,
   .print-report * {
-    color: #0f172a !important;
+    background-color: transparent !important;
+    color: #111827 !important;
   }
 
-  /* En-tête document avec bandeau accent */
+  /* En-tête */
   .print-report > div:first-child {
-    margin-bottom: 7mm !important;
+    margin-bottom: 6mm !important;
   }
   .print-report > div:first-child .print\:block {
     display: block !important;
-    border: 0 !important;
-    padding: 0 0 3mm !important;
-    margin: 0 0 4mm !important;
-  }
-  .print-report > div:first-child .print\:block::before {
-    content: "" !important;
-    display: block !important;
-    height: 3.5px !important;
-    width: 100% !important;
-    background: #0891b2 !important;
-    margin-bottom: 4mm !important;
-    border-radius: 2px !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    padding-bottom: 3mm !important;
+    margin-bottom: 3mm !important;
   }
   .print-report > div:first-child .print\:block p:first-child {
     color: #0e7490 !important;
     font-size: 8pt !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.14em !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.1em !important;
     text-transform: uppercase !important;
     margin: 0 0 1mm !important;
   }
   .print-report > div:first-child .print\:block p:last-child {
-    color: #64748b !important;
-    font-size: 7.5pt !important;
+    color: #6b7280 !important;
+    font-size: 8pt !important;
     margin: 0 !important;
   }
-
   .print-report h1 {
-    font-size: 17pt !important;
-    font-weight: 800 !important;
-    line-height: 1.2 !important;
+    font-size: 16pt !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
     margin: 0 0 2mm !important;
-    color: #020617 !important;
-    letter-spacing: -0.01em !important;
+    color: #111827 !important;
   }
   .print-report > div:first-child > p {
-    font-size: 8.5pt !important;
-    color: #64748b !important;
+    font-size: 9pt !important;
+    color: #6b7280 !important;
     margin: 0 !important;
   }
 
+  /* Analyse */
   .print-report .report-analysis {
-    margin: 0 0 7mm !important;
-    padding: 0 0 6mm !important;
+    margin: 0 0 6mm !important;
+    padding: 0 0 5mm !important;
     border: 0 !important;
-    border-bottom: 1.5px solid #e2e8f0 !important;
+    border-bottom: 1px solid #e5e7eb !important;
     border-radius: 0 !important;
-    background: #ffffff !important;
+    background: #fff !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
-
   .print-report .report-analysis-heading p:first-child {
-    color: #0891b2 !important;
-    font-size: 7pt !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.14em !important;
+    color: #0e7490 !important;
+    font-size: 7.5pt !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.08em !important;
     text-transform: uppercase !important;
     margin: 0 0 1mm !important;
   }
   .print-report .report-analysis-heading h2 {
-    font-size: 11.5pt !important;
+    font-size: 12pt !important;
     font-weight: 700 !important;
-    color: #0f172a !important;
+    color: #111827 !important;
     margin: 0 !important;
   }
-
   .print-report .report-metrics {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 6mm !important;
-    margin-top: 5mm !important;
-    background: #ffffff !important;
+    gap: 5mm !important;
+    margin-top: 4mm !important;
   }
   .print-report .report-metrics > div {
-    padding: 3.5mm 3.5mm 3.5mm 4mm !important;
-    border: 0 !important;
-    border-left: 3px solid #22d3ee !important;
-    border-radius: 0 !important;
-    background: #f8fafc !important;
-    box-shadow: none !important;
+    padding: 3mm !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 2px !important;
+    background: #f9fafb !important;
   }
   .print-report .report-metrics > div p:first-child {
-    font-size: 7pt !important;
+    font-size: 7.5pt !important;
     font-weight: 600 !important;
-    color: #64748b !important;
+    color: #6b7280 !important;
     margin: 0 0 1.5mm !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
   }
   .print-report .report-metrics > div p:last-child {
-    font-size: 15pt !important;
-    font-weight: 800 !important;
-    color: #0f172a !important;
+    font-size: 14pt !important;
+    font-weight: 700 !important;
+    color: #111827 !important;
     margin: 0 !important;
-    letter-spacing: -0.02em !important;
   }
 
+  /* Histogramme */
   .print-report .report-chart {
-    margin-top: 7mm !important;
+    margin-top: 5mm !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
   .print-report .report-chart h3 {
-    font-size: 9pt !important;
+    font-size: 10pt !important;
     font-weight: 700 !important;
-    color: #1e293b !important;
-    margin: 0 0 4mm !important;
+    color: #111827 !important;
+    margin: 0 0 3mm !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] {
     display: grid !important;
     grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     align-items: end !important;
-    gap: 3.5mm !important;
-    min-height: 52mm !important;
-    background: #ffffff !important;
-    padding: 0 2mm !important;
+    gap: 3mm !important;
+    min-height: 45mm !important;
+    background: #fff !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
-    gap: 1.5mm !important;
+    gap: 1mm !important;
     background: transparent !important;
   }
-  .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > span:first-child {
-    font-size: 7.5pt !important;
-    font-weight: 800 !important;
-    color: #0f172a !important;
+  .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > span {
+    color: #374151 !important;
+    font-size: 7pt !important;
+    font-weight: 600 !important;
   }
   .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > div {
     width: 100% !important;
-    max-width: 16mm !important;
-    height: 40mm !important;
-    background: #e2e8f0 !important;
-    border-radius: 3px 3px 0 0 !important;
+    max-width: 14mm !important;
+    height: 36mm !important;
+    background: #e5e7eb !important;
+    border-radius: 2px 2px 0 0 !important;
     overflow: hidden !important;
     display: flex !important;
     align-items: flex-end !important;
@@ -282,15 +292,10 @@ option { background: #111a26; color: #f1f5f9; }
     width: 100% !important;
     background: #0e7490 !important;
     background-image: none !important;
-    border-radius: 3px 3px 0 0 !important;
-  }
-  .print-report .report-chart [role="img"][aria-label*="Histogramme"] > div > span:last-child {
-    font-size: 6.5pt !important;
-    font-weight: 600 !important;
-    color: #64748b !important;
-    text-align: center !important;
+    border-radius: 0 !important;
   }
 
+  /* Participants — cartes (pas un tableau) */
   .print-report .report-participants {
     break-before: page !important;
     page-break-before: always !important;
@@ -300,69 +305,88 @@ option { background: #111a26; color: #f1f5f9; }
   .print-report .report-participants h2 {
     font-size: 12pt !important;
     font-weight: 700 !important;
-    color: #0f172a !important;
-    margin: 0 0 1.5mm !important;
+    color: #111827 !important;
+    margin: 0 0 3mm !important;
   }
   .print-report .report-participants h2 svg {
     display: none !important;
   }
   .print-report .report-participants > div:first-child {
-    margin-bottom: 4mm !important;
+    margin-bottom: 3mm !important;
     padding-bottom: 2mm !important;
-    border-bottom: 2px solid #0e7490 !important;
-  }
-  .print-report .report-participants > div {
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    overflow: visible !important;
-    background: #ffffff !important;
-  }
-  .print-report .report-participants .overflow-x-auto,
-  .print-report .report-participants .overflow-hidden {
-    overflow: visible !important;
+    border-bottom: 1px solid #0e7490 !important;
   }
 
-  .print-report .report-participants table {
-    width: 100% !important;
-    min-width: 0 !important;
-    table-layout: fixed !important;
-    border-collapse: collapse !important;
-    font-size: 7pt !important;
-    background: #ffffff !important;
+  /* Liste des cartes participants */
+  .print-report .report-participants .space-y-3 {
+    display: block !important;
   }
-  .print-report .report-participants thead {
-    display: table-header-group !important;
-  }
-  .print-report .report-participants th {
-    background: #0f172a !important;
-    color: #f8fafc !important;
-    font-size: 6.5pt !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
-    padding: 5px 3px !important;
-    border: 0 !important;
-    vertical-align: middle !important;
-  }
-  .print-report .report-participants td {
-    color: #1e293b !important;
-    background: #ffffff !important;
-    font-size: 7pt !important;
-    padding: 4.5px 3px !important;
-    border-bottom: 1px solid #e2e8f0 !important;
-    border-left: 0 !important;
-    border-right: 0 !important;
-    vertical-align: top !important;
-    overflow-wrap: anywhere !important;
-  }
-  .print-report .report-participants tr {
+  .print-report .report-participants article {
     break-inside: avoid !important;
     page-break-inside: avoid !important;
+    border: 1px solid #d1d5db !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    margin: 0 0 2.5mm !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
   }
-  .print-report .report-participants tr:nth-child(even) td {
-    background: #f1f5f9 !important;
+
+  /* IMPORTANT : ne pas masquer les boutons des participants — afficher le résumé */
+  .print-report .report-participants button {
+    display: grid !important;
+    width: 100% !important;
+    grid-template-columns: 10mm 1fr 1fr 1fr !important;
+    gap: 2mm !important;
+    padding: 2.5mm 3mm !important;
+    text-align: left !important;
+    background: #fff !important;
+    border: 0 !important;
+    color: #111827 !important;
+    font-size: 8pt !important;
+    cursor: default !important;
   }
+  .print-report .report-participants button > span {
+    display: block !important;
+    color: #111827 !important;
+  }
+  .print-report .report-participants button > span:first-child {
+    width: 8mm !important;
+    height: 8mm !important;
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    background: #f3f4f6 !important;
+    color: #111827 !important;
+    border-radius: 2px !important;
+  }
+  .print-report .report-participants button small {
+    display: block !important;
+    font-size: 6.5pt !important;
+    color: #6b7280 !important;
+    font-weight: 500 !important;
+  }
+  .print-report .report-participants button b {
+    font-size: 8pt !important;
+    font-weight: 600 !important;
+    color: #111827 !important;
+  }
+  /* Masquer uniquement le libellé « Voir la copie » */
+  .print-report .report-participants button > span:last-child {
+    display: none !important;
+  }
+
+  /* Masquer les copies détaillées ouvertes (trop long à l’impression) */
+  .print-report .report-participants article > div.border-t {
+    display: none !important;
+  }
+
+  /* Boutons UI globaux hors participants */
+  button:not(.print-report .report-participants button) {
+    display: none !important;
+  }
+
+  a { color: #111827 !important; text-decoration: none !important; }
 
   [class~="print:block"] { display: block !important; }
   [class~="print:break-before-page"] {
@@ -373,6 +397,4 @@ option { background: #111a26; color: #f1f5f9; }
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
-
-  a { color: #0f172a !important; text-decoration: none !important; }
 }
