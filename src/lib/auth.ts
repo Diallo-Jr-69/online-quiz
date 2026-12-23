@@ -19,9 +19,13 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) return null
         const email = credentials.email.trim().toLowerCase()
         const user = await prisma.user.findUnique({ where: { email } })
-        if (!user || !user.password || user.status !== "ACTIVE") return null
+        if (!user || !user.password) return null
         if (!(await bcrypt.compare(credentials.password, user.password))) return null
         if (!user.emailVerified) throw new Error("EMAIL_NOT_VERIFIED")
+        // Le statut n'est communiqué qu'après vérification du mot de passe.
+        if (user.role === "TEACHER" && user.status === "SUSPENDED") throw new Error("ACCOUNT_SUSPENDED")
+        if (user.role === "TEACHER" && user.status === "BANNED") throw new Error("ACCOUNT_BANNED")
+        if (user.status !== "ACTIVE") return null
 
         const configuredAdminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase()
         const isConfiguredAdmin = Boolean(configuredAdminEmail) && email === configuredAdminEmail
