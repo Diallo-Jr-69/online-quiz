@@ -48,7 +48,30 @@ table { border-collapse: collapse; }
 .border-emerald-200 { border-color: rgba(52,211,153,.35) !important; }
 .border-rose-200 { border-color: rgba(251,113,133,.35) !important; }
 .border-amber-200 { border-color: rgba(251,191,36,.35) !important; }
-input, select, textarea { color-scheme: dark; }
+input, select, textarea {
+  color-scheme: dark;
+  background-color: #111a26;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+input::placeholder, textarea::placeholder { color: #94a3b8; opacity: 1; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid rgba(34,211,238,.55);
+  outline-offset: 1px;
+}
+option { background: #111a26; color: #f1f5f9; }
+
+/* Contraste renforcé pour les alertes, badges et cartes colorées. */
+.bg-red-50 { background-color: rgba(127,29,29,.28) !important; }
+.text-red-700, .text-red-600 { color: #fca5a5 !important; }
+.text-green-700 { color: #86efac !important; }
+.text-emerald-800 { color: #a7f3d0 !important; }
+.text-amber-800 { color: #fde68a !important; }
+.text-indigo-950 { color: #e0f2fe !important; }
+.bg-indigo-50, .bg-emerald-50, .bg-rose-50, .bg-amber-50 { color: #e2e8f0; }
+.bg-emerald-50 .text-emerald-800, .bg-emerald-50 .text-emerald-700 { color: #a7f3d0 !important; }
+.bg-amber-50 .text-amber-700, .bg-amber-50 .text-amber-800 { color: #fde68a !important; }
+.bg-rose-50 .text-rose-700 { color: #fecdd3 !important; }
 
 @media (max-width: 640px) {
   .mobile-stack { flex-direction: column; align-items: stretch; }
