@@ -47,7 +47,7 @@ export async function POST(req: Request) {
           type: q.type,
           text: q.text,
           options: q.options ? JSON.stringify(q.options.filter(Boolean)) : null,
-          correctAnswer: q.correctAnswer || null,
+          correctAnswer: q.type === "QCM" ? JSON.stringify(Array.isArray(q.correctAnswer) ? q.correctAnswer : q.correctAnswer ? [q.correctAnswer] : []) : q.correctAnswer || null,
           points: q.points ?? 0,
           timeLimit: q.timeLimit ?? 60,
           order: idx,
