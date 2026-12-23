@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Plus, Trash2, Loader2 } from "lucide-react";
@@ -28,6 +28,26 @@ export default function NewEvaluationPage() {
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [savedEvaluations, setSavedEvaluations] = useState<any[]>([]);
+  const [sourceEvaluationId, setSourceEvaluationId] = useState("");
+  const [selectedSavedQuestions, setSelectedSavedQuestions] = useState<string[]>([]);
+  const [loadingLibrary, setLoadingLibrary] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/evaluations").then(async (res) => { if (res.ok) setSavedEvaluations(await res.json()); }).catch(() => {}).finally(() => setLoadingLibrary(false));
+  }, []);
+
+  const sourceEvaluation = savedEvaluations.find((item) => item.id === sourceEvaluationId);
+  function importSelectedQuestions() {
+    if (!sourceEvaluation) return;
+    const copies = sourceEvaluation.questions.filter((question: any) => selectedSavedQuestions.includes(question.id)).map((question: any) => ({
+      type: question.type, text: question.text, options: [...(question.options || [])],
+      correctAnswer: Array.isArray(question.correctAnswer) ? [...question.correctAnswer] : question.correctAnswer,
+      points: Number(question.points ?? 0), timeLimit: Number(question.timeLimit ?? 60),
+    } as Q));
+    if (copies.length) setQuestions((current) => [...copies, ...current]);
+    setSelectedSavedQuestions([]);
+  }
 
   function addQuestion() {
     setQuestions([
@@ -137,6 +157,24 @@ export default function NewEvaluationPage() {
               </div>
             </div>
           </div>
+
+          <section className="rounded-2xl border border-cyan-300/20 bg-[#0e1925] p-5">
+            <h2 className="font-semibold text-white">Réutiliser des questions existantes</h2>
+            <p className="mt-1 text-sm text-slate-400">Importez des questions de vos anciennes évaluations. Les nouvelles copies restent modifiables sans changer les anciennes.</p>
+            {loadingLibrary ? <p className="mt-3 text-sm text-slate-400">Chargement…</p> : savedEvaluations.length === 0 ? <p className="mt-3 text-sm text-slate-400">Aucune ancienne évaluation disponible.</p> : <>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <select value={sourceEvaluationId} onChange={(e) => { setSourceEvaluationId(e.target.value); setSelectedSavedQuestions([]); }} className="min-h-11 min-w-0 flex-1 rounded-xl border border-slate-600 bg-[#111a26] px-3 py-2 text-sm text-white">
+                  <option value="">Choisir une ancienne évaluation</option>
+                  {savedEvaluations.map((evaluation) => <option key={evaluation.id} value={evaluation.id}>{evaluation.title} · {evaluation.questions.length} question(s)</option>)}
+                </select>
+                <button type="button" disabled={!selectedSavedQuestions.length} onClick={importSelectedQuestions} className="min-h-11 rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 disabled:opacity-40">Importer ({selectedSavedQuestions.length})</button>
+              </div>
+              {sourceEvaluation && <div className="mt-3 max-h-64 space-y-2 overflow-y-auto rounded-xl border border-slate-700 p-3">
+                <label className="flex items-center gap-2 border-b border-slate-700 pb-2 text-sm font-semibold text-cyan-200"><input type="checkbox" checked={sourceEvaluation.questions.length > 0 && selectedSavedQuestions.length === sourceEvaluation.questions.length} onChange={(e) => setSelectedSavedQuestions(e.target.checked ? sourceEvaluation.questions.map((q: any) => q.id) : [])} /> Tout sélectionner</label>
+                {sourceEvaluation.questions.map((question: any) => <label key={question.id} className="flex cursor-pointer items-start gap-2 rounded-lg p-2 text-sm text-slate-200 hover:bg-white/5"><input type="checkbox" className="mt-1" checked={selectedSavedQuestions.includes(question.id)} onChange={(e) => setSelectedSavedQuestions((current) => e.target.checked ? [...current, question.id] : current.filter((id) => id !== question.id))} /><span className="min-w-0 flex-1"><span className="mr-2 rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{question.type}</span>{question.text}<span className="mt-1 block text-xs text-slate-500">{question.points} point(s) · {question.timeLimit ?? 60} s</span></span></label>)}
+              </div>}
+            </>}
+          </section>
 
           <div className="space-y-6 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
             <div className="sticky top-0 z-20 -mx-6 -mt-6 mb-2 flex flex-col gap-3 border-b border-cyan-300/15 bg-[#0c1420]/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
