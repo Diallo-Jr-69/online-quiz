@@ -27,10 +27,30 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       const questions = evaluation.questions.filter(q => ids.includes(q.id));
       for (const q of questions) {
         const raw = answers[q.id];
-        const studentAnswer = typeof raw === "string" ? raw : "";
         const isChoice = q.type === "QCM" || q.type === "SELECT";
-        const isCorrect = isChoice ? studentAnswer.trim() === (q.correctAnswer || "").trim() : null;
-        const pointsAwarded = isChoice && isCorrect ? q.points : 0;
+        const studentAnswer = q.type === "QCM" && Array.isArray(raw)
+          ? JSON.stringify(raw.map((v: unknown) => String(v)))
+          : typeof raw === "string" ? raw : "";
+        let isCorrect: boolean | null = null;
+        let pointsAwarded = 0;
+        if (q.type === "QCM") {
+          let expected: string[] = [];
+          try {
+            const parsed = JSON.parse(q.correctAnswer || "[]");
+            expected = Array.isArray(parsed) ? parsed.map(String) : [String(parsed)];
+          } catch { expected = q.correctAnswer ? [q.correctAnswer] : []; }
+          let selected: string[] = [];
+          try {
+            const parsed = JSON.parse(studentAnswer || "[]");
+            selected = Array.isArray(parsed) ? parsed.map(String) : [];
+          } catch { selected = []; }
+          const correctFound = selected.filter((value) => expected.includes(value)).length;
+          pointsAwarded = expected.length ? q.points * (correctFound / expected.length) : 0;
+          isCorrect = expected.length > 0 && correctFound === expected.length && selected.length === expected.length;
+        } else if (q.type === "SELECT") {
+          isCorrect = typeof raw === "string" && raw.trim() === (q.correctAnswer || "").trim();
+          pointsAwarded = isCorrect ? q.points : 0;
+        }
         const old = await tx.answer.findFirst({ where: { attemptId: current.id, questionId: q.id }, select: { id: true } });
         if (old) {
           await tx.answer.update({ where: { id: old.id }, data: { studentAnswer, isCorrect, pointsAwarded, gradedByTeacher: isChoice } });
