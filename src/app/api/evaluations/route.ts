@@ -5,6 +5,19 @@ import { prisma } from "@/lib/prisma"
 import { generateSlug } from "@/lib/utils"
 import { logActivity } from "@/lib/activity"
 
+// Certaines anciennes questions (notamment les questions ouvertes) contiennent
+// du texte brut dans options/correctAnswer au lieu d'un JSON. Une seule valeur
+// historique mal formée ne doit pas empêcher le chargement de toute la bibliothèque.
+function parseJsonArray(value: string | null | undefined): any[] {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 export async function GET() {
   const session = await getServerSession(authOptions)
   if (!session?.user || (session.user as any).role !== "TEACHER") {
@@ -25,9 +38,9 @@ export async function GET() {
     ...evaluation,
     questions: evaluation.questions.map((question) => ({
       ...question,
-      options: question.options ? JSON.parse(question.options) : [],
+      options: parseJsonArray(question.options),
       correctAnswer: question.type === "QCM"
-        ? (question.correctAnswer ? JSON.parse(question.correctAnswer) : [])
+        ? parseJsonArray(question.correctAnswer)
         : (question.correctAnswer || "")
     }))
   })))
