@@ -68,7 +68,7 @@ export default function NewEvaluationPage() {
 
   function importSelectedQuestions() {
     if (!sourceEvaluation) return;
-    const copies = copyQuestionsFromEvaluation(sourceEvaluation).filter((_, index) =>
+    const copies = copyQuestionsFromEvaluation(sourceEvaluation).filter((_question: Q, index: number) =>
       selectedSavedQuestions.includes(sourceEvaluation.questions[index].id)
     );
     if (copies.length) setQuestions((current) => [...copies, ...current]);
