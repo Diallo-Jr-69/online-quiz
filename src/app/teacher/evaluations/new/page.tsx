@@ -228,7 +228,7 @@ function NewEvaluationForm() {
             </div>
 
             {questions.map((q, idx) => (
-              <div key={`${idx}-${q.text}`} className="border border-slate-700 bg-[#111a26] rounded-xl p-4 space-y-3 relative">
+              <div key={idx} className="border border-slate-700 bg-[#111a26] rounded-xl p-4 space-y-3 relative">
                 <button type="button" onClick={() => removeQuestion(idx)} className="absolute top-3 right-3 text-slate-400 hover:text-red-500">
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -269,10 +269,16 @@ function NewEvaluationForm() {
             ))}
           </div>
 
-          <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 disabled:opacity-60">
-            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-            Créer l&apos;évaluation
-          </button>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <button type="button" disabled={loading || loadingExisting || !title.trim()} onClick={() => saveEvaluation(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-cyan-300/50 bg-[#111a26] px-4 py-3 font-semibold text-cyan-200 transition hover:bg-cyan-300/10 disabled:opacity-50">
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Enregistrer en brouillon
+            </button>
+            <button type="submit" disabled={loading || loadingExisting} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-cyan-300 px-4 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 disabled:opacity-60">
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {editId ? "Publier / enregistrer les modifications" : "Publier l’évaluation"}
+            </button>
+          </div>
         </form>
       </main>
     </div>
