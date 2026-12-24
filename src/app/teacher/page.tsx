@@ -81,11 +81,11 @@ export default async function TeacherDashboard() {
               {evaluations.map(ev=>(
                 <Link key={ev.id} href={"/teacher/evaluations/"+ev.id} className="group rounded-2xl border border-slate-800 bg-[#0e131d] p-5 transition hover:-translate-y-0.5 hover:border-cyan-300/35 hover:bg-[#111a26] focus:outline-none focus:ring-2 focus:ring-cyan-300">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0"><span className="inline-flex rounded-full border border-cyan-300/15 bg-cyan-300/5 px-2.5 py-1 text-[11px] font-semibold text-cyan-200">Évaluation</span><h3 className="mt-3 break-words text-base font-bold text-slate-100 group-hover:text-cyan-200">{ev.title}</h3>{ev.level&&<p className="mt-1 text-sm text-slate-500">{ev.level}</p>}</div>
+                    <div className="min-w-0"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${ev.isDraft ? "border-amber-300/25 bg-amber-300/10 text-amber-200" : "border-cyan-300/15 bg-cyan-300/5 text-cyan-200"}`}>{ev.isDraft ? "Brouillon · non publié" : "Évaluation publiée"}</span><h3 className="mt-3 break-words text-base font-bold text-slate-100 group-hover:text-cyan-200">{ev.title}</h3>{ev.level&&<p className="mt-1 text-sm text-slate-500">{ev.level}</p>}</div>
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-700 text-slate-400 transition group-hover:border-cyan-300/30 group-hover:text-cyan-200"><ArrowUpRight size={17}/></span>
                   </div>
                   <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-800 pt-4 text-xs text-slate-400"><span>{ev._count.questions} question{ev._count.questions===1?"":"s"}</span><span>{ev._count.attempts} participation{ev._count.attempts===1?"":"s"}</span></div>
-                  <p className="mt-3 break-all text-[11px] text-slate-600">Code d’accès : <span className="font-mono text-cyan-200/80">{ev.slug}</span></p>
+                  <p className="mt-3 break-all text-[11px] text-slate-500">{ev.isDraft ? "Sujet privé · continuez sa préparation" : <>Code d’accès : <span className="font-mono text-cyan-200/80">{ev.slug}</span></>}</p>
                 </Link>
               ))}
             </div>
