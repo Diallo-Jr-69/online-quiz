@@ -55,11 +55,11 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             <p className="text-xs font-extrabold uppercase tracking-[.18em] text-cyan-700">Online Quiz · Rapport de résultats</p>
             <p className="mt-1 text-xs text-slate-500">Document destiné à l’enseignant</p>
           </div>
-          <Link href="/teacher" className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800 print:hidden"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link>
+          <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden"><Link href="/teacher" className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link><Link href={`/teacher/evaluations/new?edit=${evaluation.id}`} className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Modifier le sujet</Link></div>
           <h1 className="break-words text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{evaluation.title}</h1>
           <p className="mt-2 text-sm text-slate-600">{evaluation.level ? `${evaluation.level} · ` : ""}{evaluation.questions.length} questions · {evaluation.attempts.length} participants</p>
         </div>
-        <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5 print:hidden">
+        {evaluation.isDraft ? <section className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 print:hidden"><p className="font-semibold text-amber-900">Brouillon non publié</p><p className="mt-1 text-sm text-amber-800">Ce sujet est privé. Les étudiants ne peuvent pas y accéder. Vous pouvez continuer à le modifier puis le publier lorsque tout est prêt.</p><Link href={`/teacher/evaluations/new?edit=${evaluation.id}`} className="mt-3 inline-flex rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white">Continuer la préparation</Link></section> : <section className="mb-8 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm sm:p-5 print:hidden">
           <div className="mb-3 flex items-center gap-2 font-semibold text-slate-900"><ExternalLink className="h-5 w-5 text-indigo-600" /> Lien d’accès à partager</div>
           <p className="mb-3 text-sm text-slate-500">Partagez cette adresse avec vos étudiants. Elle leur permettra d’ouvrir directement le sujet.</p>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
@@ -67,12 +67,13 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             <a href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"><ExternalLink className="h-4 w-4" /> Tester le lien</a>
           </div>
           <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
-        </section>
-        <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 print:hidden">
+        </section>}
+        {!evaluation.isDraft && <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 print:hidden">
           <InfoCard icon={<ClipboardList className="h-5 w-5" />} label="Questions" value={evaluation.questions.length} />
           <InfoCard icon={<Users className="h-5 w-5" />} label="Participants" value={evaluation.attempts.length} />
           <InfoCard icon={<Clock3 className="h-5 w-5" />} label="Durée" value={`${evaluation.totalDuration} min`} />
-        </section>
+        </section>}
+        <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-lg font-bold text-slate-900">Contenu du sujet · {evaluation.questions.length} question(s)</h2><Link href={`/teacher/evaluations/new?edit=${evaluation.id}`} className="text-sm font-semibold text-indigo-600 hover:text-indigo-800">Modifier</Link></div>{evaluation.questions.length === 0 ? <p className="text-sm text-slate-500">Aucune question enregistrée pour le moment.</p> : <ol className="space-y-3">{evaluation.questions.map((q, index) => <li key={q.id} className="rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap items-center gap-2 text-xs"><span className="rounded-full bg-indigo-50 px-2 py-1 font-semibold text-indigo-700">Question {index + 1}</span><span className="text-slate-500">{q.type}</span><span className="text-slate-500">{q.points} point(s) · {q.timeLimit ?? 60} s</span></div><p className="mt-2 whitespace-pre-wrap text-sm font-medium text-slate-900">{q.text}</p>{q.options && <ul className="mt-2 space-y-1 pl-4 text-sm text-slate-600">{JSON.parse(q.options).map((option: string, i: number) => <li key={i} className="list-disc">{option}</li>)}</ul>}</li>)}</ol>}</section>
         <section className="report-analysis mb-8 bg-white p-5 sm:p-6 print:mb-0 print:break-inside-avoid">
           <div className="report-analysis-heading flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Analyse des résultats</p><h2 className="mt-1 text-xl font-bold text-slate-900">Indicateurs de réussite</h2><p className="mt-1 text-sm text-slate-500 print:hidden">Calculés à partir des copies corrigées disposant d’un barème.</p></div>
