@@ -12,6 +12,7 @@ type Q = {
   correctAnswer: string | string[];
   points: number;
   timeLimit: number;
+  clientKey?: string;
 };
 
 function NewEvaluationForm() {
@@ -27,7 +28,7 @@ function NewEvaluationForm() {
   const [startAt, setStartAt] = useState("");
   const [endAt, setEndAt] = useState("");
   const [questions, setQuestions] = useState<Q[]>([
-    { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: [], points: 0, timeLimit: 60 },
+    { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: [], points: 0, timeLimit: 60, clientKey: "initial-question" },
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +36,18 @@ function NewEvaluationForm() {
   const [sourceEvaluationId, setSourceEvaluationId] = useState("");
   const [selectedSavedQuestions, setSelectedSavedQuestions] = useState<string[]>([]);
   const [loadingLibrary, setLoadingLibrary] = useState(true);
+
+  // La durée totale est estimée à partir du temps moyen par question
+  // et du nombre de questions présentées à chaque étudiant.
+  useEffect(() => {
+    const filledQuestions = questions.filter((q) => q.text.trim());
+    const durations = (filledQuestions.length ? filledQuestions : questions)
+      .map((q) => Math.max(1, Number(q.timeLimit) || 60));
+    const averageSeconds = durations.length
+      ? durations.reduce((sum, seconds) => sum + seconds, 0) / durations.length
+      : 60;
+    setTotalDuration(Math.max(1, Math.ceil((averageSeconds * Math.max(1, questionsPerStudent || 1)) / 60)));
+  }, [questions, questionsPerStudent]);
 
   useEffect(() => {
     fetch("/api/evaluations").then(async (res) => {
@@ -50,8 +63,8 @@ function NewEvaluationForm() {
           setEndAt(item.endAt && new Date(item.endAt).getFullYear() < 2999 ? new Date(item.endAt).toISOString().slice(0,16) : "");
           setQuestions(item.questions.length ? item.questions.map((q: any) => ({
             type:q.type, text:q.text, options:q.options || [], correctAnswer:q.correctAnswer,
-            points:Number(q.points ?? 0), timeLimit:Number(q.timeLimit ?? 60)
-          })) : [{type:"QCM",text:"",options:["","","",""],correctAnswer:[],points:0,timeLimit:60}]);
+            points:Number(q.points ?? 0), timeLimit:Number(q.timeLimit ?? 60), clientKey: q.id || crypto.randomUUID()
+          })) : [{type:"QCM",text:"",options:["","","",""],correctAnswer:[],points:0,timeLimit:60,clientKey:crypto.randomUUID()}]);
         }
       }
     }).catch(() => {}).finally(() => { setLoadingLibrary(false); setLoadingExisting(false); });
@@ -62,7 +75,7 @@ function NewEvaluationForm() {
     return evaluation.questions.map((question: any) => ({
       type: question.type, text: question.text, options: [...(question.options || [])],
       correctAnswer: Array.isArray(question.correctAnswer) ? [...question.correctAnswer] : question.correctAnswer,
-      points: Number(question.points ?? 0), timeLimit: Number(question.timeLimit ?? 60),
+      points: Number(question.points ?? 0), timeLimit: Number(question.timeLimit ?? 60), clientKey: crypto.randomUUID(),
     } as Q));
   }
 
@@ -91,7 +104,7 @@ function NewEvaluationForm() {
 
   function addQuestion() {
     setQuestions([
-      { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 0, timeLimit: 60 },
+      { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 0, timeLimit: 60, clientKey: crypto.randomUUID() },
       ...questions,
     ]);
   }
@@ -158,7 +171,8 @@ function NewEvaluationForm() {
         <h1 className="text-2xl font-bold mb-2">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
         <p className="mb-6 text-sm text-slate-400">Enregistrez votre travail en brouillon à tout moment, revenez le compléter plus tard, puis publiez-le lorsque le sujet est prêt.</p>
 
-        <form onSubmit={handleSubmit} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet…</p>}
+        <form onSubmit={handleSubmit} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
+          {editId && !loadingExisting && !title && <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">Impossible de retrouver ce sujet. Revenez à vos évaluations et ouvrez à nouveau le bouton « Modifier ».</div>}
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
@@ -181,10 +195,11 @@ function NewEvaluationForm() {
               <label className="block text-sm font-medium mb-1">Description</label>
               <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" />
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label className="block text-sm font-medium mb-1">Durée de l’évaluation (minutes)</label>
-                <input type="number" min={5} value={totalDuration} onChange={(e) => setTotalDuration(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg" />
+                <input type="number" min={1} value={totalDuration} readOnly aria-readonly="true" className="w-full cursor-not-allowed rounded-lg border border-cyan-300/30 bg-slate-800 px-3 py-2 text-cyan-100" />
+                <p className="mt-1 text-xs text-slate-400">Calcul automatique : {questionsPerStudent} question(s) × durée moyenne de {Math.round((questions.filter((q) => q.text.trim()).length ? questions.filter((q) => q.text.trim()) : questions).reduce((sum, q) => sum + (Number(q.timeLimit) || 60), 0) / Math.max(1, (questions.filter((q) => q.text.trim()).length ? questions.filter((q) => q.text.trim()) : questions).length))} s par question.</p>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Date et heure de début {""}</label>
@@ -228,7 +243,7 @@ function NewEvaluationForm() {
             </div>
 
             {questions.map((q, idx) => (
-              <div key={idx} className="border border-slate-700 bg-[#111a26] rounded-xl p-4 space-y-3 relative">
+              <div key={q.clientKey || idx} className="border border-slate-700 bg-[#111a26] rounded-xl p-4 space-y-3 relative">
                 <button type="button" onClick={() => removeQuestion(idx)} className="absolute top-3 right-3 text-slate-400 hover:text-red-500">
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -269,7 +284,7 @@ function NewEvaluationForm() {
             ))}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="sticky bottom-0 z-30 grid grid-cols-1 gap-3 border-t border-cyan-300/15 bg-[#07090e]/95 py-3 backdrop-blur sm:grid-cols-2">
             <button type="button" disabled={loading || loadingExisting || !title.trim()} onClick={() => saveEvaluation(true)} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-cyan-300/50 bg-[#111a26] px-4 py-3 font-semibold text-cyan-200 transition hover:bg-cyan-300/10 disabled:opacity-50">
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Enregistrer en brouillon
