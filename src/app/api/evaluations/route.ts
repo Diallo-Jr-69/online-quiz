@@ -14,7 +14,7 @@ export async function GET() {
     where: { teacherId: (session.user as any).id, isDeleted: false },
     orderBy: { createdAt: "desc" },
     select: {
-      id: true, title: true, level: true, description: true, questionsPerStudent: true, totalDuration: true, createdAt: true,
+      id: true, title: true, level: true, description: true, questionsPerStudent: true, totalDuration: true, isDraft: true, startAt: true, endAt: true, createdAt: true,
       questions: { orderBy: { order: "asc" }, select: {
         id: true, type: true, text: true, options: true,
         correctAnswer: true, points: true, timeLimit: true
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     questions,
   } = body
 
-  if (!title || !startAt || !endAt || !questions?.length) {
+  if (!title || (!isDraft && (!startAt || !endAt || !questions?.length))) {
     return NextResponse.json({ error: "Champs obligatoires manquants" }, { status: 400 })
   }
 
@@ -67,11 +67,13 @@ export async function POST(req: Request) {
       description: description || null,
       questionsPerStudent: questionsPerStudent || 10,
       totalDuration: totalDuration || 60,
-      startAt: new Date(startAt),
-      endAt: new Date(endAt),
+      startAt: startAt ? new Date(startAt) : new Date("2999-01-01T00:00:00.000Z"),
+      endAt: endAt ? new Date(endAt) : new Date("2999-01-02T00:00:00.000Z"),
+      isDraft: Boolean(isDraft),
+      isActive: !isDraft,
       teacherId,
       questions: {
-        create: questions.map((q: any, idx: number) => ({
+        create: questions.filter((q: any) => q.text?.trim()).map((q: any, idx: number) => ({
           type: q.type,
           text: q.text,
           options: q.options ? JSON.stringify(q.options.filter(Boolean)) : null,
@@ -84,6 +86,42 @@ export async function POST(req: Request) {
     },
   })
 
-  await logActivity(teacherId, "EVALUATION_CREATED", `${evaluation.title} · ${evaluation.slug}`)
+  await logActivity(teacherId, isDraft ? "EVALUATION_DRAFT_SAVED" : "EVALUATION_CREATED", `${evaluation.title} · ${evaluation.slug}`)
   return NextResponse.json({ id: evaluation.id, slug: evaluation.slug })
+}
+
+
+export async function PATCH(req: Request) {
+  const session = await getServerSession(authOptions)
+  if (!session?.user || (session.user as any).role !== "TEACHER") return NextResponse.json({ error: "Non autorisé" }, { status: 401 })
+  const teacherId = (session.user as any).id
+  const body = await req.json()
+  const { id, title, level, description, questionsPerStudent, totalDuration, startAt, endAt, questions = [], isDraft = false } = body
+  if (!id || !title || (!isDraft && (!startAt || !endAt || !questions.some((q: any) => q.text?.trim())))) {
+    return NextResponse.json({ error: "Pour publier, renseignez le titre, les dates et au moins une question." }, { status: 400 })
+  }
+  const existing = await prisma.evaluation.findFirst({ where: { id, teacherId, isDeleted: false }, include: { _count: { select: { attempts: true } } } })
+  if (!existing) return NextResponse.json({ error: "Sujet introuvable." }, { status: 404 })
+  if (existing._count.attempts > 0) return NextResponse.json({ error: "Ce sujet a déjà reçu des participations. Pour protéger les copies, ses questions ne peuvent plus être remplacées. Dupliquez-le pour créer une nouvelle version." }, { status: 409 })
+  const saved = await prisma.$transaction(async (tx) => {
+    await tx.question.deleteMany({ where: { evaluationId: id } })
+    return tx.evaluation.update({
+      where: { id },
+      data: {
+        title, level: level || null, description: description || null,
+        questionsPerStudent: Number(questionsPerStudent) || 10,
+        totalDuration: Number(totalDuration) || 60,
+        startAt: startAt ? new Date(startAt) : existing.startAt,
+        endAt: endAt ? new Date(endAt) : existing.endAt,
+        isDraft: Boolean(isDraft), isActive: !isDraft,
+        questions: { create: questions.filter((q: any) => q.text?.trim()).map((q: any, idx: number) => ({
+          type: q.type, text: q.text, options: q.options ? JSON.stringify(q.options.filter(Boolean)) : null,
+          correctAnswer: q.type === "QCM" ? JSON.stringify(Array.isArray(q.correctAnswer) ? q.correctAnswer : q.correctAnswer ? [q.correctAnswer] : []) : q.correctAnswer || null,
+          points: q.points ?? 0, timeLimit: q.timeLimit ?? 60, order: idx,
+        })) },
+      },
+    })
+  })
+  await logActivity(teacherId, isDraft ? "EVALUATION_DRAFT_UPDATED" : "EVALUATION_PUBLISHED", saved.title)
+  return NextResponse.json({ id: saved.id, slug: saved.slug, isDraft: saved.isDraft })
 }
