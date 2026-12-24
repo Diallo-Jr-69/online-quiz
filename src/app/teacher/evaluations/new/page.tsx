@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Plus, Trash2, Loader2 } from "lucide-react";
 
@@ -16,6 +16,9 @@ type Q = {
 
 export default function NewEvaluationPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const editId = searchParams.get("edit");
+  const [loadingExisting, setLoadingExisting] = useState(Boolean(editId));
   const [title, setTitle] = useState("");
   const [level, setLevel] = useState("");
   const [description, setDescription] = useState("");
@@ -34,8 +37,25 @@ export default function NewEvaluationPage() {
   const [loadingLibrary, setLoadingLibrary] = useState(true);
 
   useEffect(() => {
-    fetch("/api/evaluations").then(async (res) => { if (res.ok) setSavedEvaluations(await res.json()); }).catch(() => {}).finally(() => setLoadingLibrary(false));
-  }, []);
+    fetch("/api/evaluations").then(async (res) => {
+      if (!res.ok) return;
+      const items = await res.json();
+      setSavedEvaluations(items);
+      if (editId) {
+        const item = items.find((entry: any) => entry.id === editId);
+        if (item) {
+          setTitle(item.title || ""); setLevel(item.level || ""); setDescription(item.description || "");
+          setQuestionsPerStudent(Number(item.questionsPerStudent || 10)); setTotalDuration(Number(item.totalDuration || 60));
+          setStartAt(item.startAt ? new Date(item.startAt).toISOString().slice(0,16) : "");
+          setEndAt(item.endAt && new Date(item.endAt).getFullYear() < 2999 ? new Date(item.endAt).toISOString().slice(0,16) : "");
+          setQuestions(item.questions.length ? item.questions.map((q: any) => ({
+            type:q.type, text:q.text, options:q.options || [], correctAnswer:q.correctAnswer,
+            points:Number(q.points ?? 0), timeLimit:Number(q.timeLimit ?? 60)
+          })) : [{type:"QCM",text:"",options:["","","",""],correctAnswer:[],points:0,timeLimit:60}]);
+        }
+      }
+    }).catch(() => {}).finally(() => { setLoadingLibrary(false); setLoadingExisting(false); });
+  }, [editId]);
 
   const sourceEvaluation = savedEvaluations.find((item) => item.id === sourceEvaluationId);
   function copyQuestionsFromEvaluation(evaluation: any) {
@@ -99,30 +119,28 @@ export default function NewEvaluationPage() {
     setQuestions(questions.filter((_, i) => i !== idx));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError("");
+  async function saveEvaluation(asDraft: boolean, e?: React.FormEvent) {
+    e?.preventDefault();
+    setLoading(true); setError("");
     try {
+      const payload = { id: editId, title, level, description, questionsPerStudent, totalDuration, startAt, endAt,
+        questions: questions.filter((q) => q.text.trim()), isDraft: asDraft };
       const res = await fetch("/api/evaluations", {
-        method: "POST",
+        method: editId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title, level, description, questionsPerStudent, totalDuration, startAt, endAt, questions,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Erreur");
-        setLoading(false);
-        return;
-      }
-      router.push(`/teacher/evaluations/${data.id}`);
+      if (!res.ok) { setError(data.error || "Erreur lors de l’enregistrement"); setLoading(false); return; }
+      router.push(asDraft ? "/teacher" : `/teacher/evaluations/${data.id}`);
+      router.refresh();
     } catch {
-      setError("Erreur réseau");
-      setLoading(false);
+      setError("Erreur réseau"); setLoading(false);
     }
   }
+
+  async function handleSubmit(e: React.FormEvent) { return saveEvaluation(false, e); }
+
 
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100">
@@ -137,10 +155,10 @@ export default function NewEvaluationPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-2">Créer une évaluation</h1>
-        <p className="mb-6 text-sm text-slate-400">Renseignez les informations, ajoutez vos questions ou repartez d’un ancien sujet. Vous pourrez modifier chaque question avant l’enregistrement.</p>
+        <h1 className="text-2xl font-bold mb-2">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
+        <p className="mb-6 text-sm text-slate-400">Enregistrez votre travail en brouillon à tout moment, revenez le compléter plus tard, puis publiez-le lorsque le sujet est prêt.</p>
 
-        <form onSubmit={handleSubmit} className="space-y-8">
+        <form onSubmit={handleSubmit} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet…</p>}
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
@@ -169,12 +187,12 @@ export default function NewEvaluationPage() {
                 <input type="number" min={5} value={totalDuration} onChange={(e) => setTotalDuration(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Date et heure de début *</label>
-                <input type="datetime-local" required value={startAt} onChange={(e) => setStartAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                <label className="block text-sm font-medium mb-1">Date et heure de début {""}</label>
+                <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Date et heure de fin *</label>
-                <input type="datetime-local" required value={endAt} onChange={(e) => setEndAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                <label className="block text-sm font-medium mb-1">Date et heure de fin</label>
+                <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
               </div>
             </div>
           </div>
@@ -227,7 +245,7 @@ export default function NewEvaluationPage() {
                     <input aria-label={`Durée de la question ${idx + 1} en secondes`} type="number" min={1} step={1} value={q.timeLimit} onChange={(e) => updateQuestion(idx, "timeLimit", Number(e.target.value))} className="w-28 rounded-lg border px-2 py-2 text-sm text-slate-900" />
                   </label>
                 </div>
-                <textarea required value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
+                <textarea value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
                 {(q.type === "QCM" || q.type === "SELECT") && (
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-slate-300">{q.type === "QCM" ? "Cochez toutes les bonnes réponses (plusieurs réponses possibles)." : "Sélectionnez une seule bonne réponse."}</p>
