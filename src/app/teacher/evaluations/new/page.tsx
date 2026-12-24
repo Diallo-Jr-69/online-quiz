@@ -50,24 +50,44 @@ function NewEvaluationForm() {
   }, [questions, questionsPerStudent]);
 
   useEffect(() => {
-    fetch("/api/evaluations").then(async (res) => {
-      if (!res.ok) return;
-      const items = await res.json();
-      setSavedEvaluations(items);
-      if (editId) {
-        const item = items.find((entry: any) => entry.id === editId);
-        if (item) {
-          setTitle(item.title || ""); setLevel(item.level || ""); setDescription(item.description || "");
-          setQuestionsPerStudent(Number(item.questionsPerStudent || 10)); setTotalDuration(Number(item.totalDuration || 60));
+    let cancelled = false;
+    async function loadFormData() {
+      try {
+        const libraryResponse = await fetch("/api/evaluations", { cache: "no-store" });
+        if (libraryResponse.ok) {
+          const items = await libraryResponse.json();
+          if (!cancelled && Array.isArray(items)) setSavedEvaluations(items);
+        } else if (!cancelled) {
+          setError("Impossible de charger vos anciennes évaluations. Actualisez la page ou reconnectez-vous.");
+        }
+        if (editId) {
+          const response = await fetch(`/api/evaluations/${encodeURIComponent(editId)}`, { cache: "no-store" });
+          const item = await response.json().catch(() => null);
+          if (!response.ok || !item?.id) {
+            if (!cancelled) setError(item?.error || "Le sujet demandé n’a pas pu être chargé. Vérifiez votre connexion puis réessayez.");
+            return;
+          }
+          if (cancelled) return;
+          setTitle(item.title || "");
+          setLevel(item.level || "");
+          setDescription(item.description || "");
+          setQuestionsPerStudent(Number(item.questionsPerStudent || 10));
+          setTotalDuration(Number(item.totalDuration || 1));
           setStartAt(item.startAt ? new Date(item.startAt).toISOString().slice(0,16) : "");
           setEndAt(item.endAt && new Date(item.endAt).getFullYear() < 2999 ? new Date(item.endAt).toISOString().slice(0,16) : "");
           setQuestions(item.questions.length ? item.questions.map((q: any) => ({
-            type:q.type, text:q.text, options:q.options || [], correctAnswer:q.correctAnswer,
-            points:Number(q.points ?? 0), timeLimit:Number(q.timeLimit ?? 60), clientKey: q.id || crypto.randomUUID()
+            type: q.type, text: q.text, options: q.options || [], correctAnswer: q.correctAnswer,
+            points: Number(q.points ?? 0), timeLimit: Number(q.timeLimit ?? 60), clientKey: q.id || crypto.randomUUID()
           })) : [{type:"QCM",text:"",options:["","","",""],correctAnswer:[],points:0,timeLimit:60,clientKey:crypto.randomUUID()}]);
         }
+      } catch {
+        if (!cancelled) setError("Une erreur réseau a empêché le chargement du sujet. Réessayez.");
+      } finally {
+        if (!cancelled) { setLoadingLibrary(false); setLoadingExisting(false); }
       }
-    }).catch(() => {}).finally(() => { setLoadingLibrary(false); setLoadingExisting(false); });
+    }
+    loadFormData();
+    return () => { cancelled = true; };
   }, [editId]);
 
   const sourceEvaluation = savedEvaluations.find((item) => item.id === sourceEvaluationId);
@@ -172,7 +192,7 @@ function NewEvaluationForm() {
         <p className="mb-6 text-sm text-slate-400">Enregistrez votre travail en brouillon à tout moment, revenez le compléter plus tard, puis publiez-le lorsque le sujet est prêt.</p>
 
         <form onSubmit={handleSubmit} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
-          {editId && !loadingExisting && !title && <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100">Impossible de retrouver ce sujet. Revenez à vos évaluations et ouvrez à nouveau le bouton « Modifier ».</div>}
+          
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
