@@ -50,7 +50,8 @@ export async function POST(req: Request) {
     totalDuration,
     startAt,
     endAt,
-    questions,
+    questions = [],
+    isDraft = false,
   } = body
 
   if (!title || (!isDraft && (!startAt || !endAt || !questions?.length))) {
