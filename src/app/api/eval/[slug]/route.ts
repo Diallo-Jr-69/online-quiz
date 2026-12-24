@@ -10,7 +10,7 @@ export async function GET(
     where: { slug },
   })
 
-  if (!evaluation || evaluation.isDeleted) {
+  if (!evaluation || evaluation.isDeleted || evaluation.isDraft) {
     return NextResponse.json({ error: "Évaluation introuvable" }, { status: 404 })
   }
 
