@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BookOpen, Plus, Trash2, Loader2 } from "lucide-react";
@@ -14,7 +14,7 @@ type Q = {
   timeLimit: number;
 };
 
-export default function NewEvaluationPage() {
+function NewEvaluationForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const editId = searchParams.get("edit");
@@ -276,5 +276,14 @@ export default function NewEvaluationPage() {
         </form>
       </main>
     </div>
+  );
+}
+
+
+export default function NewEvaluationPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#07090e] p-8 text-slate-300">Chargement du formulaire…</div>}>
+      <NewEvaluationForm />
+    </Suspense>
   );
 }
