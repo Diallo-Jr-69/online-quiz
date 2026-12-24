@@ -58,7 +58,9 @@ function NewEvaluationForm() {
           const items = await libraryResponse.json();
           if (!cancelled && Array.isArray(items)) setSavedEvaluations(items);
         } else if (!cancelled) {
-          setError("Impossible de charger vos anciennes évaluations. Actualisez la page ou reconnectez-vous.");
+          // La bibliothèque est facultative : son échec ne doit pas signaler
+          // que le sujet en cours n'a pas été chargé.
+          setSavedEvaluations([]);
         }
         if (editId) {
           const response = await fetch(`/api/evaluations/${encodeURIComponent(editId)}`, { cache: "no-store" });
