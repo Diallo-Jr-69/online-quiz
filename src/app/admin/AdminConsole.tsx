@@ -7,7 +7,7 @@ import { Activity, Users, ClipboardList, ShieldCheck, RefreshCw, LockKeyhole, Pa
 function questionOptions(value?: string | null): string[] { try { const parsed = JSON.parse(value || "[]"); return Array.isArray(parsed) ? parsed : []; } catch { return []; } }
 
 type Payload = {
-  stats: { users: number; online: number; evaluations: number; attempts: number; onlineTeachers?: number; onlineStudents?: number; suspendedTeachers?: number; lockedAdminAttempts?: number };
+  stats: { users: number; online: number; evaluations: number; attempts: number; completedAttempts?: number; onlineTeachers?: number; onlineStudents?: number; suspendedTeachers?: number; lockedAdminAttempts?: number };
   teachers: any[];
   recentActivity: any[];
   studentRecords: any[];
