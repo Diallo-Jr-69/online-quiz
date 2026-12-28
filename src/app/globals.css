@@ -969,3 +969,24 @@ a, button { white-space: normal; }
 @media(max-width:640px) {
   .oq-real-leaf.is-turning,.oq-real-leaf.is-turning-back { animation-duration:1.15s; }
 }
+
+
+/* Correctif navigation mobile : les deux actions gardent leur largeur réelle. */
+@media (max-width: 389px) {
+  header nav {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    gap: 6px !important;
+    margin-left: auto !important;
+  }
+  header nav a:first-child,
+  header nav a:last-child {
+    width: auto !important;
+    min-width: max-content !important;
+    flex: 0 0 auto !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    white-space: nowrap !important;
+  }
+}
