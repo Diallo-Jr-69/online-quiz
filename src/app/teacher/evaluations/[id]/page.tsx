@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma"
 import { GradeOpenQuestions } from "./GradeOpenQuestions"
 import { ResultsExport } from "./ResultsExport"
 import { ParticipantsList } from "./ParticipantsList"
+import { ShareEvaluationLink } from "./ShareEvaluationLink"
 
 export default async function EvaluationDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
@@ -71,7 +72,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           <p className="mb-3 text-sm text-slate-500">Partagez cette adresse avec vos étudiants. Elle leur permettra d’ouvrir directement le sujet.</p>
           <div className="flex min-w-0 flex-col gap-3 sm:flex-row">
             <Link href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-all rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-mono text-xs leading-relaxed text-indigo-700 hover:border-indigo-300 hover:bg-indigo-50 sm:text-sm">{shareLink}</Link>
-            <a href={`/e/${evaluation.slug}`} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white hover:bg-indigo-700"><ExternalLink className="h-4 w-4" /> Tester le lien</a>
+            <ShareEvaluationLink url={shareLink} title={evaluation.title} />
           </div>
           <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
         </section>}
