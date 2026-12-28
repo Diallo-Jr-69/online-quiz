@@ -266,6 +266,11 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
     const margin = 13
+    const sortedPdfAttempts = [...attempts].sort((a, b) => {
+      const pa = a.score != null && (a.maxScore ?? 0) > 0 ? Number(a.score) / Number(a.maxScore) : -1
+      const pb = b.score != null && (b.maxScore ?? 0) > 0 ? Number(b.score) / Number(b.maxScore) : -1
+      return pb - pa || a.lastName.localeCompare(b.lastName, "fr")
+    })
     const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
     const percentages = graded.map(a => Number(a.score) / Number(a.maxScore) * 100)
     const average = percentages.length ? percentages.reduce((sum, n) => sum + n, 0) / percentages.length : null
@@ -363,7 +368,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       y += 9
     }
     drawTableHeader()
-    attempts.forEach((a, index) => {
+    sortedPdfAttempts.forEach((a, index) => {
       if (y > pageHeight - 19) {
         doc.addPage()
         header("RAPPORT DE RÉSULTATS · PARTICIPANTS")
@@ -412,6 +417,22 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       qCols.forEach((col, i) => { if (i !== 1) doc.text(vals[i], col.x + 2, y + 5.5) })
       doc.text(wrapped.slice(0, 4), qCols[1].x + 2, y + 5.5)
       doc.setDrawColor(226, 232, 240); doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight); y += rowHeight
+    })
+    sortedPdfAttempts.forEach((a, index) => {
+      doc.addPage(); header("COPIE INDIVIDUELLE · " + (index + 1) + "/" + sortedPdfAttempts.length)
+      doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...ink)
+      doc.text(doc.splitTextToSize(a.firstName + " " + a.lastName, pageWidth - margin * 2), margin, y); y += 10
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9)
+      doc.text("Matricule : " + (a.matricule || "—") + " · Note : " + (a.score ?? "—") + " / " + (a.maxScore ?? "—") + " · Rang : " + (a.score == null ? "—" : index + 1), margin, y); y += 10
+      a.answers.forEach((answer, j) => {
+        const display = (value: string | null) => { if (!value) return "Aucune réponse"; try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed) } catch { return value } }
+        const lines = ["Question " + (j + 1) + " : " + answer.questionText, "Réponse : " + display(answer.studentAnswer), "Attendu : " + display(answer.expectedAnswer), "Points : " + (answer.pointsAwarded ?? "—") + " / " + answer.maxPoints + " · " + (!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée")]
+        const wrapped = lines.map(line => doc.splitTextToSize(line, pageWidth - margin * 2 - 6))
+        const blockHeight = wrapped.reduce((sum, part) => sum + part.length * 4 + 2, 0) + 3
+        if (y + blockHeight > pageHeight - 17) { doc.addPage(); header("COPIE INDIVIDUELLE · SUITE") }
+        wrapped.forEach((part, lineIndex) => { doc.setFont("helvetica", lineIndex === 0 ? "bold" : "normal"); doc.setFontSize(8); doc.setTextColor(...(lineIndex === 2 ? teal : ink)); doc.text(part, margin + 2, y); y += part.length * 4 + 2 })
+        y += 3
+      })
     })
     if (!questionStats.length) { doc.setFontSize(9); doc.setTextColor(100, 116, 139); doc.text("Aucune question à analyser.", margin, y + 7) }
     if (!attempts.length) {
