@@ -3,7 +3,8 @@ import { authOptions } from "@/lib/auth"
 import { redirect, notFound } from "next/navigation"
 import { headers } from "next/headers"
 import Link from "next/link"
-import { BookOpen, ArrowLeft, Users, ClipboardList, ExternalLink, Clock3 } from "lucide-react"
+import { ArrowLeft, Users, ClipboardList, ExternalLink, Clock3 } from "lucide-react"
+import { BrandLogo } from "@/components/BrandLogo"
 import { prisma } from "@/lib/prisma"
 import { GradeOpenQuestions } from "./GradeOpenQuestions"
 import { ResultsExport } from "./ResultsExport"
@@ -45,14 +46,14 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
       <header className="sticky top-0 z-40 border-b border-cyan-400/15 bg-[#0b1019]/95 shadow-[0_4px_24px_rgba(0,0,0,.22)] backdrop-blur print:hidden">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-3 px-4 py-3 sm:py-4">
           <Link href="/teacher" aria-label="Retour au tableau de bord" className="rounded-xl border border-cyan-400/15 bg-cyan-300/5 p-2 text-cyan-300 transition hover:border-cyan-300/40 hover:bg-cyan-300/10"><ArrowLeft className="h-5 w-5" /></Link>
-          <Link href="/teacher" className="flex items-center gap-2 text-base font-bold tracking-tight text-cyan-300"><BookOpen className="h-5 w-5" /> Online Quiz</Link>
+          <Link href="/teacher" className="flex items-center gap-2 text-base font-bold tracking-tight text-cyan-200"><BrandLogo size={42}/> ONLINE QUIZ</Link>
           <span className="ml-auto hidden rounded-full border border-cyan-400/15 px-3 py-1 text-xs font-medium text-slate-400 sm:inline">Espace enseignant · Résultats</span>
         </div>
       </header>
       <main className="print-report mx-auto max-w-6xl px-4 py-6 sm:py-9 print:mx-0 print:max-w-none print:px-0 print:py-0">
         <div className="mb-7">
           <div className="mb-4 hidden print:block">
-            <p className="text-xs font-extrabold uppercase tracking-[.18em] text-cyan-700">Online Quiz · Rapport de résultats</p>
+            <div className="mb-2 flex items-center gap-2"><BrandLogo size={42}/><p className="text-xs font-extrabold uppercase tracking-[.18em] text-cyan-700">Online Quiz · Rapport de résultats</p></div>
             <p className="mt-1 text-xs text-slate-500">Document destiné à l’enseignant</p>
           </div>
           <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden"><Link href="/teacher" className="inline-flex items-center gap-1 text-sm font-medium text-indigo-600 hover:text-indigo-800"><ArrowLeft className="h-4 w-4" /> Retour à mes évaluations</Link><Link href={`/teacher/evaluations/new?edit=${evaluation.id}`} className="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Modifier le sujet</Link></div>
