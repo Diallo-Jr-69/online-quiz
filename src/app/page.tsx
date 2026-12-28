@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,6 +8,25 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Plateforme d’évaluation et d’examens en ligne",
+  description:
+    "Online Quiz aide les enseignants à créer et gérer des évaluations en ligne et permet aux étudiants de passer des examens chronométrés et de consulter leurs résultats.",
+  alternates: { canonical: "/" },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true },
+  },
+  openGraph: {
+    title: "Online Quiz – Plateforme d’évaluation en ligne",
+    description:
+      "Créez et gérez vos évaluations en ligne, organisez des examens chronométrés et suivez les résultats.",
+    url: "/",
+    type: "website",
+  },
+};
 
 const features = [
   {
@@ -108,8 +128,6 @@ export default function HomePage() {
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Consultation des notes</span>
             </div>
           </div>
-
-
         </div>
       </section>
 
