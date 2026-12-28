@@ -43,6 +43,7 @@ function NewEvaluationForm() {
   const [dirty, setDirty] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState("En attente de modifications");
   const autoSaveInFlight = useRef(false);
+  const changeVersion = useRef(0);
 
   // La durée totale est estimée à partir du temps moyen par question
   // et du nombre de questions présentées à chaque étudiant.
@@ -228,7 +229,7 @@ function NewEvaluationForm() {
         <h1 className="text-2xl font-bold mb-2">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
         <p className="mb-2 text-sm text-slate-400">Votre brouillon est sauvegardé automatiquement pendant la préparation. Vous pourrez le reprendre plus tard et le publier lorsque le sujet sera prêt.</p>\n        <p aria-live="polite" className="mb-6 text-xs text-cyan-300">{autoSaveStatus}</p>
 
-        <form onSubmit={handleSubmit} onChange={() => setDirty(true)} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
+        <form onSubmit={handleSubmit} onChange={() => { changeVersion.current += 1; setDirty(true); }} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
           
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
