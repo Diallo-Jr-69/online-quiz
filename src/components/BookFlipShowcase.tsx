@@ -111,8 +111,6 @@ export function BookFlipShowcase() {
           <div className="oq-real-cover-edge" />
         </div>
       </div>
-      
-      <div className="oq-real-floating-label oq-real-label-bottom"><span className="oq-real-label-check"><Mark correct={true} /></span> Correction visuelle instantanée</div>
       <div className="oq-book-result oq-real-status" key={activePage.number + motion.direction + motion.step}>
         <Mark correct={activePage.correct} />
         <span><b>{activePage.status}</b><small>Question {activePage.number} · {activePage.correct ? "Point accordé" : "Point non accordé"}</small></span>
