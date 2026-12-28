@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowRight, BookOpen, GraduationCap, ShieldCheck, KeyRound } from "lucide-react"
+import { BrandLogo } from "@/components/BrandLogo"
+import { ArrowRight, GraduationCap, ShieldCheck, KeyRound } from "lucide-react"
 
 export default function EtudiantPage() {
   const [code, setCode] = useState("")
@@ -26,7 +27,7 @@ export default function EtudiantPage() {
       <div className="pointer-events-none absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-cyan-400/10 blur-3xl"/>
       <div className="relative w-full max-w-xl">
         <div className="mb-7 flex justify-center">
-          <Link href="/" className="inline-flex items-center gap-3 text-lg font-extrabold tracking-wide text-cyan-200"><span className="grid h-11 w-11 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-300/10"><BookOpen size={22}/></span>ONLINE QUIZ</Link>
+          <Link href="/" className="inline-flex items-center gap-3 text-lg font-extrabold tracking-wide text-cyan-200"><BrandLogo size={48}/>ONLINE QUIZ</Link>
         </div>
         <section className="rounded-3xl border border-cyan-300/15 bg-[#0e131d]/95 p-6 shadow-2xl shadow-black/30 sm:p-9">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/15 bg-cyan-300/10 text-cyan-200"><GraduationCap size={28}/></div>
