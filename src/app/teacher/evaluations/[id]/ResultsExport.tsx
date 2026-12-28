@@ -452,16 +452,42 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     }).join("")
     const questionRows = questionStats.map((item) => "<tr><td>" + item.number + "</td><td>" + escape(item.text) + "</td><td>" + escape(item.type) + "</td><td>" + item.totalResponses + "</td><td>" + item.gradedResponses + "</td><td>" + item.correctResponses + "</td><td>" + (item.successRate == null ? "—" : item.successRate.toFixed(1) + " %") + "</td></tr>").join("")
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Résultats - ${escape(evaluationTitle)}</title><style>
-      body{font-family:Arial,sans-serif;color:#172033;background:#fff;margin:28px} table{color:#172033;background:#fff} tbody td{color:#172033!important;background-color:#fff} tbody tr:nth-child(even) td{background-color:#f1f5f9!important} thead th{color:#fff!important;background-color:#173047!important}  .brand{background:#102a43;color:#fff;padding:18px 22px;border-radius:8px}
-      .brand strong{font-size:20px;letter-spacing:1px}.brand span{display:block;color:#a7f3e8;font-size:11px;margin-top:5px}
-      h1{font-size:22px;margin:24px 0 6px} .meta{color:#64748b;font-size:11px;margin-bottom:20px}
-      .metrics{display:flex;gap:10px;margin:18px 0 25px}.metric{flex:1;background:#f1f7fa;border:1px solid #dbe5ec;padding:12px;border-radius:6px}
-      .metric small{display:block;color:#64748b;font-size:10px}.metric b{display:block;color:#0f766e;font-size:19px;margin-top:5px}
-      h2{font-size:15px;margin:24px 0 10px;page-break-after:avoid}h3{font-size:12px;color:#173047;margin:22px 0 7px;page-break-after:avoid}table{width:100%;border-collapse:collapse;font-size:10px;table-layout:auto;margin:8px 0 18px}
-      th{background:#173047!important;color:#fff!important;text-align:left;padding:10px 7px;border:1px solid #24445f}td{color:#172033!important;padding:9px 7px;border:1px solid #dbe5ec;vertical-align:top;overflow-wrap:anywhere}
-      tr:nth-child(even) td{background:#f5f8fb}.foot{margin-top:22px;color:#64748b;font-size:9px;border-top:1px solid #dbe5ec;padding-top:10px}
-      .copy-block{page-break-before:always;break-before:page}.copy-block:first-of-type{page-break-before:auto;break-before:auto}.copy-block table{font-size:9px}.copy-block td{padding:7px 6px}.copy-block h3{margin-top:0}
-      @page{size:A4 landscape;margin:12mm} @media print{body{margin:0;background:#fff!important;color:#172033!important}.brand,.metrics,.metric,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}table{page-break-inside:auto}.copy-block{page-break-before:always;break-before:page}}
+      :root{color-scheme:light}
+      *{box-sizing:border-box}
+      body{font-family:Arial,"Aptos",sans-serif;color:#182433;background:#fff;margin:0;font-size:10pt;line-height:1.45}
+      .brand{background:#123047;color:#fff;padding:22px 26px;border-bottom:5px solid #1596a5;border-radius:0;margin-bottom:24px}
+      .brand strong{display:block;font-size:21pt;letter-spacing:1.4px;font-weight:700}
+      .brand span{display:block;color:#bde8e8;font-size:9pt;letter-spacing:2px;margin-top:5px}
+      h1{font-size:22pt;line-height:1.2;color:#142c40;margin:0 0 7px;font-weight:700}
+      .meta{color:#64748b;font-size:9pt;margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #dce5eb}
+      h2{font-size:14pt;color:#173b55;margin:26px 0 10px;padding-bottom:7px;border-bottom:2px solid #d8e6eb;page-break-after:avoid}
+      h3{font-size:11pt;color:#173b55;margin:18px 0 7px;page-break-after:avoid}
+      .metrics{display:table;width:100%;table-layout:fixed;border-spacing:8px 0;margin:18px -8px 28px}
+      .metric{display:table-cell;background:#f2f7f9;border:1px solid #d9e5eb;border-top:3px solid #13899a;padding:13px 14px;vertical-align:top}
+      .metric small{display:block;color:#617384;font-size:8pt;font-weight:700;letter-spacing:.6px}
+      .metric b{display:block;color:#123f58;font-size:18pt;margin-top:5px}
+      table{width:100%;border-collapse:collapse;table-layout:auto;margin:10px 0 22px;font-size:8.5pt;color:#182433}
+      thead{display:table-header-group}
+      th{background:#173b55;color:#fff;text-align:left;padding:9px 8px;border:1px solid #173b55;font-size:8pt;font-weight:700}
+      td{color:#182433;padding:8px;border:1px solid #d9e2e8;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
+      tbody tr:nth-child(even) td{background:#f4f7f9}
+      .foot{margin-top:26px;color:#718096;font-size:8pt;border-top:1px solid #d9e2e8;padding-top:10px}
+      .copy-block{page-break-before:always;break-before:page;padding-top:2px}
+      .copy-block:first-of-type{page-break-before:auto;break-before:auto}
+      .copy-block h3{font-size:13pt;color:#123047;margin:0 0 5px}
+      .copy-block p{margin:5px 0 12px;color:#4b5d6d;font-size:9pt}
+      .copy-block table{font-size:8.2pt;margin-top:10px}
+      .copy-block td{padding:8px 7px}
+      @page{size:A4 landscape;margin:15mm 14mm 16mm}
+      @media print{
+        body{margin:0;background:#fff!important;color:#182433!important}
+        .brand,.metric,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+        h2,h3{page-break-after:avoid;break-after:avoid}
+        thead{display:table-header-group}
+        tr{break-inside:avoid;page-break-inside:avoid}
+        table{page-break-inside:auto}
+        .copy-block{page-break-before:always;break-before:page}
+      }
       </style></head><body><div class="brand"><strong>ONLINE QUIZ</strong><span>RAPPORT DE RÉSULTATS</span></div>
       <h1>${escape(evaluationTitle)}</h1><p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)</p>
       <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
