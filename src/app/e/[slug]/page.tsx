@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import { Loader2, Clock, CheckCircle, XCircle, Download, AlertTriangle } from "lucide-react";
 import { formatTime } from "@/lib/utils";
+import { BrandLogo } from "@/components/BrandLogo";
 
 type Question = {
   id: string;
@@ -310,6 +311,7 @@ export default function StudentEvalPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
+          <div className="mb-5 flex justify-center"><BrandLogo size={58}/></div>
           <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">Impossible de continuer</h1>
           <p className="text-slate-600">{errorMsg}</p>
@@ -322,6 +324,7 @@ export default function StudentEvalPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
+          <div className="mb-5 flex justify-center"><BrandLogo size={58}/></div>
           <Clock className="w-12 h-12 text-amber-500 mx-auto mb-4" />
           <h1 className="text-xl font-bold mb-2">{evalInfo.title}</h1>
           <p className="text-slate-600 mb-6">Cette évaluation n’a pas encore commencé.</p>
@@ -336,6 +339,7 @@ export default function StudentEvalPage() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 py-12">
         <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md w-full">
+          <div className="mb-5 flex items-center gap-3"><BrandLogo size={52}/><span className="font-extrabold tracking-wide text-slate-900">ONLINE QUIZ</span></div>
           <h1 className="text-xl font-bold mb-1">{evalInfo.title}</h1>
           {evalInfo.description && <p className="text-slate-600 text-sm mb-6">{evalInfo.description}</p>}
           <div className="space-y-4">
@@ -365,7 +369,8 @@ export default function StudentEvalPage() {
     return (
       <div className="min-h-screen bg-slate-50">
         <header className="bg-white border-b sticky top-0 z-40 px-4 py-3">
-          <div className="max-w-3xl mx-auto flex items-center justify-between">
+          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-slate-800 sm:inline">ONLINE QUIZ</span></div>
             <span className="font-medium">Question {currentIdx + 1} / {questions.length}</span>
             {q.timeLimit && (
               <span className={`flex items-center gap-1 font-mono text-sm ${questionTimeLeft < 30 ? "text-red-600" : ""}`}>
@@ -414,6 +419,7 @@ export default function StudentEvalPage() {
       <div className="min-h-screen bg-slate-50 py-12 px-4">
         <div className="max-w-2xl mx-auto">
           <div ref={resultRef} className="bg-white rounded-2xl border shadow-sm p-8">
+            <div className="mb-5 flex items-center justify-center gap-3"><BrandLogo size={54}/><span className="font-extrabold tracking-wide text-slate-900">ONLINE QUIZ</span></div>
             <div className="text-center mb-6">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
               <h1 className="text-xl font-bold">Évaluation soumise</h1>
