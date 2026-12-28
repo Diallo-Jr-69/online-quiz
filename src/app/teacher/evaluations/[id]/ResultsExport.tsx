@@ -449,6 +449,15 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     const average = percentages.length ? (percentages.reduce((sum, n) => sum + n, 0) / percentages.length).toFixed(1) + " %" : "—"
     const success = percentages.length ? (percentages.filter(n => n >= 50).length / percentages.length * 100).toFixed(1) + " %" : "—"
     const escape = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char))
+    const bands = [
+      ["0–19 %", percentages.filter((v) => v < 20).length],
+      ["20–39 %", percentages.filter((v) => v >= 20 && v < 40).length],
+      ["40–59 %", percentages.filter((v) => v >= 40 && v < 60).length],
+      ["60–79 %", percentages.filter((v) => v >= 60 && v < 80).length],
+      ["80–100 %", percentages.filter((v) => v >= 80).length],
+    ]
+    const maxBandCount = Math.max(1, ...bands.map((band) => Number(band[1])))
+    const distribution = bands.map(([label, count]) => \`<div class="distribution-row"><span>\${label}</span><div class="distribution-track"><i style="width:\${Number(count) / maxBandCount * 100}%"></i></div><b>\${count}</b></div>\`).join("")
     const sortedForWord = [...attempts].sort((a,b) => (b.score != null && (b.maxScore ?? 0)>0 ? Number(b.score)/Number(b.maxScore) : -1) - (a.score != null && (a.maxScore ?? 0)>0 ? Number(a.score)/Number(a.maxScore) : -1))
     const rows = sortedForWord.map((a, i) => {
       const percent = a.score != null && (a.maxScore ?? 0) > 0 ? (Number(a.score) / Number(a.maxScore) * 100).toFixed(1) + " %" : "—"
@@ -478,6 +487,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       td{color:#182433;padding:8px;border:1px solid #d9e2e8;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
       tbody tr:nth-child(even) td{background:#f4f7f9}
       .foot{margin-top:26px;color:#718096;font-size:8pt;border-top:1px solid #d9e2e8;padding-top:10px}
+      .distribution{border:1px solid #d9e2e8;background:#fbfdfe;padding:14px 16px;margin:10px 0 22px}.distribution-row{display:grid;grid-template-columns:75px 1fr 28px;align-items:center;gap:10px;margin:8px 0;font-size:8.5pt;color:#425466}.distribution-track{height:10px;background:#e7eef2;border-radius:20px;overflow:hidden}.distribution-track i{display:block;height:100%;background:#13899a;border-radius:20px}.distribution-row b{text-align:right;color:#173b55}
       .copy-block{page-break-before:always;break-before:page;padding-top:2px}
       .copy-block:first-of-type{page-break-before:auto;break-before:auto}
       .copy-block h3{font-size:13pt;color:#123047;margin:0 0 5px}
@@ -497,6 +507,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       </style></head><body><div class="brand"><strong>ONLINE QUIZ</strong><span>RAPPORT DE RÉSULTATS</span></div>
       <h1>${escape(evaluationTitle)}</h1><p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)</p>
       <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
+      <h2>Répartition des notes</h2><div class="distribution">${distribution || "<p>Aucune note disponible.</p>"}</div>
       <h2>Analyse par question</h2><table><thead><tr><th>N°</th><th>Question</th><th>Type</th><th>Réponses</th><th>Évaluées</th><th>Correctes</th><th>Réussite</th></tr></thead><tbody>${questionRows || '<tr><td colspan="7">Aucune question à analyser.</td></tr>'}</tbody></table><h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>Statut</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
       <h2>Copies individuelles</h2>${sortedForWord.map((a, index) => { const answerRows = a.answers.map((answer, j) => { const display = (value: string | null) => { if (!value) return "Aucune réponse"; try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed) } catch { return value } }; return `<tr><td>${j+1}</td><td>${escape(answer.questionText)}</td><td>${escape(display(answer.studentAnswer))}</td><td>${escape(display(answer.expectedAnswer))}</td><td>${answer.pointsAwarded ?? "—"} / ${answer.maxPoints}</td><td>${!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée"}</td></tr>` }).join(""); return `<section class="copy-block"><h3>${index+1}. ${escape(a.firstName)} ${escape(a.lastName)} — ${escape(a.matricule || "Sans matricule")}</h3><p>Note : ${a.score ?? "—"} / ${a.maxScore ?? "—"} · Décision : ${a.score == null || (a.maxScore ?? 0) <= 0 ? "Non corrigée" : Number(a.score)/Number(a.maxScore) >= 0.5 ? "Admis" : "À reprendre"}</p><table><thead><tr><th>N°</th><th>Question</th><th>Réponse de l’étudiant</th><th>Réponse attendue</th><th>Points</th><th>État</th></tr></thead><tbody>${answerRows || '<tr><td colspan="6">Aucune réponse enregistrée.</td></tr>'}</tbody></table></section>` }).join("")}
       <p class="foot">Document généré par Online Quiz · Confidentiel</p></body></html>`
