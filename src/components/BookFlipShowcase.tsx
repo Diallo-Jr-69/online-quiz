@@ -1,47 +1,94 @@
 "use client";
+
 import { useEffect, useState } from "react";
-const examples = [
-  { label: "Réponse correcte", detail: "Bonne réponse détectée", ok: true, number: "01" },
-  { label: "Réponse incorrecte", detail: "Réponse à revoir", ok: false, number: "02" },
-  { label: "Copie évaluée", detail: "Résultat enregistré", ok: true, number: "03" },
+
+const pages = [
+  { number: "01", title: "Question 1", question: "Quelle est la capitale de la Guinée ?", answer: "Conakry", status: "Bonne réponse", correct: true },
+  { number: "02", title: "Question 2", question: "Combien font 8 × 7 ?", answer: "54", status: "Réponse incorrecte", correct: false },
+  { number: "03", title: "Question 3", question: "Quel est le résultat de 12 + 9 ?", answer: "21", status: "Bonne réponse", correct: true },
 ];
-function StatusMark({ ok }: { ok: boolean }) {
-  return <span className={"oq-book-status-mark " + (ok ? "is-correct" : "is-wrong")} aria-hidden="true">
-    {ok ? <svg viewBox="0 0 32 32" fill="none"><path d="m7 16.5 6 6L25.5 9" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg> : <svg viewBox="0 0 32 32" fill="none"><path d="m9 9 14 14M23 9 9 23" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" /></svg>}
-  </span>;
+
+function Mark({ correct }: { correct: boolean }) {
+  return (
+    <span className={`oq-real-mark ${correct ? "oq-real-mark-good" : "oq-real-mark-bad"}`} aria-label={correct ? "Réponse correcte" : "Réponse incorrecte"}>
+      {correct ? (
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 20.5 16.2 28 32 11.5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      ) : (
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="m11 11 18 18M29 11 11 29" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg>
+      )}
+    </span>
+  );
 }
+
+function PrintedPage({ item, reverse = false }: { item: typeof pages[number]; reverse?: boolean }) {
+  const correct = reverse ? !item.correct : item.correct;
+  return (
+    <div className={`oq-real-paper-face ${reverse ? "oq-real-paper-reverse" : "oq-real-paper-front"}`}>
+      <div className="oq-real-paper-head"><span>ONLINE QUIZ · CORRECTION</span><b>{item.number}</b></div>
+      <div className="oq-real-paper-rule" />
+      <p className="oq-real-paper-kicker">{reverse ? "VÉRIFICATION" : item.title.toUpperCase()}</p>
+      <h3>{item.question}</h3>
+      <div className="oq-real-answer-row">
+        <span className="oq-real-answer-letter">{reverse ? "✕" : "B"}</span>
+        <span className="oq-real-answer-text">{reverse ? "Réponse proposée" : item.answer}</span>
+        <Mark correct={correct} />
+      </div>
+      <div className="oq-real-explanation">
+        <b>{reverse ? (correct ? "Réponse validée" : "Réponse à corriger") : item.status}</b>
+        <span>{reverse ? "La correction est affichée sur cette page." : correct ? "Le point est accordé." : "Le point n’est pas accordé."}</span>
+      </div>
+      <div className="oq-real-writing-lines"><i /><i /><i /></div>
+      <div className="oq-real-paper-foot"><span>CAHIER DE CORRECTION</span><span>{item.number} / 03</span></div>
+    </div>
+  );
+}
+
 export function BookFlipShowcase() {
-  const [active, setActive] = useState(0);
+  const [turned, setTurned] = useState(0);
   useEffect(() => {
-    const timer = window.setInterval(() => setActive(value => (value + 1) % examples.length), 3200);
+    const timer = window.setInterval(() => setTurned((value) => (value + 1) % pages.length), 2850);
     return () => window.clearInterval(timer);
   }, []);
-  const current = examples[active];
-  return <div className="oq-book-scene" role="img" aria-label="Animation d’un cahier en trois dimensions qui tourne ses pages et affiche des corrections vertes et rouges">
-    <div className="oq-book-glow" /><div className="oq-book-orbit oq-book-orbit-one" /><div className="oq-book-orbit oq-book-orbit-two" />
-    <div className="oq-book">
-      <div className="oq-book-cover"><div className="oq-book-cover-inner">
-        <span className="oq-book-brand">ONLINE QUIZ</span><span className="oq-book-cover-title">Carnet<br />d’évaluation</span>
-        <span className="oq-book-cover-rule" /><span className="oq-book-cover-subtitle">APPRENDRE · ÉVALUER · PROGRESSER</span><span className="oq-book-cover-emblem">✓</span>
-      </div></div>
-      <div className="oq-book-pages">
-        <div className="oq-book-page oq-book-page-back"><i /><i /><i /><i /><i /></div>
-        <div className="oq-book-page oq-book-page-middle"><i /><i /><i /><i /><i /></div>
-        <div className="oq-book-page oq-book-page-front">
-          <div className="oq-page-heading"><span>ÉVALUATION</span><b>{current.number}</b></div>
-          <div className="oq-page-question">Quelle réponse est correcte ?</div>
-          <div className="oq-page-answer"><span>A.</span><i /></div><div className="oq-page-answer selected"><span>B.</span><i /></div><div className="oq-page-answer"><span>C.</span><i /></div>
-          <div className="oq-page-footer"><span>ONLINE QUIZ</span><span>PAGE {Number(current.number)}</span></div>
+
+  return (
+    <div className="oq-book-scene oq-real-scene" role="img" aria-label="Livre ouvert en trois dimensions. Plusieurs pages se tournent successivement et montrent les corrections avec des coches vertes et des croix rouges.">
+      <div className="oq-real-light" />
+      <div className="oq-real-stage">
+        <div className="oq-real-shadow" />
+        <div className="oq-real-book">
+          <div className="oq-real-cover-base" />
+          <div className="oq-real-left-stack"><span /><span /><span /><span /></div>
+          <div className="oq-real-right-stack"><span /><span /><span /><span /></div>
+          <div className="oq-real-left-page">
+            <div className="oq-real-page-brand">ONLINE QUIZ</div>
+            <div className="oq-real-left-title">Carnet de<br /><strong>correction</strong></div>
+            <div className="oq-real-left-seal"><svg viewBox="0 0 48 48"><path d="m10 25 9 9L39 13" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /></svg></div>
+            <div className="oq-real-left-lines"><i /><i /><i /><i /></div>
+            <div className="oq-real-left-footer">APPRENDRE · ÉVALUER · PROGRESSER</div>
+          </div>
+          <div className="oq-real-gutter" />
+          <div className="oq-real-pages">
+            {pages.map((item, index) => (
+              <div
+                className={`oq-real-leaf ${index < turned ? "is-turned" : ""} ${index === turned ? "is-turning" : ""}`}
+                key={item.number}
+                style={{ zIndex: pages.length - index, transform: index < turned ? "rotateY(-180deg)" : "rotateY(0deg)" }}
+              >
+                <PrintedPage item={item} />
+                <PrintedPage item={item} reverse />
+              </div>
+            ))}
+          </div>
+          <div className="oq-real-spine" />
+          <div className="oq-real-cover-edge" />
         </div>
-        <div className="oq-book-page-flip"><div className="oq-flip-front" /><div className="oq-flip-back" /></div>
       </div>
-      <div className="oq-book-spine" /><div className="oq-book-bottom" />
+      <div className="oq-real-floating-label oq-real-label-top"><span className="oq-real-live-dot" /> PAGES EN MOUVEMENT</div>
+      <div className="oq-real-floating-label oq-real-label-bottom"><span className="oq-real-label-check"><Mark correct={true} /></span> Correction visuelle instantanée</div>
+      <div className="oq-book-result oq-real-status" key={turned}>
+        <Mark correct={pages[turned].correct} />
+        <span><b>{pages[turned].status}</b><small>{pages[turned].correct ? "Réponse validée · Point accordé" : "Réponse fausse · Point non accordé"}</small></span>
+      </div>
     </div>
-    <div className={"oq-book-result " + (current.ok ? "result-correct" : "result-wrong")} key={active}>
-      <StatusMark ok={current.ok} /><span><b>{current.label}</b><small>{current.detail}</small></span>
-    </div>
-    <div className="oq-book-chip oq-book-chip-top"><span className="oq-chip-dot" /> Correction intelligente</div>
-    <div className="oq-book-chip oq-book-chip-bottom"><span>3D</span> Expérience interactive</div>
-    <div className="oq-book-reflection" />
-  </div>;
+  );
 }
