@@ -62,25 +62,25 @@ export default function HomePage() {
     <main className="min-h-screen overflow-hidden">
       <header className="sticky top-0 z-50 border-b border-cyan-400/10 bg-[#080d16]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-8 sm:py-4">
-          <Link href="/" className="flex min-h-11 items-center gap-3" aria-label="Online Quiz, accueil">
-            <BrandLogo size={48} />
-            <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+          <Link href="/" className="flex min-h-11 min-w-0 shrink items-center gap-2 sm:gap-3" aria-label="Online Quiz, accueil">
+            <BrandLogo size={40} />
+            <span className="whitespace-nowrap text-[15px] font-extrabold tracking-tight text-white sm:text-xl">
               Online<span className="text-cyan-300">Quiz</span>
             </span>
           </Link>
 
-          <nav className="flex shrink-0 items-center gap-1 sm:gap-4" aria-label="Navigation principale">
+          <nav className="flex shrink-0 flex-row flex-nowrap items-center justify-end gap-1 sm:gap-3" aria-label="Navigation principale">
             <Link
               href="/auth/login"
-              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white sm:px-5"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white sm:min-h-11 sm:px-4 sm:text-sm"
             >
               Connexion
             </Link>
             <Link
               href="/auth/register"
-              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-cyan-300 px-3 text-[12px] font-bold text-slate-950 shadow-lg shadow-cyan-400/15 transition hover:bg-cyan-200 sm:gap-2 sm:px-5 sm:text-sm"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-cyan-300 px-2 text-[11px] font-bold text-slate-950 shadow-lg shadow-cyan-400/15 transition hover:bg-cyan-200 sm:min-h-11 sm:gap-2 sm:rounded-xl sm:px-5 sm:text-sm"
             >
-              Créer un compte <ArrowRight size={15} className="shrink-0" />
+              Créer un compte <ArrowRight size={13} className="shrink-0 sm:h-[15px] sm:w-[15px]" />
             </Link>
           </nav>
         </div>
