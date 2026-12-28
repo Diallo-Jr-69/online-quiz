@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Clock3,
   ShieldCheck,
@@ -61,9 +61,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 border-b border-cyan-400/10 bg-[#080d16]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <Link href="/" className="flex min-h-11 items-center gap-3" aria-label="Online Quiz, accueil">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-400/20">
-              <BookOpen size={22} strokeWidth={2.4} />
-            </span>
+            <BrandLogo size={48} />
             <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
               Online<span className="text-cyan-300">Quiz</span>
             </span>
