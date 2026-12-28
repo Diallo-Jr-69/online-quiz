@@ -1103,3 +1103,33 @@ a, button { white-space: normal; }
   .print-copy-table tbody tr:nth-child(even) td { background:#f4f7fa !important; }
   .print-copy-table tr { break-inside:avoid !important; page-break-inside:avoid !important; }
 }
+
+/* Mise en page finale des rapports imprimés et des copies individuelles. */
+@media print {
+  @page { size: A4 landscape; margin: 12mm 12mm 14mm; }
+  html, body { width:100% !important; min-width:0 !important; background:#fff !important; color:#172033 !important; }
+  body { font-family:Arial, Helvetica, sans-serif !important; font-size:9pt !important; }
+  .print-report { width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; }
+  .print-report .report-question-content,
+  .print-report .report-analysis { background:#fff !important; border:1px solid #d7e0e7 !important; box-shadow:none !important; }
+  .print-report .report-question-item { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-report .report-analysis { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-report .report-chart { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-report .report-participants { break-before:page !important; page-break-before:always !important; }
+  .print-report .report-participants .overflow-hidden,
+  .print-report .report-participants .overflow-x-auto { overflow:visible !important; }
+  .print-report .report-participants table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; font-size:8pt !important; }
+  .print-report .report-participants th,
+  .print-report .report-participants td { padding:2.2mm 1.8mm !important; border:1px solid #d5dee6 !important; white-space:normal !important; overflow-wrap:anywhere !important; vertical-align:top !important; }
+  .print-report .report-participants thead { display:table-header-group !important; }
+  .print-report .report-participants tr { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-only-copies { display:block !important; break-before:page !important; page-break-before:always !important; }
+  .print-copy-card + .print-copy-card { break-before:page !important; page-break-before:always !important; }
+  .print-copy-table { width:100% !important; table-layout:fixed !important; border-collapse:collapse !important; font-size:8pt !important; }
+  .print-copy-table thead { display:table-header-group !important; }
+  .print-copy-table th,
+  .print-copy-table td { padding:2.5mm !important; font-size:8pt !important; line-height:1.35 !important; white-space:pre-wrap !important; overflow-wrap:anywhere !important; vertical-align:top !important; }
+  .print-copy-table tr { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-copy-heading { break-after:avoid !important; page-break-after:avoid !important; }
+  .print-report a { color:#172033 !important; text-decoration:none !important; }
+}
