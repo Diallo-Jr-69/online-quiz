@@ -15,10 +15,12 @@ type AttemptRow = {
   leftEarly: boolean
 }
 
+type QuestionStat = { number: number; text: string; type: string; totalResponses: number; gradedResponses: number; correctResponses: number; successRate: number | null }
+
 const safeFileName = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "evaluation"
 
-export function ResultsExport({ attempts, evaluationTitle }: { attempts: AttemptRow[]; evaluationTitle: string }) {
+export function ResultsExport({ attempts, evaluationTitle, questionStats }: { attempts: AttemptRow[]; evaluationTitle: string; questionStats: QuestionStat[] }) {
   async function exportExcel() {
     const ExcelJS = (await import("exceljs")).default
     const workbook = new ExcelJS.Workbook()
@@ -110,6 +112,24 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
     summary.getColumn(2).alignment = { horizontal: "center" }
     summary.views = [{ state: "frozen", ySplit: 3 }]
 
+    const questionSheet = workbook.addWorksheet("Analyse questions", { properties: { tabColor: { argb: "FF6366F1" } } })
+    questionSheet.columns = [{ header: "N°", key: "number", width: 8 }, { header: "Question", key: "text", width: 62 }, { header: "Type", key: "type", width: 16 }, { header: "Réponses reçues", key: "responses", width: 18 }, { header: "Réponses évaluées", key: "graded", width: 19 }, { header: "Bonnes réponses", key: "correct", width: 18 }, { header: "Taux de réussite", key: "rate", width: 18 }]
+    questionSheet.mergeCells("A1:G1")
+    questionSheet.getCell("A1").value = "ONLINE QUIZ — ANALYSE PAR QUESTION"
+    questionSheet.getCell("A1").font = { bold: true, size: 15, color: { argb: "FFFFFFFF" } }
+    questionSheet.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF123047" } }
+    questionSheet.getRow(1).height = 30
+    questionSheet.getRow(3).values = ["N°", "Question", "Type", "Réponses reçues", "Réponses évaluées", "Bonnes réponses", "Taux de réussite"]
+    questionSheet.getRow(3).eachCell((cell) => { cell.font = { bold: true, color: { argb: "FFFFFFFF" } }; cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0E7490" } }; cell.alignment = { vertical: "middle", wrapText: true } })
+    questionStats.forEach((item) => {
+      const row = questionSheet.addRow({ number: item.number, text: item.text, type: item.type, responses: item.totalResponses, graded: item.gradedResponses, correct: item.correctResponses, rate: item.successRate == null ? null : item.successRate / 100 })
+      row.height = 34
+      row.eachCell((cell) => { cell.alignment = { vertical: "middle", wrapText: true }; cell.border = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } } })
+      row.getCell(7).numFmt = "0.0%"
+    })
+    questionSheet.views = [{ state: "frozen", ySplit: 3 }]
+    questionSheet.autoFilter = { from: "A3", to: "G3" }
+    questionSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
     const sheet = workbook.addWorksheet("Résultats", { properties: { tabColor: { argb: "FF0E7490" } } })
     sheet.columns = [
       { header: "N°", key: "number", width: 7 },
@@ -336,6 +356,24 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       })
       y += 9
     })
+    doc.addPage()
+    header("ANALYSE PÉDAGOGIQUE · RÉUSSITE PAR QUESTION")
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text("Résultats détaillés par question", margin, y); y += 10
+    const qCols = [{ label: "N°", x: margin, w: 10 }, { label: "Question", x: margin + 10, w: 125 }, { label: "Réponses", x: margin + 135, w: 25 }, { label: "Évaluées", x: margin + 160, w: 25 }, { label: "Correctes", x: margin + 185, w: 25 }, { label: "Réussite", x: margin + 210, w: 35 }]
+    const drawQuestionHeader = () => { doc.setFillColor(19, 48, 71); doc.rect(margin, y, pageWidth - margin * 2, 9, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.setTextColor(255, 255, 255); qCols.forEach(col => doc.text(col.label, col.x + 2, y + 6)); y += 9 }
+    drawQuestionHeader()
+    questionStats.forEach((item, index) => {
+      const wrapped = doc.splitTextToSize(item.text || "—", qCols[1].w - 4)
+      const rowHeight = Math.max(10, Math.min(24, wrapped.length * 3.5 + 4))
+      if (y + rowHeight > pageHeight - 18) { doc.addPage(); header("ANALYSE PÉDAGOGIQUE · SUITE"); drawQuestionHeader() }
+      if (index % 2 === 1) { doc.setFillColor(245, 248, 251); doc.rect(margin, y, pageWidth - margin * 2, rowHeight, "F") }
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...ink)
+      const vals = [String(item.number), "", String(item.totalResponses), String(item.gradedResponses), String(item.correctResponses), item.successRate == null ? "—" : item.successRate.toFixed(1) + " %"]
+      qCols.forEach((col, i) => { if (i !== 1) doc.text(vals[i], col.x + 2, y + 5.5) })
+      doc.text(wrapped.slice(0, 4), qCols[1].x + 2, y + 5.5)
+      doc.setDrawColor(226, 232, 240); doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight); y += rowHeight
+    })
+    if (!questionStats.length) { doc.setFontSize(9); doc.setTextColor(100, 116, 139); doc.text("Aucune question à analyser.", margin, y + 7) }
     if (!attempts.length) {
       doc.setFontSize(9)
       doc.setTextColor(100, 116, 139)
@@ -356,6 +394,7 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"
       return `<tr><td>${i + 1}</td><td>${escape(a.firstName)} ${escape(a.lastName)}</td><td>${escape(a.matricule)}</td><td>${a.score == null ? "—" : escape(a.score + " / " + (a.maxScore ?? "—"))}</td><td>${percent}</td><td>${status}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${new Date(a.startedAt).toLocaleDateString("fr-FR")}</td></tr>`
     }).join("")
+    const questionRows = questionStats.map((item) => "<tr><td>" + item.number + "</td><td>" + escape(item.text) + "</td><td>" + escape(item.type) + "</td><td>" + item.totalResponses + "</td><td>" + item.gradedResponses + "</td><td>" + item.correctResponses + "</td><td>" + (item.successRate == null ? "—" : item.successRate.toFixed(1) + " %") + "</td></tr>").join("")
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Résultats - ${escape(evaluationTitle)}</title><style>
       body{font-family:Arial,sans-serif;color:#172033;margin:28px} .brand{background:#102a43;color:#fff;padding:18px 22px;border-radius:8px}
       .brand strong{font-size:20px;letter-spacing:1px}.brand span{display:block;color:#a7f3e8;font-size:11px;margin-top:5px}
@@ -369,7 +408,7 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
       </style></head><body><div class="brand"><strong>ONLINE QUIZ</strong><span>RAPPORT DE RÉSULTATS</span></div>
       <h1>${escape(evaluationTitle)}</h1><p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)</p>
       <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
-      <h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>Statut</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
+      <h2>Analyse par question</h2><table><thead><tr><th>N°</th><th>Question</th><th>Type</th><th>Réponses</th><th>Évaluées</th><th>Correctes</th><th>Réussite</th></tr></thead><tbody>${questionRows || '<tr><td colspan="7">Aucune question à analyser.</td></tr>'}</tbody></table><h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>Statut</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
       <p class="foot">Document généré par Online Quiz · Confidentiel</p></body></html>`
     const blob = new Blob(["\\ufeff", html], { type: "application/msword;charset=utf-8" })
     const url = URL.createObjectURL(blob)
