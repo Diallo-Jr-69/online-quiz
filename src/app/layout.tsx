@@ -7,7 +7,7 @@ import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://online-quiz-junior69diallo-8025.vercel.app"),
+  metadataBase: new URL("https://online-quiz-test.vercel.app"),
   title: {
     default: "Online Quiz – Plateforme d’évaluation en ligne",
     template: "%s | Online Quiz",
