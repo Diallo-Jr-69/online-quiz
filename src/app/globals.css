@@ -509,3 +509,60 @@ footer { border-color: var(--line) !important; }
   html, body { background: #fff !important; color: #111827 !important; }
   button, input, select, textarea { box-shadow: none !important; }
 }
+
+
+/* ONLINE QUIZ — finition visuelle */
+:root {
+  --oq-panel: #111c2d;
+  --oq-panel-soft: #152238;
+  --oq-stroke: rgba(148,163,184,.19);
+  --oq-accent: #5eead4;
+}
+body { line-height: 1.55; }
+main { isolation: isolate; }
+main > div, main > section { min-width: 0; }
+main section, main article { scroll-margin-top: 5rem; }
+main article, main section.rounded-2xl, main section.rounded-3xl {
+  transition: border-color .2s ease, background-color .2s ease;
+}
+main h1 { line-height: 1.15; }
+main h2 { line-height: 1.25; }
+button, a[role="button"], a.inline-flex { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled):active, a[role="button"]:active { transform: translateY(1px); }
+input, select, textarea { transition: border-color .18s ease, box-shadow .18s ease; }
+table { border-spacing: 0; }
+thead th { white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+::selection { background: rgba(94,234,212,.3); color: #fff; }
+
+@media (max-width: 640px) {
+  main .max-w-6xl, main .max-w-7xl { width: 100%; }
+  main section { min-width: 0; }
+  table { font-size: .82rem; }
+  td, th { padding: .65rem .7rem; }
+}
+
+/* Documents imprimés : rendu indépendant du thème sombre */
+@media print {
+  @page { size: A4 portrait; margin: 13mm 12mm 15mm; }
+  html, body { background: #fff !important; color: #172033 !important; }
+  body { font-family: Arial, Helvetica, sans-serif !important; font-size: 9pt !important; }
+  .print-report, .print-report * { color: #172033 !important; }
+  .print-report { width: 100% !important; max-width: none !important; }
+  .print-report > div:first-child { border-bottom: 2px solid #0f766e; padding-bottom: 5mm; }
+  .print-report h1 { font-size: 20pt !important; color: #102a43 !important; }
+  .print-report h2 { color: #102a43 !important; font-size: 13pt !important; }
+  .print-report h3 { color: #102a43 !important; }
+  .print-report .report-analysis { border: 1px solid #d8e2ea !important; border-radius: 5px !important; padding: 5mm !important; }
+  .print-report .report-metrics > div { border: 1px solid #d8e2ea !important; border-radius: 4px !important; background: #f4f8fb !important; padding: 3mm !important; }
+  .print-report .report-metrics > div p:last-child { font-size: 17pt !important; color: #0f766e !important; }
+  .print-report .report-chart [role="img"][aria-label*="Histogramme"] { min-height: 38mm !important; }
+  .print-report .report-participants { margin-top: 8mm !important; }
+  .print-report .report-participants article { border: 1px solid #d9e2ec !important; border-radius: 5px !important; margin-bottom: 3mm !important; }
+  .print-report .report-participants button { grid-template-columns: 9mm 1.2fr 1fr .8fr !important; padding: 3mm !important; }
+  .print-report .report-participants button > span:last-child { display: none !important; }
+  .print-report .report-participants article > div.border-t { display: none !important; }
+  .print-report a { text-decoration: none !important; }
+  .print-report section, .print-report article { break-inside: avoid; }
+  .print-report .report-participants { break-before: page !important; }
+}
