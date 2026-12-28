@@ -1086,3 +1086,20 @@ a, button { white-space: normal; }
     page-break-after:avoid !important;
   }
 }
+
+.print-only-copies { display:none; }
+@media print {
+  .print-only-copies { display:block !important; break-before:page; page-break-before:always; }
+  .print-only-copies > h2 { margin:0 0 5mm !important; padding-bottom:3mm; border-bottom:2px solid #0e7490; }
+  .print-copy-card { margin:0 0 8mm; padding:0 0 5mm; border-bottom:1px solid #cbd5e1; break-inside:auto; page-break-inside:auto; }
+  .print-copy-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:8mm; margin-bottom:3mm; }
+  .print-copy-heading h3 { margin:0 0 1mm !important; font-size:11pt !important; color:#102a43 !important; }
+  .print-copy-heading p { margin:0 !important; font-size:8pt !important; color:#64748b !important; }
+  .print-copy-heading strong { white-space:nowrap; font-size:9pt !important; color:#0e7490 !important; }
+  .print-copy-table { width:100% !important; border-collapse:collapse !important; table-layout:fixed !important; font-size:7pt !important; }
+  .print-copy-table thead { display:table-header-group !important; }
+  .print-copy-table th { background:#173047 !important; color:#fff !important; border:1px solid #173047 !important; padding:2mm !important; text-align:left !important; }
+  .print-copy-table td { color:#172033 !important; border:1px solid #dbe5ec !important; padding:2mm !important; vertical-align:top !important; white-space:pre-wrap !important; overflow-wrap:anywhere !important; }
+  .print-copy-table tbody tr:nth-child(even) td { background:#f4f7fa !important; }
+  .print-copy-table tr { break-inside:avoid !important; page-break-inside:avoid !important; }
+}
