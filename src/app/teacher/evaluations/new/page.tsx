@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -37,6 +37,12 @@ function NewEvaluationForm() {
   const [sourceEvaluationId, setSourceEvaluationId] = useState("");
   const [selectedSavedQuestions, setSelectedSavedQuestions] = useState<string[]>([]);
   const [loadingLibrary, setLoadingLibrary] = useState(true);
+  const [formReady, setFormReady] = useState(false);
+  const [draftMode, setDraftMode] = useState(!editId);
+  const [autoDraftId, setAutoDraftId] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState("En attente de modifications");
+  const autoSaveInFlight = useRef(false);
 
   // La durée totale est estimée à partir du temps moyen par question
   // et du nombre de questions présentées à chaque étudiant.
@@ -71,6 +77,7 @@ function NewEvaluationForm() {
             return;
           }
           if (cancelled) return;
+          setDraftMode(Boolean(item.isDraft));
           setTitle(item.title || "");
           setLevel(item.level || "");
           setDescription(item.description || "");
@@ -86,7 +93,7 @@ function NewEvaluationForm() {
       } catch {
         if (!cancelled) setError("Une erreur réseau a empêché le chargement du sujet. Réessayez.");
       } finally {
-        if (!cancelled) { setLoadingLibrary(false); setLoadingExisting(false); }
+        if (!cancelled) { setLoadingLibrary(false); setLoadingExisting(false); setFormReady(true); setDirty(false); }
       }
     }
     loadFormData();
@@ -159,10 +166,10 @@ function NewEvaluationForm() {
     e?.preventDefault();
     setLoading(true); setError("");
     try {
-      const payload = { id: editId, title, level, description, questionsPerStudent, totalDuration, startAt, endAt,
+      const targetId = editId || autoDraftId;\n      const payload = { id: targetId, title, level, description, questionsPerStudent, totalDuration, startAt, endAt,
         questions: questions.filter((q) => q.text.trim()), isDraft: asDraft };
       const res = await fetch("/api/evaluations", {
-        method: editId ? "PATCH" : "POST",
+        method: targetId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -175,7 +182,34 @@ function NewEvaluationForm() {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) { return saveEvaluation(false, e); }
+  async function handleSubmit(e: React.FormEvent) { return saveEvaluation(false, e); }\n
+  useEffect(() => {
+    if (!formReady || !draftMode || !dirty || !title.trim() || loading || autoSaveInFlight.current) return;
+    const timer = window.setTimeout(async () => {
+      if (autoSaveInFlight.current) return;
+      autoSaveInFlight.current = true;
+      setAutoSaveStatus("Enregistrement…");
+      try {
+        const targetId = editId || autoDraftId;
+        const response = await fetch("/api/evaluations", {
+          method: targetId ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: targetId, title, level, description, questionsPerStudent, totalDuration, startAt, endAt, questions: questions.filter((q) => q.text.trim()), isDraft: true }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Sauvegarde automatique impossible");
+        if (data.id) setAutoDraftId(data.id);
+        setDirty(false);
+        setAutoSaveStatus("Brouillon sauvegardé automatiquement");
+      } catch (err) {
+        setAutoSaveStatus(err instanceof Error ? err.message : "Sauvegarde en attente");
+      } finally {
+        autoSaveInFlight.current = false;
+      }
+    }, 1400);
+    return () => window.clearTimeout(timer);
+  }, [formReady, draftMode, dirty, title, level, description, questionsPerStudent, totalDuration, startAt, endAt, questions, loading, editId, autoDraftId]);
+
 
 
   return (
@@ -192,9 +226,9 @@ function NewEvaluationForm() {
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold mb-2">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
-        <p className="mb-6 text-sm text-slate-400">Enregistrez votre travail en brouillon à tout moment, revenez le compléter plus tard, puis publiez-le lorsque le sujet est prêt.</p>
+        <p className="mb-2 text-sm text-slate-400">Votre brouillon est sauvegardé automatiquement pendant la préparation. Vous pourrez le reprendre plus tard et le publier lorsque le sujet sera prêt.</p>\n        <p aria-live="polite" className="mb-6 text-xs text-cyan-300">{autoSaveStatus}</p>
 
-        <form onSubmit={handleSubmit} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
+        <form onSubmit={handleSubmit} onChange={() => setDirty(true)} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
           
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
