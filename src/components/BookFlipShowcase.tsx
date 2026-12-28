@@ -6,6 +6,11 @@ const pages = [
   { number: "01", title: "Question 1", question: "Quelle est la capitale de la Guinée ?", answer: "Conakry", status: "Bonne réponse", correct: true },
   { number: "02", title: "Question 2", question: "Combien font 8 × 7 ?", answer: "54", status: "Réponse incorrecte", correct: false },
   { number: "03", title: "Question 3", question: "Quel est le résultat de 12 + 9 ?", answer: "21", status: "Bonne réponse", correct: true },
+  { number: "04", title: "Question 4", question: "Quel est le symbole chimique de l’eau ?", answer: "H₂O", status: "Bonne réponse", correct: true },
+  { number: "05", title: "Question 5", question: "Combien de côtés possède un hexagone ?", answer: "5", status: "Réponse incorrecte", correct: false },
+  { number: "06", title: "Question 6", question: "Quelle planète est la plus proche du Soleil ?", answer: "Mercure", status: "Bonne réponse", correct: true },
+  { number: "07", title: "Question 7", question: "Quel est le résultat de 15 − 8 ?", answer: "6", status: "Réponse incorrecte", correct: false },
+  { number: "08", title: "Question 8", question: "Combien font 9 × 9 ?", answer: "81", status: "Bonne réponse", correct: true },
 ];
 
 function Mark({ correct }: { correct: boolean }) {
@@ -38,20 +43,35 @@ function PrintedPage({ item, reverse = false }: { item: typeof pages[number]; re
         <span>{reverse ? "La correction est affichée sur cette page." : correct ? "Le point est accordé." : "Le point n’est pas accordé."}</span>
       </div>
       <div className="oq-real-writing-lines"><i /><i /><i /></div>
-      <div className="oq-real-paper-foot"><span>CAHIER DE CORRECTION</span><span>{item.number} / 03</span></div>
+      <div className="oq-real-paper-foot"><span>CAHIER DE CORRECTION</span><span>{item.number} / 08</span></div>
     </div>
   );
 }
 
 export function BookFlipShowcase() {
-  const [turned, setTurned] = useState(0);
+  const [motion, setMotion] = useState({ step: 0, direction: "forward" as "forward" | "backward" });
+
   useEffect(() => {
-    const timer = window.setInterval(() => setTurned((value) => (value + 1) % pages.length), 2850);
+    const timer = window.setInterval(() => {
+      setMotion((current) => {
+        if (current.direction === "forward") {
+          if (current.step >= pages.length) return { step: pages.length, direction: "backward" };
+          return { step: current.step + 1, direction: "forward" };
+        }
+        if (current.step <= 0) return { step: 0, direction: "forward" };
+        return { step: current.step - 1, direction: "backward" };
+      });
+    }, 2050);
     return () => window.clearInterval(timer);
   }, []);
 
+  const activeIndex = motion.direction === "forward"
+    ? Math.min(motion.step, pages.length - 1)
+    : Math.max(0, motion.step - 1);
+  const activePage = pages[activeIndex];
+
   return (
-    <div className="oq-book-scene oq-real-scene" role="img" aria-label="Livre ouvert en trois dimensions. Plusieurs pages se tournent successivement et montrent les corrections avec des coches vertes et des croix rouges.">
+    <div className="oq-book-scene oq-real-scene" role="img" aria-label="Livre ouvert en trois dimensions. Huit pages de correction se tournent une à une, puis reviennent dans l’autre sens. Les bonnes réponses portent une coche verte et les mauvaises une croix rouge.">
       <div className="oq-real-light" />
       <div className="oq-real-stage">
         <div className="oq-real-shadow" />
@@ -68,26 +88,34 @@ export function BookFlipShowcase() {
           </div>
           <div className="oq-real-gutter" />
           <div className="oq-real-pages">
-            {pages.map((item, index) => (
-              <div
-                className={`oq-real-leaf ${index < turned ? "is-turned" : ""} ${index === turned ? "is-turning" : ""}`}
-                key={item.number}
-                style={{ zIndex: pages.length - index, transform: index < turned ? "rotateY(-180deg)" : "rotateY(0deg)" }}
-              >
-                <PrintedPage item={item} />
-                <PrintedPage item={item} reverse />
-              </div>
-            ))}
+            {pages.map((item, index) => {
+              const turned = motion.direction === "forward"
+                ? index < motion.step
+                : index < motion.step;
+              const turning = motion.direction === "forward"
+                ? index === motion.step && motion.step < pages.length
+                : index === motion.step - 1 && motion.step > 0;
+              return (
+                <div
+                  className={`oq-real-leaf ${turned ? "is-turned" : ""} ${turning ? (motion.direction === "forward" ? "is-turning" : "is-turning-back") : ""}`}
+                  key={item.number}
+                  style={{ zIndex: pages.length - index, transform: turned ? "rotateY(-180deg)" : "rotateY(0deg)" }}
+                >
+                  <PrintedPage item={item} />
+                  <PrintedPage item={item} reverse />
+                </div>
+              );
+            })}
           </div>
           <div className="oq-real-spine" />
           <div className="oq-real-cover-edge" />
         </div>
       </div>
-      <div className="oq-real-floating-label oq-real-label-top"><span className="oq-real-live-dot" /> PAGES EN MOUVEMENT</div>
+      <div className="oq-real-floating-label oq-real-label-top"><span className="oq-real-live-dot" /> 8 PAGES EN MOUVEMENT</div>
       <div className="oq-real-floating-label oq-real-label-bottom"><span className="oq-real-label-check"><Mark correct={true} /></span> Correction visuelle instantanée</div>
-      <div className="oq-book-result oq-real-status" key={turned}>
-        <Mark correct={pages[turned].correct} />
-        <span><b>{pages[turned].status}</b><small>{pages[turned].correct ? "Réponse validée · Point accordé" : "Réponse fausse · Point non accordé"}</small></span>
+      <div className="oq-book-result oq-real-status" key={activePage.number + motion.direction + motion.step}>
+        <Mark correct={activePage.correct} />
+        <span><b>{activePage.status}</b><small>Question {activePage.number} · {activePage.correct ? "Point accordé" : "Point non accordé"}</small></span>
       </div>
     </div>
   );
