@@ -3,7 +3,8 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, Plus, Trash2, Loader2 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { Plus, Trash2, Loader2 } from "lucide-react";
 
 type Q = {
   type: "QCM" | "SELECT" | "OPEN";
@@ -182,7 +183,7 @@ function NewEvaluationForm() {
       <header className="border-b border-cyan-300/15 bg-[#0c1420]">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-2">
           <Link href="/teacher" className="font-bold text-indigo-700 flex items-center gap-2">
-            <BookOpen className="w-5 h-5" /> Online Quiz
+            <BrandLogo size={40}/> Online Quiz
           </Link>
           <span className="text-slate-400">/</span>
           <span className="text-slate-600">Nouvelle évaluation</span>
