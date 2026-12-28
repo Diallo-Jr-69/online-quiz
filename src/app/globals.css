@@ -1036,3 +1036,53 @@ a, button { white-space: normal; }
   .print-report .report-participants table td:nth-child(4) { font-family:monospace !important; }
   .print-report .report-participants table td:nth-child(5) { font-weight:700 !important; }
 }
+
+/* Impression du contenu pédagogique : questions nettes, sans commandes d'édition. */
+@media print {
+  .print-report .report-question-content {
+    border:1px solid #dbe5ec !important;
+    border-radius:3px !important;
+    padding:5mm !important;
+    margin:0 0 6mm !important;
+    background:#fff !important;
+  }
+  .print-report .report-question-content > div:first-child {
+    border-bottom:1px solid #dbe5ec !important;
+    padding-bottom:3mm !important;
+    margin-bottom:4mm !important;
+  }
+  .print-report .report-question-item {
+    border:1px solid #dbe5ec !important;
+    border-radius:3px !important;
+    padding:3mm !important;
+    margin:0 0 3mm !important;
+    background:#fff !important;
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
+  }
+  .print-report .report-question-item > div:first-child span:first-child {
+    background:#eaf4f7 !important;
+    color:#0e5262 !important;
+    border:1px solid #c7e4e9 !important;
+  }
+  .print-report .report-question-item ul {
+    margin-top:2mm !important;
+    padding-left:5mm !important;
+  }
+  .print-report .report-question-item li {
+    margin:1mm 0 !important;
+  }
+  .print-report .report-participants .overflow-hidden > div:first-child {
+    display:none !important;
+  }
+  .print-report .report-participants table td,
+  .print-report .report-participants table th {
+    overflow-wrap:anywhere !important;
+    word-break:normal !important;
+  }
+  .print-report .report-analysis-heading,
+  .print-report .report-chart h3 {
+    break-after:avoid !important;
+    page-break-after:avoid !important;
+  }
+}
