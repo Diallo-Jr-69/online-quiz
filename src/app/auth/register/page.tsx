@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, Loader2, Mail, ShieldCheck, KeyRound, ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { Loader2, Mail, ShieldCheck, KeyRound, ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 
 type FormData = { name:string; firstName:string; email:string; phone:string; phoneCountry:string };
 export default function RegisterPage() {
@@ -52,7 +53,7 @@ export default function RegisterPage() {
   return <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#060a12] px-4 py-10 text-white">
     <div className="pointer-events-none absolute -left-32 top-0 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl"/><div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl"/>
     <section className="relative w-full max-w-xl">
-      <div className="mb-7 text-center"><Link href="/" className="inline-flex items-center gap-3 text-xl font-black tracking-tight"><span className="grid h-11 w-11 place-items-center rounded-2xl bg-cyan-300 text-slate-950"><BookOpen size={23}/></span><span>ONLINE <span className="text-cyan-300">QUIZ</span></span></Link><h1 className="mt-6 text-3xl font-bold tracking-tight">Créer votre compte</h1><p className="mt-2 text-sm text-slate-400">Créez votre compte en trois étapes : informations, confirmation de l’adresse e-mail et mot de passe.</p></div>
+      <div className="mb-7 text-center"><Link href="/" className="inline-flex items-center gap-3 text-xl font-black tracking-tight"><BrandLogo size={52}/><span>ONLINE <span className="text-cyan-300">QUIZ</span></span></Link><h1 className="mt-6 text-3xl font-bold tracking-tight">Créer votre compte</h1><p className="mt-2 text-sm text-slate-400">Créez votre compte en trois étapes : informations, confirmation de l’adresse e-mail et mot de passe.</p></div>
       <div className="mb-5 grid grid-cols-3 gap-2">{steps.map(s=><div key={s.n} className={`rounded-xl border p-3 text-center transition ${step===s.n?"border-cyan-300/60 bg-cyan-300/10 text-cyan-200":step>s.n?"border-emerald-400/30 bg-emerald-400/5 text-emerald-300":"border-white/10 bg-white/[.03] text-slate-500"}`}><div className="flex items-center justify-center gap-2 text-xs font-semibold"><s.icon size={15}/><span>{s.label}</span>{step>s.n&&<CheckCircle2 size={14}/>}</div></div>)}</div>
       <div className="rounded-3xl border border-white/10 bg-[#0d1421]/95 p-6 shadow-2xl shadow-black/40 sm:p-8">
         {error&&<div role="alert" className="mb-5 rounded-xl border border-rose-400/30 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error}</div>}
