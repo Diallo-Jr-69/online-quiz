@@ -7,10 +7,11 @@ import { Activity, Users, ClipboardList, ShieldCheck, RefreshCw, LockKeyhole, Pa
 function questionOptions(value?: string | null): string[] { try { const parsed = JSON.parse(value || "[]"); return Array.isArray(parsed) ? parsed : []; } catch { return []; } }
 
 type Payload = {
-  stats: { users: number; online: number; evaluations: number; attempts: number };
+  stats: { users: number; online: number; evaluations: number; attempts: number; onlineTeachers?: number; onlineStudents?: number; suspendedTeachers?: number; lockedAdminAttempts?: number };
   teachers: any[];
   recentActivity: any[];
   studentRecords: any[];
+  loginDevices?: any[];
 };
 
 export default function AdminConsole({ initialUnlocked = false }: { initialUnlocked?: boolean }) {
@@ -84,6 +85,37 @@ export default function AdminConsole({ initialUnlocked = false }: { initialUnloc
           </details></div><div className="flex flex-wrap gap-2">{ev.isActive?<button onClick={()=>action("pause_evaluation",ev.id)} className="rounded-lg border border-amber-400/30 px-3 py-2 text-xs text-amber-300"><Pause size={13} className="mr-1 inline"/>Pause</button>:<button onClick={()=>action("resume_evaluation",ev.id)} className="rounded-lg border border-emerald-400/30 px-3 py-2 text-xs text-emerald-300"><Play size={13} className="mr-1 inline"/>Réactiver</button>}<button onClick={()=>action("delete_evaluation",ev.id)} className="rounded-lg border border-rose-500/30 px-3 py-2 text-xs text-rose-300"><Trash2 size={13} className="mr-1 inline"/>Archiver</button><button onClick={()=>action("delete_history",ev.id)} className="rounded-lg border border-rose-500/50 px-3 py-2 text-xs text-rose-200"><Trash2 size={13} className="mr-1 inline"/>Effacer l’historique</button></div></div>
         {ev.attempts.length>0&&<div className="mt-4 overflow-x-auto"><table className="w-full min-w-[620px] text-left text-xs"><thead className="text-slate-500"><tr><th className="pb-2">Étudiant</th><th className="pb-2">Matricule</th><th className="pb-2">Note</th><th className="pb-2">État</th><th className="pb-2">Date</th></tr></thead><tbody>{ev.attempts.map((a:any)=><tr key={a.id} className="border-t border-slate-800"><td className="py-2">{a.studentFirstName} {a.studentName}</td><td className="py-2 font-mono">{a.matricule}</td><td className="py-2">{a.score===null?"—":`${a.score} / ${a.maxScore??"?"}`}</td><td className="py-2">{a.status}</td><td className="py-2">{a.finishedAt?new Date(a.finishedAt).toLocaleString("fr-FR"):"En cours"}</td></tr>)}</tbody></table></div>}</div>)}</div>
       </article>)}</section>
+      <section className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-2xl border border-cyan-400/15 bg-[#0d111a] p-5">
+          <div className="flex items-center gap-2"><ShieldCheck className="text-cyan-300" size={19}/><h2 className="text-lg font-bold">Sécurité et accès</h2></div>
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-black/25 p-3"><p className="text-xs text-slate-500">Enseignants suspendus / bloqués</p><p className="mt-1 text-2xl font-bold text-amber-300">{data?.stats.suspendedTeachers??0}</p></div>
+            <div className="rounded-xl bg-black/25 p-3"><p className="text-xs text-slate-500">Verrous administrateur actifs</p><p className="mt-1 text-2xl font-bold text-rose-300">{data?.stats.lockedAdminAttempts??0}</p></div>
+            <div className="rounded-xl bg-black/25 p-3"><p className="text-xs text-slate-500">Enseignants en ligne</p><p className="mt-1 text-2xl font-bold">{data?.stats.onlineTeachers??0}</p></div>
+            <div className="rounded-xl bg-black/25 p-3"><p className="text-xs text-slate-500">Étudiants en évaluation</p><p className="mt-1 text-2xl font-bold">{data?.stats.onlineStudents??0}</p></div>
+          </div>
+          <p className="mt-3 text-xs text-slate-500">Les sessions révoquées et les comptes suspendus sont signalés ci-dessous. Les adresses réseau et empreintes techniques ne sont pas exposées dans cette console.</p>
+        </div>
+        <div className="rounded-2xl border border-cyan-400/15 bg-[#0d111a] p-5">
+          <div className="flex items-center gap-2"><Activity className="text-cyan-300" size={19}/><h2 className="text-lg font-bold">Appareils et connexions récents</h2></div>
+          <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+            {(data?.loginDevices||[]).slice(0,30).map((device:any)=><div key={device.id} className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-black/20 px-3 py-2">
+              <div className="min-w-0"><p className="truncate text-sm">{device.user?.firstName} {device.user?.name} <span className="text-slate-500">· {device.label}</span></p><p className="text-xs text-slate-500">{device.user?.email} · Dernière activité : {new Date(device.lastSeenAt).toLocaleString("fr-FR")}</p></div>
+              <span className={device.revokedAt?"text-rose-300":"text-emerald-300"}>{device.revokedAt?"Révoqué":"Actif"}</span>
+            </div>)}
+            {(!data?.loginDevices||data.loginDevices.length===0)&&<p className="text-sm text-slate-500">Aucun appareil enregistré.</p>}
+          </div>
+        </div>
+      </section>
+      <section className="rounded-2xl border border-cyan-400/15 bg-[#0d111a] p-5">
+        <h2 className="text-xl font-bold">Indicateurs de la plateforme</h2>
+        <p className="mt-1 text-xs text-slate-500">État opérationnel calculé à partir des données enregistrées.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-xl border border-slate-800 p-4"><p className="text-xs text-slate-500">Taux de participation terminée</p><p className="mt-2 text-2xl font-bold">{data?.stats.attempts?Math.round((data.studentRecords.filter((a:any)=>a.status==="COMPLETED"||a.status==="GRADED").length/data.stats.attempts)*100):0}%</p></div>
+          <div className="rounded-xl border border-slate-800 p-4"><p className="text-xs text-slate-500">Évaluations par compte enseignant</p><p className="mt-2 text-2xl font-bold">{data?.teachers.length?((data?.stats.evaluations||0)/data.teachers.length).toFixed(1):"0"}</p></div>
+          <div className="rounded-xl border border-slate-800 p-4"><p className="text-xs text-slate-500">Participations par évaluation</p><p className="mt-2 text-2xl font-bold">{data?.stats.evaluations?((data?.stats.attempts||0)/data.stats.evaluations).toFixed(1):"0"}</p></div>
+        </div>
+      </section>
       <section className="rounded-2xl border border-slate-800 bg-[#0d111a] p-5"><h2 className="mb-4 text-xl font-bold">Journal des activités récentes</h2><div className="divide-y divide-slate-800">{data?.recentActivity.map((a:any)=><div key={a.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-medium">{a.type}</p><p className="text-xs text-slate-500">{a.user? a.user.firstName+" "+a.user.name+" · "+a.user.email : "Système / compte supprimé"} {a.details? "· "+a.details:""}</p></div><time className="text-xs text-slate-500">{new Date(a.createdAt).toLocaleString("fr-FR")}</time></div>)}</div></section>
       <p className="text-center text-xs text-slate-600">Présence calculée sur les deux dernières minutes via un signal périodique. Les étudiants sont identifiés par les informations de leurs tentatives d'évaluation.</p>
     </div>
