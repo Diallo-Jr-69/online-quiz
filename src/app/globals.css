@@ -939,3 +939,33 @@ a:hover .brand-logo svg { animation-duration: 2.8s, 4.5s; }
 @media(prefers-reduced-motion:reduce) {
   .oq-real-scene *, .oq-real-scene *::before, .oq-real-scene *::after { animation:none !important; transition:none !important; }
 }
+
+
+/* Mobile typography: wrap at spaces, never split ordinary words */
+html, body { overflow-x: clip; }
+p, h1, h2, h3, h4, span, a, button, label, strong, b {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+a, button { white-space: normal; }
+@media (max-width: 389px) {
+  header nav a { white-space: nowrap !important; }
+  header nav a:first-child { width: 40px; padding-left: 0 !important; padding-right: 0 !important; }
+  header nav a:first-child span { display: none !important; }
+  header nav a:last-child { padding-left: 10px !important; padding-right: 10px !important; font-size: 11px !important; }
+  header > div > a:first-child { gap: 6px !important; }
+  header > div > a:first-child > span { font-size: 14px !important; }
+  .oq-real-paper-face h3 { overflow-wrap: normal; word-break: normal; }
+}
+@keyframes oqRealPageTurnBack {
+  0% { transform:rotateY(-180deg); }
+  18% { box-shadow:0 10px 24px rgba(15,23,42,.24); }
+  100% { transform:rotateY(0deg); }
+}
+.oq-real-leaf.is-turning-back {
+  animation:oqRealPageTurnBack 1.35s cubic-bezier(.55,.08,.28,1) forwards;
+}
+@media(max-width:640px) {
+  .oq-real-leaf.is-turning,.oq-real-leaf.is-turning-back { animation-duration:1.15s; }
+}
