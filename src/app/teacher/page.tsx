@@ -2,7 +2,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Plus, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles, FileCheck2, FilePenLine, Search } from "lucide-react";
+import { Plus, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles, FileCheck2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { TeacherSignOut } from "@/components/TeacherSignOut";
 import { BrandLogo } from "@/components/BrandLogo";
