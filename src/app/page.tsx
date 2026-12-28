@@ -7,8 +7,7 @@ import {
   CheckCircle2,
   Clock3,
   ShieldCheck,
-  Users,
-  LogIn,
+  Users
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -69,20 +68,6 @@ export default function HomePage() {
             </span>
           </Link>
 
-          <nav className="flex shrink-0 flex-row flex-nowrap items-center justify-end gap-1 sm:gap-3" aria-label="Navigation principale">
-            <Link
-              href="/auth/login"
-              className="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap rounded-lg px-2 text-xs font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white sm:min-h-11 sm:px-4 sm:text-sm"
-            >
-              Connexion
-            </Link>
-            <Link
-              href="/auth/register"
-              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-cyan-300 px-2 text-[11px] font-bold text-slate-950 shadow-lg shadow-cyan-400/15 transition hover:bg-cyan-200 sm:min-h-11 sm:gap-2 sm:rounded-xl sm:px-5 sm:text-sm"
-            >
-              Créer un compte <ArrowRight size={13} className="shrink-0 sm:h-[15px] sm:w-[15px]" />
-            </Link>
-          </nav>
         </div>
       </header>
 
