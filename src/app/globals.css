@@ -990,3 +990,49 @@ a, button { white-space: normal; }
     white-space: nowrap !important;
   }
 }
+
+/* ONLINE QUIZ — finition des rapports et impression A4 */
+@media print {
+  @page { size: A4 landscape; margin: 10mm 11mm 12mm; }
+  html, body { background:#fff !important; color:#172033 !important; overflow:visible !important; }
+  body { font-family: Arial, Helvetica, sans-serif !important; font-size:9pt !important; }
+  .print-report { width:100% !important; max-width:none !important; padding:0 !important; margin:0 !important; }
+  .print-report > section,
+  .print-report > div { break-inside:auto !important; page-break-inside:auto !important; }
+  .print-report h1 { font-size:19pt !important; margin:0 0 3mm !important; color:#102a43 !important; }
+  .print-report h2 { font-size:12pt !important; margin:0 0 3mm !important; color:#102a43 !important; }
+  .print-report h3 { font-size:10pt !important; color:#173047 !important; }
+  .print-report p { line-height:1.35 !important; }
+  .print-report .report-analysis { border:1px solid #dbe5ec !important; padding:5mm !important; margin:0 0 6mm !important; }
+  .print-report .report-metrics { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:4mm !important; }
+  .print-report .report-metrics > div { border:1px solid #dbe5ec !important; background:#f6f9fb !important; padding:3mm !important; }
+  .print-report .report-participants { break-before:page !important; page-break-before:always !important; }
+  .print-report .report-participants > div:first-child { border-bottom:1px solid #0e7490 !important; padding-bottom:3mm !important; margin-bottom:3mm !important; }
+  .print-report .report-participants > div:first-child p { display:none !important; }
+  .print-report .report-participants .overflow-hidden { overflow:visible !important; border:1px solid #cbd5e1 !important; background:#fff !important; }
+  .print-report .report-participants .overflow-x-auto { overflow:visible !important; }
+  .print-report .report-participants table { width:100% !important; min-width:0 !important; table-layout:fixed !important; border-collapse:collapse !important; font-size:7.5pt !important; }
+  .print-report .report-participants thead { display:table-header-group !important; }
+  .print-report .report-participants tbody { display:table-row-group !important; }
+  .print-report .report-participants tr { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-report .report-participants th { background:#173047 !important; color:#fff !important; font-size:7pt !important; padding:2.5mm 2mm !important; border:1px solid #173047 !important; }
+  .print-report .report-participants td { color:#172033 !important; background:#fff !important; font-size:7.5pt !important; padding:2.2mm 2mm !important; border:1px solid #dbe5ec !important; vertical-align:middle !important; }
+  .print-report .report-participants tbody tr:nth-child(even) td { background:#f4f7fa !important; }
+  .print-report .report-participants td:last-child,
+  .print-report .report-participants th:last-child { display:none !important; }
+  .print-report .report-participants .oq-copy-modal { display:none !important; }
+  .print-report .report-participants button { display:none !important; }
+  .print-report .report-participants .border-t { display:none !important; }
+  .print-report .report-participants > div > p { display:none !important; }
+  .print-report .report-analysis,
+  .print-report .report-chart,
+  .print-report li { break-inside:avoid !important; page-break-inside:avoid !important; }
+  .print-report a { color:#172033 !important; text-decoration:none !important; }
+  .print-report .bg-gradient-to-r,
+  .print-report .bg-gradient-to-t { background:#0e7490 !important; }
+  .print-report .report-analysis * { text-shadow:none !important; box-shadow:none !important; }
+  .print-report section:not(.report-participants) { border-color:#dbe5ec !important; }
+  .print-report .report-participants table td:nth-child(2) { font-weight:600 !important; }
+  .print-report .report-participants table td:nth-child(4) { font-family:monospace !important; }
+  .print-report .report-participants table td:nth-child(5) { font-weight:700 !important; }
+}
