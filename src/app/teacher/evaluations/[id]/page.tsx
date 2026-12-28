@@ -126,6 +126,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
               score: a.score, maxScore: a.maxScore, status: a.status, timeSpent: a.timeSpent,
               startedAt: a.startedAt.toISOString(), finishedAt: a.finishedAt?.toISOString() ?? null,
               leftEarly: a.leftEarly,
+              answers: a.answers.map((ans) => ({ questionText: ans.question.text, studentAnswer: ans.studentAnswer, expectedAnswer: ans.question.correctAnswer, pointsAwarded: ans.pointsAwarded, maxPoints: ans.question.points, isCorrect: ans.isCorrect, gradedByTeacher: ans.gradedByTeacher })),
             }))} evaluationTitle={evaluation.title} />}
           </div>
           <ParticipantsList participants={evaluation.attempts.map((a) => ({id:a.id,firstName:a.studentFirstName,lastName:a.studentName,matricule:a.matricule,score:a.score,maxScore:a.maxScore,status:a.status,timeSpent:a.timeSpent,startedAt:a.startedAt.toISOString(),finishedAt:a.finishedAt?.toISOString()??null,leftEarly:a.leftEarly,answers:a.answers.map((ans)=>({id:ans.id,questionText:ans.question.text,studentAnswer:ans.studentAnswer,expectedAnswer:ans.question.correctAnswer,pointsAwarded:ans.pointsAwarded,maxPoints:ans.question.points,isCorrect:ans.isCorrect,gradedByTeacher:ans.gradedByTeacher}))}))} />
