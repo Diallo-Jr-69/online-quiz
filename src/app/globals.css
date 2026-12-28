@@ -643,3 +643,22 @@ a:hover .brand-logo { transform: translateY(-2px) scale(1.04); filter: drop-shad
   main { animation: oqPageIn .22s ease-out both; }
 }
 @keyframes oqPageIn { from { opacity: .94; } to { opacity: 1; } }
+
+
+/* Identité 3D animée — logo Online Quiz */
+.brand-logo { perspective: 900px; transform-style: preserve-3d; filter: drop-shadow(0 8px 12px rgba(8,145,178,.28)); }
+.brand-logo svg { overflow: visible; transform-style: preserve-3d; transform-origin: 50% 55%; animation: oqLogoFloat 5.8s ease-in-out infinite, oqLogoTurn 8.5s ease-in-out infinite; will-change: transform, filter; }
+.brand-logo svg path, .brand-logo svg ellipse { transform-box: fill-box; }
+a:hover .brand-logo { filter: drop-shadow(0 12px 18px rgba(34,211,238,.48)); }
+a:hover .brand-logo svg { animation-duration: 2.8s, 4.5s; }
+@keyframes oqLogoFloat {
+  0%,100% { transform: rotateX(8deg) rotateY(-10deg) translateY(0) scale(1); }
+  50% { transform: rotateX(-5deg) rotateY(10deg) translateY(-3px) scale(1.025); }
+}
+@keyframes oqLogoTurn {
+  0%,100% { filter: brightness(1) saturate(1); }
+  50% { filter: brightness(1.12) saturate(1.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo svg { animation: none !important; transform: none !important; }
+}
