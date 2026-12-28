@@ -112,6 +112,7 @@ function NewEvaluationForm() {
 
   function importSelectedQuestions() {
     if (!sourceEvaluation) return;
+    changeVersion.current += 1; setDirty(true);
     const copies = copyQuestionsFromEvaluation(sourceEvaluation).filter((_question: Q, index: number) =>
       selectedSavedQuestions.includes(sourceEvaluation.questions[index].id)
     );
@@ -121,6 +122,7 @@ function NewEvaluationForm() {
 
   function reuseWholeEvaluation() {
     if (!sourceEvaluation) return;
+    changeVersion.current += 1; setDirty(true);
     setTitle(`${sourceEvaluation.title} (copie)`);
     setLevel(sourceEvaluation.level || "");
     setDescription(sourceEvaluation.description || "");
@@ -134,6 +136,7 @@ function NewEvaluationForm() {
   }
 
   function addQuestion() {
+    changeVersion.current += 1; setDirty(true);
     setQuestions([
       { type: "QCM", text: "", options: ["", "", "", ""], correctAnswer: "", points: 0, timeLimit: 60, clientKey: crypto.randomUUID() },
       ...questions,
@@ -160,6 +163,7 @@ function NewEvaluationForm() {
   }
 
   function removeQuestion(idx: number) {
+    changeVersion.current += 1; setDirty(true);
     setQuestions(questions.filter((_, i) => i !== idx));
   }
 
@@ -189,6 +193,7 @@ function NewEvaluationForm() {
     const timer = window.setTimeout(async () => {
       if (autoSaveInFlight.current) return;
       autoSaveInFlight.current = true;
+      const savedVersion = changeVersion.current;
       setAutoSaveStatus("Enregistrement…");
       try {
         const targetId = editId || autoDraftId;
@@ -200,7 +205,8 @@ function NewEvaluationForm() {
         const data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || "Sauvegarde automatique impossible");
         if (data.id) setAutoDraftId(data.id);
-        setDirty(false);
+        if (changeVersion.current === savedVersion) setDirty(false);
+        else { setDirty(false); window.setTimeout(() => setDirty(true), 0); }
         setAutoSaveStatus("Brouillon sauvegardé automatiquement");
       } catch (err) {
         setAutoSaveStatus(err instanceof Error ? err.message : "Sauvegarde en attente");
