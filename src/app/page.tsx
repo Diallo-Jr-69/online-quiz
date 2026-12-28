@@ -68,6 +68,14 @@ export default function HomePage() {
             </span>
           </Link>
 
+          <nav aria-label="Accès au compte" className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link href="/auth/login" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 px-2.5 text-[11px] font-bold text-slate-200 transition hover:border-cyan-300/40 hover:bg-white/[0.06] sm:px-4 sm:text-sm">
+              Connexion
+            </Link>
+            <Link href="/auth/register" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-cyan-300 px-2.5 text-[11px] font-extrabold text-slate-950 transition hover:bg-cyan-200 sm:px-4 sm:text-sm">
+              Créer un compte
+            </Link>
+          </nav>
         </div>
       </header>
 
