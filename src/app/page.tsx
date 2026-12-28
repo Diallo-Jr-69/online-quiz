@@ -8,6 +8,7 @@ import {
   Clock3,
   ShieldCheck,
   Users,
+  LogIn,
 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -60,7 +61,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden">
       <header className="sticky top-0 z-50 border-b border-cyan-400/10 bg-[#080d16]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-8 sm:py-4">
           <Link href="/" className="flex min-h-11 items-center gap-3" aria-label="Online Quiz, accueil">
             <BrandLogo size={48} />
             <span className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
@@ -68,7 +69,7 @@ export default function HomePage() {
             </span>
           </Link>
 
-          <nav className="flex items-center gap-2 sm:gap-4" aria-label="Navigation principale">
+          <nav className="flex shrink-0 items-center gap-1 sm:gap-4" aria-label="Navigation principale">
             <Link
               href="/auth/login"
               className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold text-slate-300 transition hover:bg-white/5 hover:text-white sm:px-5"
@@ -77,9 +78,9 @@ export default function HomePage() {
             </Link>
             <Link
               href="/auth/register"
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-cyan-300 px-4 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-400/15 transition hover:bg-cyan-200 sm:px-5"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-xl bg-cyan-300 px-3 text-[12px] font-bold text-slate-950 shadow-lg shadow-cyan-400/15 transition hover:bg-cyan-200 sm:gap-2 sm:px-5 sm:text-sm"
             >
-              Créer un compte <ArrowRight size={16} />
+              Créer un compte <ArrowRight size={15} className="shrink-0" />
             </Link>
           </nav>
         </div>
