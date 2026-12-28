@@ -18,9 +18,26 @@ export default async function TeacherDashboard() {
   const evaluations = await prisma.evaluation.findMany({
     where: { teacherId, isDeleted: false },
     orderBy: { createdAt: "desc" },
-    include: { _count: { select: { attempts: true, questions: true } } },
+    include: {
+      _count: { select: { attempts: true, questions: true } },
+      attempts: {
+        where: { status: { in: ["COMPLETED", "GRADED"] } },
+        select: {
+          answers: {
+            where: { gradedByTeacher: false, question: { type: "OPEN" } },
+            select: { id: true },
+          },
+        },
+      },
+    },
   });
 
+  const evaluationsWithCorrections = evaluations.map((evaluation) => ({
+    ...evaluation,
+    pendingCorrections: evaluation.attempts.reduce((sum, attempt) => sum + attempt.answers.length, 0),
+  }));
+  const pendingCorrections = evaluationsWithCorrections.reduce((sum, evaluation) => sum + evaluation.pendingCorrections, 0);
+  const evaluationsNeedingCorrection = evaluationsWithCorrections.filter((evaluation) => !evaluation.isDraft && evaluation.pendingCorrections > 0);
   const totalAttempts = evaluations.reduce((sum, evaluation) => sum + evaluation._count.attempts, 0);
   const totalQuestions = evaluations.reduce((sum, evaluation) => sum + evaluation._count.questions, 0);
   const publishedCount = evaluations.filter((evaluation) => !evaluation.isDraft).length;
@@ -67,6 +84,21 @@ export default async function TeacherDashboard() {
               <p className="mt-3 text-xs text-slate-500">{note}</p>
             </article>
           ))}
+        </section>
+
+        <section aria-labelledby="grading-center-title" className="overflow-hidden rounded-2xl border border-amber-300/20 bg-gradient-to-br from-[#211b12] via-[#171711] to-[#10151b]">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-amber-200/10 px-5 py-4 sm:px-6">
+            <div><p className="text-xs font-bold uppercase tracking-[.18em] text-amber-300">Suivi pédagogique</p><h2 id="grading-center-title" className="mt-1 text-lg font-bold text-white">Centre de correction</h2><p className="mt-1 text-sm text-slate-400">Retrouvez ici les réponses ouvertes envoyées par les étudiants et qui attendent votre note.</p></div>
+            <div className="flex items-center gap-3"><span className="grid h-12 min-w-12 place-items-center rounded-xl border border-amber-200/20 bg-amber-300/10 px-3 text-xl font-extrabold tabular-nums text-amber-200">{pendingCorrections}</span><span className="text-xs text-amber-100/70">à corriger</span></div>
+          </div>
+          {evaluationsNeedingCorrection.length ? <div className="divide-y divide-white/5">
+            {evaluationsNeedingCorrection.map((evaluation) => (
+              <Link key={evaluation.id} href={`/teacher/evaluations/${evaluation.id}#corrections`} className="flex min-h-16 flex-wrap items-center justify-between gap-3 px-5 py-4 transition hover:bg-amber-200/[.06] sm:px-6">
+                <span className="min-w-0"><span className="block truncate text-sm font-semibold text-slate-100">{evaluation.title}</span><span className="mt-1 block text-xs text-slate-400">{evaluation._count.attempts} participation(s) enregistrée(s)</span></span>
+                <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-300/25 bg-amber-300/10 px-3 py-2 text-xs font-bold text-amber-200">{evaluation.pendingCorrections} réponse(s) <ArrowUpRight size={14}/></span>
+              </Link>
+            ))}
+          </div> : <div className="flex items-center gap-3 px-5 py-5 text-sm text-slate-400 sm:px-6"><FileCheck2 className="h-5 w-5 text-emerald-400"/><span>Aucune réponse ouverte en attente. Les nouvelles copies à corriger apparaîtront automatiquement dans cette rubrique.</span></div>}
         </section>
 
         <section>
