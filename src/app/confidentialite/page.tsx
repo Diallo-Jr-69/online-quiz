@@ -19,7 +19,6 @@ export default function PrivacyPage() {
       <h2 className="mt-9 text-2xl font-bold text-white">Informations susceptibles d’être collectées</h2>
       <ul className="mt-3 list-disc space-y-2 pl-6 leading-7 text-slate-300">
         <li>Informations de compte : nom, prénom, adresse e-mail, numéro de téléphone et données nécessaires à l’authentification.</li>
-        <li>Informations liées aux évaluations : identité déclarée par le participant, matricule, réponses, notes, état et historique de participation.</li>
         <li>Informations techniques et de sécurité : données de session, identifiants d’appareil lorsqu’ils sont utilisés par les fonctions de sécurité, et journaux d’activité.</li>
         <li>Messages et informations que les utilisateurs transmettent volontairement au service.</li>
       </ul>
