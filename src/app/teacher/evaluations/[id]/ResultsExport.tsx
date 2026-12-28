@@ -457,7 +457,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       ["80–100 %", percentages.filter((v) => v >= 80).length],
     ]
     const maxBandCount = Math.max(1, ...bands.map((band) => Number(band[1])))
-    const distribution = bands.map(([label, count]) => \`<div class="distribution-row"><span>\${label}</span><div class="distribution-track"><i style="width:\${Number(count) / maxBandCount * 100}%"></i></div><b>\${count}</b></div>\`).join("")
+    const distribution = bands.map(([label, count]) => `<div class="distribution-row"><span>${label}</span><div class="distribution-track"><i style="width:${Number(count) / maxBandCount * 100}%"></i></div><b>${count}</b></div>`).join("")
     const sortedForWord = [...attempts].sort((a,b) => (b.score != null && (b.maxScore ?? 0)>0 ? Number(b.score)/Number(b.maxScore) : -1) - (a.score != null && (a.maxScore ?? 0)>0 ? Number(a.score)/Number(a.maxScore) : -1))
     const rows = sortedForWord.map((a, i) => {
       const percent = a.score != null && (a.maxScore ?? 0) > 0 ? (Number(a.score) / Number(a.maxScore) * 100).toFixed(1) + " %" : "—"
