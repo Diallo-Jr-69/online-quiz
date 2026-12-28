@@ -20,7 +20,8 @@ export default function LoginPage() {
     if(res?.error){
       setLoading(false);
       const code = decodeURIComponent(res.error);
-      if (code.includes("ACCOUNT_SUSPENDED")) setError("Compte suspendu par l’administrateur. Vos activités sont temporairement désactivées. Contactez l’administration pour rétablir votre accès.");
+      if (code.includes("TEACHER_LOGIN_LOCKED")) setError("Trop de tentatives de connexion incorrectes. Pour protéger votre compte, l’accès est temporairement bloqué pendant 15 minutes. Réessayez après ce délai.");
+      else if (code.includes("ACCOUNT_SUSPENDED")) setError("Compte suspendu par l’administrateur. Vos activités sont temporairement désactivées. Contactez l’administration pour rétablir votre accès.");
       else if (code.includes("ACCOUNT_BANNED")) setError("L’accès à ce compte enseignant a été révoqué définitivement par l’administrateur.");
       else if (code.includes("EMAIL_NOT_VERIFIED")) setError("Votre adresse e-mail n’est pas encore confirmée. Consultez votre boîte de réception.");
       else setError("Connexion impossible. Vérifiez votre adresse e-mail et votre mot de passe, puis réessayez.");
