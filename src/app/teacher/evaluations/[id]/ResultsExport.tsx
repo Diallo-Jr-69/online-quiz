@@ -124,7 +124,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     questionStats.forEach((item) => {
       const row = questionSheet.addRow({ number: item.number, text: item.text, type: item.type, responses: item.totalResponses, graded: item.gradedResponses, correct: item.correctResponses, rate: item.successRate == null ? null : item.successRate / 100 })
       row.height = 34
-      row.eachCell((cell) => { cell.alignment = { vertical: "middle", wrapText: true }; cell.border = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } } })
+      row.eachCell((cell) => { cell.font = { name: "Aptos", size: 10, color: { argb: "FF172033" } }; cell.alignment = { vertical: "middle", wrapText: true }; cell.border = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } }; if (row.number % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F7FA" } } })
       row.getCell(7).numFmt = "0.0%"
     })
     questionSheet.views = [{ state: "frozen", ySplit: 3 }]
@@ -181,6 +181,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       })
       row.height = 23
       row.eachCell((cell) => {
+        cell.font = { name: "Aptos", size: 10, color: { argb: "FF172033" } }
         cell.alignment = { vertical: "middle", horizontal: "left", wrapText: true }
         cell.border = { bottom: { style: "hair", color: { argb: "FFE2E8F0" } } }
         if (index % 2 === 1) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF1F7FA" } }
@@ -188,10 +189,11 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       row.getCell(7).numFmt = "0.0%"
       row.getCell(7).alignment = { horizontal: "center", vertical: "middle" }
       row.getCell(8).font = {
+        name: "Aptos", size: 10,
         bold: true,
         color: { argb: a.status === "COMPLETED" || a.status === "GRADED" ? "FF047857" : a.leftEarly ? "FFBE123C" : "FFB45309" },
       }
-      row.getCell(5).font = { bold: true, color: { argb: "FF0E7490" } }
+      row.getCell(5).font = { name: "Aptos", size: 10, bold: true, color: { argb: "FF0E7490" } }
     })
     sheet.autoFilter = { from: "A4", to: "L4" }
     sheet.views = [{ state: "frozen", ySplit: 4 }]
@@ -396,15 +398,15 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     }).join("")
     const questionRows = questionStats.map((item) => "<tr><td>" + item.number + "</td><td>" + escape(item.text) + "</td><td>" + escape(item.type) + "</td><td>" + item.totalResponses + "</td><td>" + item.gradedResponses + "</td><td>" + item.correctResponses + "</td><td>" + (item.successRate == null ? "—" : item.successRate.toFixed(1) + " %") + "</td></tr>").join("")
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Résultats - ${escape(evaluationTitle)}</title><style>
-      body{font-family:Arial,sans-serif;color:#172033;margin:28px} .brand{background:#102a43;color:#fff;padding:18px 22px;border-radius:8px}
+      body{font-family:Arial,sans-serif;color:#172033;background:#fff;margin:28px} table{color:#172033;background:#fff} tbody td{color:#172033!important;background-color:#fff} tbody tr:nth-child(even) td{background-color:#f1f5f9!important} thead th{color:#fff!important;background-color:#173047!important}  .brand{background:#102a43;color:#fff;padding:18px 22px;border-radius:8px}
       .brand strong{font-size:20px;letter-spacing:1px}.brand span{display:block;color:#a7f3e8;font-size:11px;margin-top:5px}
       h1{font-size:22px;margin:24px 0 6px} .meta{color:#64748b;font-size:11px;margin-bottom:20px}
       .metrics{display:flex;gap:10px;margin:18px 0 25px}.metric{flex:1;background:#f1f7fa;border:1px solid #dbe5ec;padding:12px;border-radius:6px}
       .metric small{display:block;color:#64748b;font-size:10px}.metric b{display:block;color:#0f766e;font-size:19px;margin-top:5px}
       h2{font-size:15px;margin:24px 0 10px}table{width:100%;border-collapse:collapse;font-size:10px}
-      th{background:#173047;color:#fff;text-align:left;padding:10px 7px}td{padding:9px 7px;border-bottom:1px solid #dbe5ec}
+      th{background:#173047!important;color:#fff!important;text-align:left;padding:10px 7px;border:1px solid #24445f}td{color:#172033!important;padding:9px 7px;border:1px solid #dbe5ec;vertical-align:top;overflow-wrap:anywhere}
       tr:nth-child(even) td{background:#f5f8fb}.foot{margin-top:22px;color:#64748b;font-size:9px;border-top:1px solid #dbe5ec;padding-top:10px}
-      @page{size:A4 landscape;margin:14mm} @media print{body{margin:0}.brand{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+      @page{size:A4 landscape;margin:14mm} @media print{body{margin:0;background:#fff!important;color:#172033!important}.brand,.metrics,.metric,th{print-color-adjust:exact;-webkit-print-color-adjust:exact}thead{display:table-header-group}tr{break-inside:avoid}table{page-break-inside:auto}}
       </style></head><body><div class="brand"><strong>ONLINE QUIZ</strong><span>RAPPORT DE RÉSULTATS</span></div>
       <h1>${escape(evaluationTitle)}</h1><p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)</p>
       <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
