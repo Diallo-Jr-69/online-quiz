@@ -30,7 +30,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
   const protocol = requestHeaders.get("x-forwarded-proto") || "https"
   const baseUrl = process.env.NEXTAUTH_URL?.trim() || (host ? `${protocol}://${host}` : "https://online-quiz-junior69diallo-8025.vercel.app")
   const shareLink = `${baseUrl.replace(/\/$/, "")}/e/${evaluation.slug}`
-  const toGrade = evaluation.attempts.flatMap((a) => a.answers.filter((ans) => ans.question.type === "OPEN" && !ans.gradedByTeacher).map((ans) => ({
+  const toGrade = evaluation.attempts.filter((attempt) => attempt.status === "COMPLETED" || attempt.status === "GRADED").flatMap((a) => a.answers.filter((ans) => ans.question.type === "OPEN" && !ans.gradedByTeacher).map((ans) => ({
     answerId: ans.id, attemptId: a.id, studentName: `${a.studentFirstName} ${a.studentName}`,
     matricule: a.matricule, questionText: ans.question.text, studentAnswer: ans.studentAnswer || "", maxPoints: ans.question.points,
   })))
