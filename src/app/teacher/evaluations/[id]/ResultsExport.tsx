@@ -201,11 +201,185 @@ export function ResultsExport({ attempts, evaluationTitle }: { attempts: Attempt
   }
 
   async function exportPdfReport() {
-    alert("PDF en cours de finalisation — utilisez le bouton Imprimer pour générer le rapport A4.")
+    const { jsPDF } = await import("jspdf")
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" })
+    const pageWidth = doc.internal.pageSize.getWidth()
+    const pageHeight = doc.internal.pageSize.getHeight()
+    const margin = 13
+    const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
+    const percentages = graded.map(a => Number(a.score) / Number(a.maxScore) * 100)
+    const average = percentages.length ? percentages.reduce((sum, n) => sum + n, 0) / percentages.length : null
+    const success = percentages.length ? percentages.filter(n => n >= 50).length / percentages.length * 100 : null
+    const date = new Date().toLocaleString("fr-FR")
+    const ink: [number, number, number] = [24, 39, 58]
+    const teal: [number, number, number] = [13, 116, 110]
+    let y = 0
+
+    const header = (subtitle: string) => {
+      doc.setFillColor(13, 35, 49)
+      doc.rect(0, 0, pageWidth, 29, "F")
+      doc.setTextColor(255, 255, 255)
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(15)
+      doc.text("ONLINE QUIZ", margin, 12)
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(8)
+      doc.text(subtitle, margin, 20)
+      doc.setTextColor(...ink)
+      y = 38
+    }
+    const footer = () => {
+      const pages = doc.getNumberOfPages()
+      for (let i = 1; i <= pages; i++) {
+        doc.setPage(i)
+        doc.setDrawColor(218, 226, 234)
+        doc.line(margin, pageHeight - 10, pageWidth - margin, pageHeight - 10)
+        doc.setFontSize(7)
+        doc.setTextColor(100, 116, 139)
+        doc.text("Document généré par Online Quiz · Confidentiel", margin, pageHeight - 6)
+        doc.text(`Page ${i} / ${pages}`, pageWidth - margin, pageHeight - 6, { align: "right" })
+      }
+    }
+
+    header("RAPPORT DE RÉSULTATS")
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(18)
+    const titleLines = doc.splitTextToSize(evaluationTitle, pageWidth - margin * 2)
+    doc.text(titleLines, margin, y)
+    y += titleLines.length * 8 + 3
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(8)
+    doc.setTextColor(100, 116, 139)
+    doc.text(`Édité le ${date}  ·  ${attempts.length} participant(s)  ·  ${graded.length} copie(s) corrigée(s)`, margin, y)
+    y += 12
+
+    const metrics = [
+      ["PARTICIPANTS", String(attempts.length)],
+      ["COPIES CORRIGÉES", String(graded.length)],
+      ["MOYENNE", average == null ? "—" : average.toFixed(1) + " %"],
+      ["TAUX DE RÉUSSITE", success == null ? "—" : success.toFixed(1) + " %"],
+    ]
+    const gap = 5
+    const cardW = (pageWidth - margin * 2 - gap * 3) / 4
+    metrics.forEach((metric, i) => {
+      const x = margin + i * (cardW + gap)
+      doc.setFillColor(244, 248, 251)
+      doc.setDrawColor(218, 226, 234)
+      doc.roundedRect(x, y, cardW, 22, 2, 2, "FD")
+      doc.setFontSize(7)
+      doc.setTextColor(100, 116, 139)
+      doc.text(metric[0], x + 4, y + 7)
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(14)
+      doc.setTextColor(...teal)
+      doc.text(metric[1], x + 4, y + 16)
+      doc.setFont("helvetica", "normal")
+    })
+    y += 32
+
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(11)
+    doc.setTextColor(...ink)
+    doc.text("Liste des participants", margin, y)
+    y += 7
+
+    const cols = [
+      { label: "N°", x: margin, w: 9 },
+      { label: "Prénom et nom", x: margin + 9, w: 49 },
+      { label: "Matricule", x: margin + 58, w: 34 },
+      { label: "Note", x: margin + 92, w: 23 },
+      { label: "Pourcentage", x: margin + 115, w: 28 },
+      { label: "Statut", x: margin + 143, w: 43 },
+      { label: "Durée", x: margin + 186, w: 22 },
+      { label: "Date", x: margin + 208, w: 40 },
+    ]
+    const drawTableHeader = () => {
+      doc.setFillColor(19, 48, 71)
+      doc.rect(margin, y, pageWidth - margin * 2, 9, "F")
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(7)
+      doc.setTextColor(255, 255, 255)
+      cols.forEach(col => doc.text(col.label, col.x + 2, y + 6))
+      y += 9
+    }
+    drawTableHeader()
+    attempts.forEach((a, index) => {
+      if (y > pageHeight - 19) {
+        doc.addPage()
+        header("RAPPORT DE RÉSULTATS · PARTICIPANTS")
+        drawTableHeader()
+      }
+      const pct = a.score != null && (a.maxScore ?? 0) > 0 ? Number(a.score) / Number(a.maxScore) * 100 : null
+      const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"
+      const values = [
+        String(index + 1),
+        `${a.firstName} ${a.lastName}`,
+        a.matricule || "—",
+        a.score == null ? "—" : `${a.score} / ${a.maxScore ?? "—"}`,
+        pct == null ? "—" : pct.toFixed(1) + " %",
+        status,
+        a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min",
+        new Date(a.startedAt).toLocaleDateString("fr-FR"),
+      ]
+      if (index % 2 === 1) {
+        doc.setFillColor(245, 248, 251)
+        doc.rect(margin, y, pageWidth - margin * 2, 9, "F")
+      }
+      doc.setDrawColor(226, 232, 240)
+      doc.line(margin, y + 9, pageWidth - margin, y + 9)
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(7)
+      doc.setTextColor(...ink)
+      cols.forEach((col, i) => {
+        const text = doc.splitTextToSize(values[i], col.w - 4)[0] || ""
+        doc.text(text, col.x + 2, y + 5.8)
+      })
+      y += 9
+    })
+    if (!attempts.length) {
+      doc.setFontSize(9)
+      doc.setTextColor(100, 116, 139)
+      doc.text("Aucun participant enregistré.", margin, y + 7)
+    }
+    footer()
+    doc.save(`resultats-${safeFileName(evaluationTitle)}.pdf`)
   }
 
   function exportWordReport() {
-    alert("Word en cours de finalisation — utilisez le bouton Imprimer pour générer le rapport A4.")
+    const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
+    const percentages = graded.map(a => Number(a.score) / Number(a.maxScore) * 100)
+    const average = percentages.length ? (percentages.reduce((sum, n) => sum + n, 0) / percentages.length).toFixed(1) + " %" : "—"
+    const success = percentages.length ? (percentages.filter(n => n >= 50).length / percentages.length * 100).toFixed(1) + " %" : "—"
+    const escape = (value: unknown) => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] || char))
+    const rows = attempts.map((a, i) => {
+      const percent = a.score != null && (a.maxScore ?? 0) > 0 ? (Number(a.score) / Number(a.maxScore) * 100).toFixed(1) + " %" : "—"
+      const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"
+      return `<tr><td>${i + 1}</td><td>${escape(a.firstName)} ${escape(a.lastName)}</td><td>${escape(a.matricule)}</td><td>${a.score == null ? "—" : escape(a.score + " / " + (a.maxScore ?? "—"))}</td><td>${percent}</td><td>${status}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${new Date(a.startedAt).toLocaleDateString("fr-FR")}</td></tr>`
+    }).join("")
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Résultats - ${escape(evaluationTitle)}</title><style>
+      body{font-family:Arial,sans-serif;color:#172033;margin:28px} .brand{background:#102a43;color:#fff;padding:18px 22px;border-radius:8px}
+      .brand strong{font-size:20px;letter-spacing:1px}.brand span{display:block;color:#a7f3e8;font-size:11px;margin-top:5px}
+      h1{font-size:22px;margin:24px 0 6px} .meta{color:#64748b;font-size:11px;margin-bottom:20px}
+      .metrics{display:flex;gap:10px;margin:18px 0 25px}.metric{flex:1;background:#f1f7fa;border:1px solid #dbe5ec;padding:12px;border-radius:6px}
+      .metric small{display:block;color:#64748b;font-size:10px}.metric b{display:block;color:#0f766e;font-size:19px;margin-top:5px}
+      h2{font-size:15px;margin:24px 0 10px}table{width:100%;border-collapse:collapse;font-size:10px}
+      th{background:#173047;color:#fff;text-align:left;padding:10px 7px}td{padding:9px 7px;border-bottom:1px solid #dbe5ec}
+      tr:nth-child(even) td{background:#f5f8fb}.foot{margin-top:22px;color:#64748b;font-size:9px;border-top:1px solid #dbe5ec;padding-top:10px}
+      @page{size:A4 landscape;margin:14mm} @media print{body{margin:0}.brand{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+      </style></head><body><div class="brand"><strong>ONLINE QUIZ</strong><span>RAPPORT DE RÉSULTATS</span></div>
+      <h1>${escape(evaluationTitle)}</h1><p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)</p>
+      <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
+      <h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>Statut</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
+      <p class="foot">Document généré par Online Quiz · Confidentiel</p></body></html>`
+    const blob = new Blob(["\\ufeff", html], { type: "application/msword;charset=utf-8" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = `resultats-${safeFileName(evaluationTitle)}.doc`
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    URL.revokeObjectURL(url)
   }
 
   return (
