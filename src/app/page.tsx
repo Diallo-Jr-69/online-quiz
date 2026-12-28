@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
+import { BookFlipShowcase } from "@/components/BookFlipShowcase";
 import {
   ArrowRight,
   CheckCircle2,
@@ -88,8 +89,8 @@ export default function HomePage() {
         <div className="pointer-events-none absolute -right-40 -top-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[110px]" />
         <div className="pointer-events-none absolute -left-40 top-56 -z-10 h-[24rem] w-[24rem] rounded-full bg-blue-500/10 blur-[100px]" />
 
-        <div className="mx-auto max-w-7xl px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:pb-28 lg:pt-28">
-          <div className="max-w-2xl">
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-12 px-5 pb-20 pt-16 sm:px-8 sm:pt-24 lg:flex-row lg:gap-8 lg:pb-28 lg:pt-28">
+          <div className="max-w-2xl flex-1">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-xs font-semibold tracking-wide text-cyan-200 sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]" />
               PLATEFORME DE GESTION DES ÉVALUATIONS
@@ -126,6 +127,7 @@ export default function HomePage() {
               <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-cyan-300" /> Consultation des notes</span>
             </div>
           </div>
+          <div className="w-full flex-1 lg:min-w-0"><BookFlipShowcase /></div>
         </div>
       </section>
 
