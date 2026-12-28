@@ -34,7 +34,7 @@ export default function LoginPage() {
   }
   return <main className="min-h-screen flex items-center justify-center px-4 bg-[#07070b] text-white">
     <div className="w-full max-w-md">
-      <div className="mb-8 text-center"><Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-cyan-300"><BookOpen className="h-7 w-7"/>Online Quiz</Link><h1 className="mt-6 text-2xl font-bold">Connexion</h1><p className="mt-1 text-slate-400">Connectez-vous pour accéder à votre espace de travail.</p></div>
+      <div className="mb-8 text-center"><Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-cyan-300"><BrandLogo size={48}/>Online Quiz</Link><h1 className="mt-6 text-2xl font-bold">Connexion</h1><p className="mt-1 text-slate-400">Connectez-vous pour accéder à votre espace de travail.</p></div>
       <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-cyan-400/20 bg-[#101019] p-8 shadow-[0_0_40px_rgba(34,211,238,.10)]">
         {verificationSent&&<div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-300">Un lien de confirmation a été envoyé. Vérifiez votre boîte Gmail et vos courriers indésirables.</div>}
         {error&&<div className="rounded-lg border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-300">{error}</div>}
