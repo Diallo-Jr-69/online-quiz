@@ -622,3 +622,14 @@ td, th { vertical-align: middle; }
   .print-report .report-participants { break-before: page !important; }
   .print-report .report-participants table { width: 100% !important; }
 }
+
+
+/* Transitions fluides et dialogue de consultation des copies */
+@keyframes oqModalIn { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.oq-copy-modal { animation: oqModalIn .18s cubic-bezier(.2,.8,.2,1) both; }
+.brand-logo { perspective: 700px; filter: drop-shadow(0 5px 10px rgba(34,211,238,.22)); transition: transform .22s ease, filter .22s ease; }
+.brand-logo svg { overflow: visible; transform: rotateX(7deg) rotateY(-8deg); }
+a:hover .brand-logo { transform: translateY(-2px) scale(1.04); filter: drop-shadow(0 8px 16px rgba(34,211,238,.35)); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
