@@ -20,7 +20,43 @@ export const authOptions: NextAuthOptions = {
         const email = credentials.email.trim().toLowerCase()
         const user = await prisma.user.findUnique({ where: { email } })
         if (!user || !user.password) return null
-        if (!(await bcrypt.compare(credentials.password, user.password))) return null
+
+        // Protection anti-force brute pour les comptes enseignants :
+        // 5 mots de passe incorrects déclenchent un blocage de 15 minutes.
+        const isTeacher = user.role === "TEACHER"
+        if (isTeacher) {
+          const lockRecord = await prisma.adminUnlockAttempt.findUnique({
+            where: { userId: user.id }
+          })
+          if (lockRecord?.lockedUntil && lockRecord.lockedUntil > new Date()) {
+            throw new Error("TEACHER_LOGIN_LOCKED")
+          }
+          if (lockRecord?.lockedUntil && lockRecord.lockedUntil <= new Date()) {
+            await prisma.adminUnlockAttempt.deleteMany({ where: { userId: user.id } })
+          }
+        }
+
+        const passwordIsValid = await bcrypt.compare(credentials.password, user.password)
+        if (!passwordIsValid) {
+          if (isTeacher) {
+            const attempt = await prisma.adminUnlockAttempt.upsert({
+              where: { userId: user.id },
+              create: { userId: user.id, failedAttempts: 1 },
+              update: { failedAttempts: { increment: 1 } }
+            })
+            if (attempt.failedAttempts >= 5) {
+              await prisma.adminUnlockAttempt.update({
+                where: { userId: user.id },
+                data: { lockedUntil: new Date(Date.now() + 15 * 60 * 1000) }
+              })
+              throw new Error("TEACHER_LOGIN_LOCKED")
+            }
+          }
+          return null
+        }
+        if (isTeacher) {
+          await prisma.adminUnlockAttempt.deleteMany({ where: { userId: user.id } })
+        }
         if (!user.emailVerified) throw new Error("EMAIL_NOT_VERIFIED")
         // Le statut n'est communiqué qu'après vérification du mot de passe.
         if (user.role === "TEACHER" && user.status === "SUSPENDED") throw new Error("ACCOUNT_SUSPENDED")
