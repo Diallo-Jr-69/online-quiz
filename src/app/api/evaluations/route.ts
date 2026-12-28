@@ -91,7 +91,7 @@ export async function POST(req: Request) {
           type: q.type,
           text: q.text,
           options: q.options ? JSON.stringify(q.options.filter(Boolean)) : null,
-          correctAnswer: q.type === "QCM" ? JSON.stringify(Array.isArray(q.correctAnswer) ? q.correctAnswer : q.correctAnswer ? [q.correctAnswer] : []) : q.correctAnswer || null,
+          correctAnswer: q.type === "QCM" ? JSON.stringify(Array.isArray(q.correctAnswer) ? q.correctAnswer.filter(Boolean) : q.correctAnswer ? [q.correctAnswer] : []) : (Array.isArray(q.correctAnswer) ? q.correctAnswer.filter(Boolean).join(" / ") || null : typeof q.correctAnswer === "string" ? q.correctAnswer.trim() || null : null),
           points: q.points ?? 0,
           timeLimit: q.timeLimit ?? 60,
           order: idx,
@@ -130,7 +130,7 @@ export async function PATCH(req: Request) {
         isDraft: Boolean(isDraft), isActive: !isDraft,
         questions: { create: questions.filter((q: any) => q.text?.trim()).map((q: any, idx: number) => ({
           type: q.type, text: q.text, options: q.options ? JSON.stringify(q.options.filter(Boolean)) : null,
-          correctAnswer: q.type === "QCM" ? JSON.stringify(Array.isArray(q.correctAnswer) ? q.correctAnswer : q.correctAnswer ? [q.correctAnswer] : []) : q.correctAnswer || null,
+          correctAnswer: q.type === "QCM" ? JSON.stringify(Array.isArray(q.correctAnswer) ? q.correctAnswer.filter(Boolean) : q.correctAnswer ? [q.correctAnswer] : []) : (Array.isArray(q.correctAnswer) ? q.correctAnswer.filter(Boolean).join(" / ") || null : typeof q.correctAnswer === "string" ? q.correctAnswer.trim() || null : null),
           points: q.points ?? 0, timeLimit: q.timeLimit ?? 60, order: idx,
         })) },
       },
