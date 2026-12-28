@@ -40,6 +40,12 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
   const successRate = percentages.length ? (successCount / percentages.length) * 100 : 0
   const scoreBands = [{ label: "0–19 %", count: percentages.filter(v => v < 20).length }, { label: "20–39 %", count: percentages.filter(v => v >= 20 && v < 40).length }, { label: "40–59 %", count: percentages.filter(v => v >= 40 && v < 60).length }, { label: "60–79 %", count: percentages.filter(v => v >= 60 && v < 80).length }, { label: "80–100 %", count: percentages.filter(v => v >= 80).length }]
   const chartMax = Math.max(1, ...scoreBands.map(b => b.count))
+  const questionStats = evaluation.questions.map((question, index) => {
+    const responses = evaluation.attempts.flatMap((attempt) => attempt.answers.filter((answer) => answer.questionId === question.id));
+    const graded = responses.filter((answer) => answer.isCorrect !== null);
+    const correct = graded.filter((answer) => answer.isCorrect === true).length;
+    return { number: index + 1, text: question.text, type: question.type, totalResponses: responses.filter((answer) => Boolean(answer.studentAnswer?.trim())).length, gradedResponses: graded.length, correctResponses: correct, successRate: graded.length ? (correct / graded.length) * 100 : null };
+  });
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -98,6 +104,15 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             })}</div>}
           </div>
         </section>
+
+        {!evaluation.isDraft && <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 print:break-inside-auto">
+          <div className="mb-4"><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Analyse pédagogique</p><h2 className="mt-1 text-xl font-bold text-slate-900">Réussite par question</h2><p className="mt-1 text-sm text-slate-500">Les résultats sont calculés sur les réponses déjà corrigées. Les questions ouvertes non corrigées restent en attente.</p></div>
+          {questionStats.length === 0 ? <p className="text-sm text-slate-500">Aucune question à analyser.</p> : <div className="space-y-4">{questionStats.map((stat) => <div key={stat.number} className="rounded-xl border border-slate-200 p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0"><p className="text-xs font-semibold text-indigo-600">QUESTION {stat.number} · {stat.type}</p><p className="mt-1 whitespace-pre-wrap text-sm font-medium text-slate-900">{stat.text}</p></div><div className="shrink-0 text-left sm:text-right"><p className="text-lg font-bold text-slate-900">{stat.successRate === null ? "—" : stat.successRate.toFixed(1) + " %"}</p><p className="text-xs text-slate-500">{stat.correctResponses}/{stat.gradedResponses} bonnes réponses</p></div></div>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-cyan-400" style={{ width: (stat.successRate ?? 0) + "%" }} /></div>
+            <p className="mt-2 text-xs text-slate-500">{stat.totalResponses} réponse(s) reçue(s) · {stat.gradedResponses} réponse(s) évaluée(s)</p>
+          </div>)}</div>}
+        </section>}
         {toGrade.length > 0 && <section className="mb-10 print:break-before-page"><h2 className="mb-4 flex items-center gap-2 text-lg font-semibold"><ClipboardList className="h-5 w-5 text-indigo-600" /> Réponses à corriger ({toGrade.length})</h2><GradeOpenQuestions items={toGrade} evaluationId={evaluation.id} /></section>}
         <section className="report-participants mb-10 print:break-before-page">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -105,7 +120,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
               <h2 className="flex items-center gap-2 text-lg font-semibold"><Users className="h-5 w-5 text-indigo-600" /> Résultats des étudiants ({evaluation.attempts.length})</h2>
               <p className="mt-1 text-sm text-slate-500 print:hidden">Consultez les notes et les statuts de participation. Vous pouvez également exporter les résultats.</p>
             </div>
-            {evaluation.attempts.length > 0 && <ResultsExport attempts={evaluation.attempts.map((a) => ({
+            {evaluation.attempts.length > 0 && <ResultsExport questionStats={questionStats} attempts={evaluation.attempts.map((a) => ({
               firstName: a.studentFirstName, lastName: a.studentName, matricule: a.matricule,
               score: a.score, maxScore: a.maxScore, status: a.status, timeSpent: a.timeSpent,
               startedAt: a.startedAt.toISOString(), finishedAt: a.finishedAt?.toISOString() ?? null,
