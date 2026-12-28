@@ -130,10 +130,40 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
             }))} evaluationTitle={evaluation.title} />}
           </div>
           <ParticipantsList participants={evaluation.attempts.map((a) => ({id:a.id,firstName:a.studentFirstName,lastName:a.studentName,matricule:a.matricule,score:a.score,maxScore:a.maxScore,status:a.status,timeSpent:a.timeSpent,startedAt:a.startedAt.toISOString(),finishedAt:a.finishedAt?.toISOString()??null,leftEarly:a.leftEarly,answers:a.answers.map((ans)=>({id:ans.id,questionText:ans.question.text,studentAnswer:ans.studentAnswer,expectedAnswer:ans.question.correctAnswer,pointsAwarded:ans.pointsAwarded,maxPoints:ans.question.points,isCorrect:ans.isCorrect,gradedByTeacher:ans.gradedByTeacher}))}))} />
+          <div className="print-only-copies">
+            <h2 className="mb-4 text-xl font-bold">Copies individuelles et réponses détaillées</h2>
+            {evaluation.attempts.map((attempt, index) => (
+              <article key={attempt.id} className="print-copy-card">
+                <div className="print-copy-heading">
+                  <div><h3>{index + 1}. {attempt.studentFirstName} {attempt.studentName}</h3><p>Matricule : {attempt.matricule || "—"}</p></div>
+                  <strong>Note : {attempt.score ?? "—"} / {attempt.maxScore ?? "—"}</strong>
+                </div>
+                {attempt.answers.length === 0 ? <p>Aucune réponse enregistrée.</p> : (
+                  <table className="print-copy-table">
+                    <thead><tr><th>N°</th><th>Question</th><th>Réponse de l’étudiant</th><th>Réponse attendue</th><th>Points</th><th>Correction</th></tr></thead>
+                    <tbody>{attempt.answers.map((answer, answerIndex) => (
+                      <tr key={answer.id}>
+                        <td>{answerIndex + 1}</td><td>{answer.question.text}</td>
+                        <td>{formatPrintAnswer(answer.studentAnswer)}</td><td>{formatPrintAnswer(answer.question.correctAnswer)}</td>
+                        <td>{answer.pointsAwarded ?? "—"} / {answer.question.points}</td>
+                        <td>{!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée"}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                )}
+              </article>
+            ))}
+          </div>
         </section>
       </main>
     </div>
   )
+}
+
+function formatPrintAnswer(value: string | null) {
+  if (!value) return "Aucune réponse";
+  try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed); }
+  catch { return value; }
 }
 
 function InfoCard({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | string }) {
