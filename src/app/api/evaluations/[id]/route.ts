@@ -3,6 +3,16 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
+function parseJsonArray(value: string | null | undefined): any[] {
+  if (!value) return []
+  try {
+    const parsed = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getServerSession(authOptions)
   if (!session?.user || (session.user as any).role !== "TEACHER") {
@@ -26,9 +36,9 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     ...evaluation,
     questions: evaluation.questions.map((question) => ({
       ...question,
-      options: question.options ? JSON.parse(question.options) : [],
+      options: parseJsonArray(question.options),
       correctAnswer: question.type === "QCM"
-        ? (question.correctAnswer ? JSON.parse(question.correctAnswer) : [])
+        ? parseJsonArray(question.correctAnswer)
         : (question.correctAnswer || "")
     }))
   })
