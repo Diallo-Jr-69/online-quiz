@@ -284,6 +284,13 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     })
     const graded = attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
     const percentages = graded.map(a => Number(a.score) / Number(a.maxScore) * 100)
+    const distributionBands = [
+      ["0–19 %", percentages.filter((v) => v < 20).length],
+      ["20–39 %", percentages.filter((v) => v >= 20 && v < 40).length],
+      ["40–59 %", percentages.filter((v) => v >= 40 && v < 60).length],
+      ["60–79 %", percentages.filter((v) => v >= 60 && v < 80).length],
+      ["80–100 %", percentages.filter((v) => v >= 80).length],
+    ] as [string, number][]
     const average = percentages.length ? percentages.reduce((sum, n) => sum + n, 0) / percentages.length : null
     const success = percentages.length ? percentages.filter(n => n >= 50).length / percentages.length * 100 : null
     const date = new Date().toLocaleString("fr-FR")
@@ -396,15 +403,42 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       if (y + rowHeight > pageHeight - 19) { doc.addPage(); header("RAPPORT DE RÉSULTATS · PARTICIPANTS"); drawTableHeader() }
       if (index % 2 === 1) { doc.setFillColor(245, 248, 251); doc.rect(margin, y, pageWidth - margin * 2, rowHeight, "F") }
       doc.setDrawColor(226, 232, 240); doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight)
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...ink)
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...ink)
       cols.forEach((col, i) => { doc.text(wrapped[i], col.x + 2, y + 4.5) })
       y += rowHeight
     })
     doc.addPage()
     header("ANALYSE PÉDAGOGIQUE · RÉUSSITE PAR QUESTION")
     doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.text("Résultats détaillés par question", margin, y); y += 10
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(8)
+    doc.setTextColor(100, 116, 139)
+    doc.text("Répartition des notes", margin, y)
+    y += 5
+    const maxBand = Math.max(1, ...distributionBands.map((band) => band[1]))
+    const chartWidth = pageWidth - margin * 2
+    const slotWidth = chartWidth / distributionBands.length
+    distributionBands.forEach(([label, count], index) => {
+      const x = margin + index * slotWidth
+      const barWidth = Math.min(28, slotWidth * 0.55)
+      const barHeight = count === 0 ? 0 : Math.max(1.5, (count / maxBand) * 20)
+      const barX = x + (slotWidth - barWidth) / 2
+      if (barHeight > 0) {
+        doc.setFillColor(19, 116, 110)
+        doc.roundedRect(barX, y + 22 - barHeight, barWidth, barHeight, 1, 1, "F")
+      }
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(8)
+      doc.setTextColor(24, 39, 58)
+      doc.text(String(count), barX + barWidth / 2, y + 18 - barHeight, { align: "center" })
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(7)
+      doc.setTextColor(100, 116, 139)
+      doc.text(label, x + slotWidth / 2, y + 29, { align: "center" })
+    })
+    y += 38
     const qCols = [{ label: "N°", x: margin, w: 10 }, { label: "Question", x: margin + 10, w: 125 }, { label: "Réponses", x: margin + 135, w: 25 }, { label: "Évaluées", x: margin + 160, w: 25 }, { label: "Correctes", x: margin + 185, w: 25 }, { label: "Réussite", x: margin + 210, w: 35 }]
-    const drawQuestionHeader = () => { doc.setFillColor(19, 48, 71); doc.rect(margin, y, pageWidth - margin * 2, 9, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.setTextColor(255, 255, 255); qCols.forEach(col => doc.text(col.label, col.x + 2, y + 6)); y += 9 }
+    const drawQuestionHeader = () => { doc.setFillColor(19, 48, 71); doc.rect(margin, y, pageWidth - margin * 2, 9, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(255, 255, 255); qCols.forEach(col => doc.text(col.label, col.x + 2, y + 6)); y += 9 }
     drawQuestionHeader()
     questionStats.forEach((item, index) => {
       const wrapped = doc.splitTextToSize(item.text || "—", qCols[1].w - 4)
@@ -429,7 +463,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
         const wrapped = lines.map(line => doc.splitTextToSize(line, pageWidth - margin * 2 - 6))
         const blockHeight = wrapped.reduce((sum, part) => sum + part.length * 4 + 2, 0) + 3
         if (y + blockHeight > pageHeight - 17) { doc.addPage(); header("COPIE INDIVIDUELLE · SUITE") }
-        wrapped.forEach((part, lineIndex) => { doc.setFont("helvetica", lineIndex === 0 ? "bold" : "normal"); doc.setFontSize(8); doc.setTextColor(...(lineIndex === 2 ? teal : ink)); doc.text(part, margin + 2, y); y += part.length * 4 + 2 })
+        wrapped.forEach((part, lineIndex) => { doc.setFont("helvetica", lineIndex === 0 ? "bold" : "normal"); doc.setFontSize(9); doc.setTextColor(...(lineIndex === 2 ? teal : ink)); doc.text(part, margin + 2, y); y += part.length * 4 + 2 })
         y += 3
       })
     })
