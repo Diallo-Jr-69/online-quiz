@@ -167,11 +167,43 @@ export default function HomePage() {
         </div>
       </section>
 
+
+      <section className="border-t border-white/10 bg-[#0b111c] px-5 py-20 sm:px-8">
+        <div className="mx-auto max-w-4xl">
+          <p className="text-xs font-bold uppercase tracking-[0.22em] text-cyan-300">Questions fréquentes</p>
+          <h2 className="mt-4 text-3xl font-extrabold text-white sm:text-4xl">Comment fonctionne Online Quiz ?</h2>
+          <div className="mt-8 space-y-4">
+            <article className="rounded-2xl border border-white/10 bg-[#101a29] p-6">
+              <h3 className="text-lg font-bold text-white">À qui s’adresse la plateforme ?</h3>
+              <p className="mt-2 leading-7 text-slate-400">Online Quiz propose un espace de travail aux enseignants pour préparer et suivre des évaluations, ainsi qu’un espace de participation destiné aux étudiants.</p>
+            </article>
+            <article className="rounded-2xl border border-white/10 bg-[#101a29] p-6">
+              <h3 className="text-lg font-bold text-white">Quels types de questions peut-on utiliser ?</h3>
+              <p className="mt-2 leading-7 text-slate-400">La plateforme prend en charge des questions à choix et des réponses qui peuvent nécessiter une vérification par l’enseignant. Les modalités dépendent du type de question créé.</p>
+            </article>
+            <article className="rounded-2xl border border-white/10 bg-[#101a29] p-6">
+              <h3 className="text-lg font-bold text-white">Comment consulter les résultats ?</h3>
+              <p className="mt-2 leading-7 text-slate-400">Les enseignants disposent d’outils de suivi des participants et des notes. Les étudiants peuvent consulter les résultats lorsqu’ils sont disponibles selon les paramètres de l’évaluation.</p>
+            </article>
+            <article className="rounded-2xl border border-white/10 bg-[#101a29] p-6">
+              <h3 className="text-lg font-bold text-white">Comment poser une question sur mes données ?</h3>
+              <p className="mt-2 leading-7 text-slate-400">Vous pouvez contacter l’équipe à l’adresse online.quiz.0.test@gmail.com. La politique de confidentialité détaille les catégories d’informations utilisées par le service.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <footer className="border-t border-white/10 bg-[#080d16] px-5 py-8 sm:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center text-xs text-slate-500 sm:flex-row sm:text-left">
           <span className="font-bold tracking-wide text-slate-300">Online<span className="text-cyan-300">Quiz</span></span>
           <span>© {new Date().getFullYear()} Online Quiz — Plateforme d’évaluation en ligne.</span>
-          <Link href="/auth/login" className="min-h-11 inline-flex items-center text-slate-400 transition hover:text-cyan-200">Accéder à mon compte</Link>
+          <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2" aria-label="Informations">
+            <Link href="/a-propos" className="min-h-11 inline-flex items-center text-slate-400 transition hover:text-cyan-200">À propos</Link>
+            <Link href="/confidentialite" className="min-h-11 inline-flex items-center text-slate-400 transition hover:text-cyan-200">Confidentialité</Link>
+            <Link href="/conditions" className="min-h-11 inline-flex items-center text-slate-400 transition hover:text-cyan-200">Conditions</Link>
+            <Link href="/contact" className="min-h-11 inline-flex items-center text-slate-400 transition hover:text-cyan-200">Contact</Link>
+            <Link href="/auth/login" className="min-h-11 inline-flex items-center text-slate-400 transition hover:text-cyan-200">Accéder à mon compte</Link>
+          </nav>
         </div>
       </footer>
     </main>
