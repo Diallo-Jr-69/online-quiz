@@ -662,3 +662,18 @@ a:hover .brand-logo svg { animation-duration: 2.8s, 4.5s; }
 @media (prefers-reduced-motion: reduce) {
   .brand-logo svg { animation: none !important; transform: none !important; }
 }
+
+
+.brand-logo { position: relative; isolation: isolate; }
+.brand-logo::after {
+  content: ""; position: absolute; z-index: 2; top: -18%; bottom: -18%; left: -55%; width: 28%;
+  pointer-events: none; border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.48), rgba(165,243,252,.18), transparent);
+  transform: skewX(-24deg); filter: blur(1px);
+  animation: oqLogoSheen 6.2s ease-in-out infinite;
+}
+@keyframes oqLogoSheen {
+  0%, 68%, 100% { left: -55%; opacity: 0; }
+  74% { opacity: .9; }
+  92% { left: 125%; opacity: 0; }
+}
