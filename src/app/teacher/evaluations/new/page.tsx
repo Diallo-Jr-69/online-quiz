@@ -171,7 +171,8 @@ function NewEvaluationForm() {
     e?.preventDefault();
     setLoading(true); setError("");
     try {
-      const targetId = editId || autoDraftId;\n      const payload = { id: targetId, title, level, description, questionsPerStudent, totalDuration, startAt, endAt,
+      const targetId = editId || autoDraftId;
+      const payload = { id: targetId, title, level, description, questionsPerStudent, totalDuration, startAt, endAt,
         questions: questions.filter((q) => q.text.trim()), isDraft: asDraft };
       const res = await fetch("/api/evaluations", {
         method: targetId ? "PATCH" : "POST",
@@ -180,6 +181,7 @@ function NewEvaluationForm() {
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error || "Erreur lors de l’enregistrement"); setLoading(false); return; }
+      setAutoDraftId(data.id); setDirty(false); setAutoSaveStatus("Enregistré");
       router.push(asDraft ? "/teacher" : `/teacher/evaluations/${data.id}`);
       router.refresh();
     } catch {
@@ -187,7 +189,8 @@ function NewEvaluationForm() {
     }
   }
 
-  async function handleSubmit(e: React.FormEvent) { return saveEvaluation(false, e); }\n
+  async function handleSubmit(e: React.FormEvent) { return saveEvaluation(false, e); }
+
   useEffect(() => {
     if (!formReady || !draftMode || !dirty || !title.trim() || loading || autoSaveInFlight.current) return;
     const timer = window.setTimeout(async () => {
@@ -233,9 +236,11 @@ function NewEvaluationForm() {
 
       <main className="max-w-4xl mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold mb-2">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
-        <p className="mb-2 text-sm text-slate-400">Votre brouillon est sauvegardé automatiquement pendant la préparation. Vous pourrez le reprendre plus tard et le publier lorsque le sujet sera prêt.</p>\n        <p aria-live="polite" className="mb-6 text-xs text-cyan-300">{autoSaveStatus}</p>
+        <p className="mb-2 text-sm text-slate-400">Votre brouillon est sauvegardé automatiquement pendant la préparation. Vous pourrez le reprendre plus tard et le publier lorsque le sujet sera prêt.</p>
+        <p aria-live="polite" className="mb-6 text-xs text-cyan-300">{autoSaveStatus}</p>
 
-        <form onSubmit={handleSubmit} onChange={() => { changeVersion.current += 1; setDirty(true); }} className="space-y-8">\n          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
+        <form onSubmit={handleSubmit} onChange={() => { changeVersion.current += 1; setDirty(true); }} className="space-y-8">
+          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
           
           {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
 
