@@ -2,9 +2,10 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { BookOpen, Plus, LogOut, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles } from "lucide-react";
+import { Plus, LogOut, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { TeacherSignOut } from "@/components/TeacherSignOut";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function TeacherDashboard() {
       <header className="sticky top-0 z-30 border-b border-cyan-400/15 bg-[#090c13]/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link href="/teacher" className="flex min-w-0 items-center gap-3 text-cyan-300">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-300/10"><BookOpen size={20}/></span>
+            <BrandLogo size={46}/>
             <span className="truncate text-sm font-extrabold tracking-wide sm:text-base">ONLINE QUIZ</span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-4">
