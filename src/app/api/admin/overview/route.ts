@@ -8,12 +8,13 @@ export async function GET() {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
   const since = new Date(Date.now() - 2 * 60 * 1000);
-  const [users, onlineTeachers, onlineStudents, evaluations, attempts, suspendedTeachers, lockedAdminAttempts, loginDevices, teachers, recentActivity, studentRecords] = await Promise.all([
+  const [users, onlineTeachers, onlineStudents, evaluations, attempts, completedAttempts, suspendedTeachers, lockedAdminAttempts, loginDevices, teachers, recentActivity, studentRecords] = await Promise.all([
     prisma.user.count(),
     prisma.presence.count({ where: { lastSeenAt: { gte: since }, user: { status: "ACTIVE" } } }),
     prisma.attempt.count({ where: { status: "IN_PROGRESS", lastSeenAt: { gte: since }, evaluation: { isActive: true, isDeleted: false } } }),
     prisma.evaluation.count({ where: { isDeleted: false } }),
     prisma.attempt.count(),
+    prisma.attempt.count({ where: { status: { in: ["COMPLETED", "GRADED"] } } }),
     prisma.user.count({ where: { role: "TEACHER", status: { in: ["SUSPENDED", "BANNED"] } } }),
     prisma.adminUnlockAttempt.count({ where: { lockedUntil: { gt: new Date() } } }),
     prisma.loginDevice.findMany({ take: 100, orderBy: { lastSeenAt: "desc" }, select: { id: true, label: true, lastSeenAt: true, createdAt: true, revokedAt: true, user: { select: { firstName: true, name: true, email: true, status: true } } } }),
@@ -43,5 +44,5 @@ export async function GET() {
       select: { id: true, studentFirstName: true, studentName: true, matricule: true, score: true, maxScore: true, status: true, startedAt: true, finishedAt: true, evaluation: { select: { title: true, teacher: { select: { firstName: true, name: true } } } } }
     })
   ]);
-  return NextResponse.json({ stats: { users, online: onlineTeachers + onlineStudents, onlineTeachers, onlineStudents, evaluations, attempts, suspendedTeachers, lockedAdminAttempts }, teachers, recentActivity, studentRecords, loginDevices });
+  return NextResponse.json({ stats: { users, online: onlineTeachers + onlineStudents, onlineTeachers, onlineStudents, evaluations, attempts, completedAttempts, suspendedTeachers, lockedAdminAttempts }, teachers, recentActivity, studentRecords, loginDevices });
 }
