@@ -117,6 +117,9 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     }
     summary.getColumn(2).alignment = { horizontal: "center" }
     summary.views = [{ state: "frozen", ySplit: 3 }]
+    summary.pageSetup = { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 1, margins: { left: 0.45, right: 0.45, top: 0.6, bottom: 0.6, header: 0.25, footer: 0.25 } }
+    summary.headerFooter.oddHeader = "&LOnline Quiz&R" + evaluationTitle
+    summary.headerFooter.oddFooter = "&LConfidentiel&CAnalyse des résultats&RPage &P / &N"
 
     const questionSheet = workbook.addWorksheet("Analyse questions", { properties: { tabColor: { argb: "FF6366F1" } } })
     questionSheet.columns = [{ header: "N°", key: "number", width: 8 }, { header: "Question", key: "text", width: 62 }, { header: "Type", key: "type", width: 16 }, { header: "Réponses reçues", key: "responses", width: 18 }, { header: "Réponses évaluées", key: "graded", width: 19 }, { header: "Bonnes réponses", key: "correct", width: 18 }, { header: "Taux de réussite", key: "rate", width: 18 }]
@@ -134,6 +137,9 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       row.getCell(7).numFmt = "0.0%"
     })
     questionSheet.views = [{ state: "frozen", ySplit: 3 }]
+    questionSheet.pageSetup.printTitlesRow = "1:3"
+    questionSheet.headerFooter.oddHeader = "&LOnline Quiz&RAnalyse par question"
+    questionSheet.headerFooter.oddFooter = "&LConfidentiel&C" + evaluationTitle + "&RPage &P / &N"
     questionSheet.autoFilter = { from: "A3", to: "G3" }
     questionSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
     const sheet = workbook.addWorksheet("Résultats", { properties: { tabColor: { argb: "FF0E7490" } } })
@@ -251,7 +257,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     })
     copiesSheet.views = [{ state: "frozen", ySplit: 2 }]
     copiesSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
-    copiesSheet.pageSetup.printTitlesRow = "1:3"
+    copiesSheet.pageSetup.printTitlesRow = "1:1"
     copiesSheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
     const buffer = await workbook.xlsx.writeBuffer()
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
