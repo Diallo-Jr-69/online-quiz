@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export const metadata: Metadata = {
   title: "À propos",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return <main className="min-h-screen bg-[#080d16] px-5 py-16 text-slate-200 sm:px-8">
     <article className="mx-auto max-w-3xl">
+      <Link href="/" aria-label="Accueil Online Quiz" className="mb-8 inline-flex items-center gap-3 rounded-xl border border-cyan-300/15 bg-cyan-300/[.06] px-4 py-3 text-cyan-100"><BrandLogo size={48}/><span className="font-extrabold tracking-wide">ONLINE QUIZ</span></Link>
       <Link href="/" className="text-sm text-cyan-300 hover:underline">← Accueil</Link>
       <p className="mt-10 text-sm font-bold uppercase tracking-widest text-cyan-300">À propos</p>
       <h1 className="mt-3 text-4xl font-extrabold text-white">À propos d’Online Quiz</h1>
