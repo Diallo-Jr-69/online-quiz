@@ -57,7 +57,7 @@ export async function POST(req: Request) {
       where: { id: answer.attemptId },
       data: {
         score: totalScore,
-        status: pendingOpenAnswers ? (answer.attempt.status === "IN_PROGRESS" ? "COMPLETED" : answer.attempt.status) : "GRADED",
+        status: pendingOpenAnswers ? "COMPLETED" : "GRADED",
       },
       select: { score: true, maxScore: true, status: true },
     });
