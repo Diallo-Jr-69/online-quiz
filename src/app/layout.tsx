@@ -7,13 +7,34 @@ import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Online Quiz | Plateforme d'évaluation en ligne",
-  description: "Créez et passez des évaluations chronométrées sécurisées",
+  metadataBase: new URL("https://online-quiz-junior69diallo-8025.vercel.app"),
+  title: {
+    default: "Online Quiz – Plateforme d’évaluation en ligne",
+    template: "%s | Online Quiz",
+  },
+  description:
+    "Créez, organisez et gérez des évaluations en ligne. Une plateforme pour les enseignants et les étudiants : examens chronométrés, QCM et suivi des résultats.",
+  applicationName: "Online Quiz",
   referrer: "strict-origin-when-cross-origin",
   robots: {
     index: false,
     follow: false,
     googleBot: { index: false, follow: false },
+  },
+  openGraph: {
+    type: "website",
+    locale: "fr_FR",
+    siteName: "Online Quiz",
+    title: "Online Quiz – Plateforme d’évaluation en ligne",
+    description:
+      "Créez, organisez et gérez vos évaluations en ligne avec Online Quiz.",
+    url: "/",
+  },
+  twitter: {
+    card: "summary",
+    title: "Online Quiz – Plateforme d’évaluation en ligne",
+    description:
+      "Créez, organisez et gérez vos évaluations en ligne avec Online Quiz.",
   },
 };
 
