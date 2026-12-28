@@ -274,6 +274,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
   async function exportPdfReport() {
     const { jsPDF } = await import("jspdf")
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" })
+    doc.setProperties({ title: `Rapport de résultats - ${evaluationTitle}`, subject: "Résultats, analyses et copies individuelles", author: "Online Quiz", creator: "Online Quiz" })
     const pageWidth = doc.internal.pageSize.getWidth()
     const pageHeight = doc.internal.pageSize.getHeight()
     const margin = 13
