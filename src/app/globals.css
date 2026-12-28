@@ -633,3 +633,13 @@ a:hover .brand-logo { transform: translateY(-2px) scale(1.04); filter: drop-shad
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+@media (prefers-reduced-motion: no-preference) {
+  a, button, [role="button"], input, select, textarea {
+    transition-timing-function: cubic-bezier(.2,.75,.25,1);
+  }
+  button:not(:disabled):active, a[role="button"]:active { transform: translateY(1px) scale(.99); }
+  main { animation: oqPageIn .22s ease-out both; }
+}
+@keyframes oqPageIn { from { opacity: .94; } to { opacity: 1; } }
