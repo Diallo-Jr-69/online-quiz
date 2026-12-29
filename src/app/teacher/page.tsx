@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Plus, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles, FileCheck2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { TeacherSignOut } from "@/components/TeacherSignOut";\nimport { DeleteEvaluationButton } from "./evaluations/DeleteEvaluationButton";
+import { TeacherSignOut } from "@/components/TeacherSignOut";
+import { DeleteEvaluationButton } from "./evaluations/DeleteEvaluationButton";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
