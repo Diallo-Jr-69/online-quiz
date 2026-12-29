@@ -33,6 +33,7 @@ export async function POST(req: Request) {
         data: {
           name: stillPending.name,
           firstName: stillPending.firstName,
+          subject: stillPending.subject,
           email: stillPending.email,
           phone: stillPending.phone,
           phoneCountry: stillPending.phoneCountry,
