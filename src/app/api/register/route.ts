@@ -10,7 +10,7 @@ const schema = z.object({
   email: z.string().trim().email().max(254),
   subject: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(6).max(30),
-  phoneCountry: z.string().trim().transform((value) => value.replace(/[\s()-]/g, "")).regex(/^\+[1-9]\d{0,3}$/, "Indicatif international invalide"),
+  phoneCountry: z.string().trim().transform((value) => `+${value.replace(/\D/g, "")}`).pipe(z.string().regex(/^\+[1-9]\d{0,3}$/, "Indicatif international invalide")),
 });
 
 export async function POST(req: Request) {
