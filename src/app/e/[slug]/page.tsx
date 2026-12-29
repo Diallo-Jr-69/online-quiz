@@ -22,6 +22,10 @@ type EvaluationInfo = {
   startAt: string;
   endAt: string;
   totalDuration: number;
+  level: string | null;
+  teacherName: string;
+  questionsPerStudent: number;
+  maxPoints: number;
   status: "not_started" | "open" | "closed";
 };
 
@@ -365,6 +369,13 @@ export default function StudentEvalPage() {
               <div className="student-evaluation-chip">
                 <span className="student-evaluation-chip-mark">Q</span>
                 <span><small>ÉVALUATION</small><b>{evalInfo.title}</b></span>
+              </div>
+              <div className="student-evaluation-details">
+                <div><small>NIVEAU</small><strong>{evalInfo.level || "Non précisé"}</strong></div>
+                <div><small>ENSEIGNANT</small><strong>{evalInfo.teacherName || "Non précisé"}</strong></div>
+                <div><small>DURÉE</small><strong>{evalInfo.totalDuration} min</strong></div>
+                <div><small>BARÈME TOTAL</small><strong>{evalInfo.maxPoints} point(s)</strong></div>
+                <div><small>QUESTIONS POUR VOUS</small><strong>{evalInfo.questionsPerStudent}</strong></div>
               </div>
               {evalInfo.description && <p className="student-entry-description">{evalInfo.description}</p>}
               <form className="student-entry-form" onSubmit={(e) => { e.preventDefault(); startQuiz(); }}>
