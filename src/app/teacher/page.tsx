@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Plus, ClipboardList, Users, ArrowUpRight, CalendarClock, Sparkles, FileCheck2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
-import { TeacherSignOut } from "@/components/TeacherSignOut";
+import { TeacherSignOut } from "@/components/TeacherSignOut";\nimport { DeleteEvaluationButton } from "./evaluations/DeleteEvaluationButton";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export const dynamic = "force-dynamic";
@@ -115,7 +115,7 @@ export default async function TeacherDashboard() {
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {evaluations.map(ev=>(
-                <Link key={ev.id} href={"/teacher/evaluations/"+ev.id} className="group relative flex min-h-[210px] flex-col rounded-2xl border border-slate-800 bg-gradient-to-br from-[#111c2d] to-[#0c1420] p-5 transition duration-200 hover:-translate-y-1 hover:border-cyan-300/40 hover:shadow-[0_18px_42px_rgba(0,0,0,.25)] focus:outline-none focus:ring-2 focus:ring-cyan-300">
+                <article key={ev.id} className="group relative flex min-h-[210px] flex-col rounded-2xl border border-slate-800 bg-gradient-to-br from-[#111c2d] to-[#0c1420] p-5 transition duration-200 hover:-translate-y-1 hover:border-cyan-300/40 hover:shadow-[0_18px_42px_rgba(0,0,0,.25)]"><Link href={"/teacher/evaluations/"+ev.id} className="flex min-h-[150px] flex-1 flex-col focus:outline-none focus:ring-2 focus:ring-cyan-300">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold ${ev.isDraft ? "border-amber-300/25 bg-amber-300/10 text-amber-200" : "border-cyan-300/15 bg-cyan-300/5 text-cyan-200"}`}>{ev.isDraft ? "Brouillon · non publié" : "Évaluation publiée"}</span><h3 className="mt-3 break-words text-base font-bold text-slate-100 group-hover:text-cyan-200">{ev.title}</h3>{ev.level&&<p className="mt-1 text-sm text-slate-500">{ev.level}</p>}</div>
                     <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-700 text-slate-400 transition group-hover:border-cyan-300/30 group-hover:text-cyan-200"><ArrowUpRight size={17}/></span>
@@ -124,7 +124,7 @@ export default async function TeacherDashboard() {
                     <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-700/70 pt-4 text-xs text-slate-300"><span className="inline-flex items-center gap-1.5"><ClipboardList size={14} className="text-cyan-300"/>{ev._count.questions} question{ev._count.questions===1?"":"s"}</span><span className="inline-flex items-center gap-1.5"><Users size={14} className="text-cyan-300"/>{ev._count.attempts} participation{ev._count.attempts===1?"":"s"}</span><span className="inline-flex items-center gap-1.5"><CalendarClock size={14} className="text-cyan-300"/>{ev.createdAt.toLocaleDateString("fr-FR")}</span></div>
                     <div className="mt-3 flex items-center justify-between gap-3"><p className="min-w-0 truncate text-[11px] text-slate-400">{ev.isDraft ? "Sujet privé · continuez sa préparation" : <>Code : <span className="font-mono text-cyan-200/80">{ev.slug}</span></>}</p><span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-cyan-200 transition group-hover:gap-2">Ouvrir <ArrowUpRight size={14}/></span></div>
                   </div>
-                </Link>
+                </Link><div className="mt-3 flex justify-end border-t border-slate-700/60 pt-3"><DeleteEvaluationButton id={ev.id} title={ev.title} /></div></article>
               ))}
             </div>
           )}
