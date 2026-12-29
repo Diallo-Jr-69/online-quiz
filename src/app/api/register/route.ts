@@ -10,7 +10,7 @@ const schema = z.object({
   email: z.string().trim().email().max(254),
   subject: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(6).max(30),
-  phoneCountry: z.string().trim().regex(/^\\+[1-9]\\d{0,3}$/, "Indicatif international invalide"),
+  phoneCountry: z.string().trim().transform((value) => value.replace(/[\\s()-]/g, "")).regex(/^\\+[1-9]\\d{0,3}$/, "Indicatif international invalide"),
 });
 
 export async function POST(req: Request) {
@@ -24,8 +24,6 @@ export async function POST(req: Request) {
     const codeHash = createHash("sha256").update(code).digest("hex");
     const expires = new Date(Date.now() + 10 * 60 * 1000);
 
-    // Les inscriptions non terminées restent dans une table temporaire :
-    // aucun compte User n'est créé avant validation de l'email ET du mot de passe.
     await prisma.pendingTeacherRegistration.upsert({
       where: { email },
       create: {
@@ -60,7 +58,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ success: true, verificationRequired: true });
   } catch (err) {
-    if (err instanceof z.ZodError) return NextResponse.json({ error: "Veuillez vérifier les informations saisies." }, { status: 400 });
+    if (err instanceof z.ZodError) return NextResponse.json({ error: "Veuillez vérifier les informations saisies, notamment l’indicatif téléphonique (ex. +224)." }, { status: 400 });
     console.error("Registration/email error:", err);
     return NextResponse.json({ error: "Envoi du code impossible. Vérifiez la configuration Gmail puis réessayez." }, { status: 500 });
   }
