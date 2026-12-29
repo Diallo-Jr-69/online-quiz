@@ -8,8 +8,9 @@ const schema = z.object({
   name: z.string().trim().min(1).max(80),
   firstName: z.string().trim().min(1).max(80),
   email: z.string().trim().email().max(254),
+  subject: z.string().trim().min(2).max(100),
   phone: z.string().trim().min(6).max(30),
-  phoneCountry: z.string().trim().max(8),
+  phoneCountry: z.string().trim().regex(/^\\+[1-9]\\d{0,3}$/, "Indicatif international invalide"),
 });
 
 export async function POST(req: Request) {
@@ -28,14 +29,14 @@ export async function POST(req: Request) {
     await prisma.pendingTeacherRegistration.upsert({
       where: { email },
       create: {
-        name: data.name, firstName: data.firstName, email,
+        name: data.name, firstName: data.firstName, email, subject: data.subject,
         phone: data.phone, phoneCountry: data.phoneCountry,
         emailVerificationTokenHash: codeHash,
         emailVerificationExpires: expires,
         emailVerificationAttempts: 0,
       },
       update: {
-        name: data.name, firstName: data.firstName,
+        name: data.name, firstName: data.firstName, subject: data.subject,
         phone: data.phone, phoneCountry: data.phoneCountry,
         emailVerificationTokenHash: codeHash,
         emailVerificationExpires: expires,
