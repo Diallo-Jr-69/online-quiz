@@ -1,6 +1,6 @@
 "use client"
 
-import { Download, Printer } from "lucide-react"
+import { useState } from "react"\nimport { Download, Printer } from "lucide-react"
 
 type AttemptRow = {
   firstName: string
@@ -21,7 +21,7 @@ type QuestionStat = { number: number; text: string; type: string; totalResponses
 const safeFileName = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "evaluation"
 
-export function ResultsExport({ attempts, evaluationTitle, questionStats }: { attempts: AttemptRow[]; evaluationTitle: string; questionStats: QuestionStat[] }) {
+export function ResultsExport({ attempts, evaluationTitle, questionStats }: { attempts: AttemptRow[]; evaluationTitle: string; questionStats: QuestionStat[] }) {\n  const [includeCopies, setIncludeCopies] = useState(false)
   async function exportExcel() {
     const ExcelJS = (await import("exceljs")).default
     const workbook = new ExcelJS.Workbook()
@@ -229,7 +229,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     sheet.headerFooter.oddHeader = "&LOnline Quiz&R" + evaluationTitle
     sheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
     sheet.properties.defaultRowHeight = 22
-    const copiesSheet = workbook.addWorksheet("Copies individuelles", { properties: { tabColor: { argb: "FF8B5CF6" } } })
+    if (includeCopies) {\n    const copiesSheet = workbook.addWorksheet("Copies individuelles", { properties: { tabColor: { argb: "FF8B5CF6" } } })
     copiesSheet.columns = [{ width: 10 }, { width: 42 }, { width: 48 }, { width: 48 }, { width: 14 }, { width: 14 }, { width: 20 }]
     copiesSheet.mergeCells("A1:G1")
     copiesSheet.getCell("A1").value = "COPIES INDIVIDUELLES — RÉPONSES ET CORRECTION"
@@ -259,7 +259,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     copiesSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
     copiesSheet.pageSetup.printTitlesRow = "1:1"
     copiesSheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
-    const buffer = await workbook.xlsx.writeBuffer()
+    }\n    const buffer = await workbook.xlsx.writeBuffer()
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
@@ -544,7 +544,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
       <h2>Répartition des notes</h2><div class="distribution">${distribution || "<p>Aucune note disponible.</p>"}</div>
       <h2>Analyse par question</h2><table><thead><tr><th>N°</th><th>Question</th><th>Type</th><th>Réponses</th><th>Évaluées</th><th>Correctes</th><th>Réussite</th></tr></thead><tbody>${questionRows || '<tr><td colspan="7">Aucune question à analyser.</td></tr>'}</tbody></table><h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>Statut</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
-      <h2>Copies individuelles</h2>${sortedForWord.map((a, index) => { const answerRows = a.answers.map((answer, j) => { const display = (value: string | null) => { if (!value) return "Aucune réponse"; try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed) } catch { return value } }; return `<tr><td>${j+1}</td><td>${escape(answer.questionText)}</td><td>${escape(display(answer.studentAnswer))}</td><td>${escape(display(answer.expectedAnswer))}</td><td>${answer.pointsAwarded ?? "—"} / ${answer.maxPoints}</td><td>${!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée"}</td></tr>` }).join(""); return `<section class="copy-block"><h3>${index+1}. ${escape(a.firstName)} ${escape(a.lastName)} — ${escape(a.matricule || "Sans matricule")}</h3><p>Note : ${a.score ?? "—"} / ${a.maxScore ?? "—"} · Décision : ${a.score == null || (a.maxScore ?? 0) <= 0 ? "Non corrigée" : Number(a.score)/Number(a.maxScore) >= 0.5 ? "Admis" : "À reprendre"}</p><table><thead><tr><th>N°</th><th>Question</th><th>Réponse de l’étudiant</th><th>Réponse attendue</th><th>Points</th><th>État</th></tr></thead><tbody>${answerRows || '<tr><td colspan="6">Aucune réponse enregistrée.</td></tr>'}</tbody></table></section>` }).join("")}
+      ${includeCopies ? "<h2>Copies individuelles</h2>" : ""}${(includeCopies ? sortedForWord : []).map((a, index) => { const answerRows = a.answers.map((answer, j) => { const display = (value: string | null) => { if (!value) return "Aucune réponse"; try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed) } catch { return value } }; return `<tr><td>${j+1}</td><td>${escape(answer.questionText)}</td><td>${escape(display(answer.studentAnswer))}</td><td>${escape(display(answer.expectedAnswer))}</td><td>${answer.pointsAwarded ?? "—"} / ${answer.maxPoints}</td><td>${!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée"}</td></tr>` }).join(""); return `<section class="copy-block"><h3>${index+1}. ${escape(a.firstName)} ${escape(a.lastName)} — ${escape(a.matricule || "Sans matricule")}</h3><p>Note : ${a.score ?? "—"} / ${a.maxScore ?? "—"} · Décision : ${a.score == null || (a.maxScore ?? 0) <= 0 ? "Non corrigée" : Number(a.score)/Number(a.maxScore) >= 0.5 ? "Admis" : "À reprendre"}</p><table><thead><tr><th>N°</th><th>Question</th><th>Réponse de l’étudiant</th><th>Réponse attendue</th><th>Points</th><th>État</th></tr></thead><tbody>${answerRows || '<tr><td colspan="6">Aucune réponse enregistrée.</td></tr>'}</tbody></table></section>` }).join("")}
       <p class="foot">Document généré par Online Quiz · Confidentiel</p></body></html>`
     const blob = new Blob(["\uFEFF", html], { type: "application/msword;charset=utf-8" })
     const url = URL.createObjectURL(blob)
@@ -558,7 +558,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
   }
 
   return (
-    <div className="flex flex-wrap gap-2 print:hidden">
+    <div className="flex flex-wrap items-center gap-2 print:hidden">\n      <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 text-xs font-medium text-slate-300"><input type="checkbox" checked={includeCopies} onChange={(event) => setIncludeCopies(event.target.checked)} className="h-4 w-4 accent-violet-400" /> Inclure les copies individuelles dans les exports</label>
       <button type="button" onClick={exportExcel} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
         <Download className="h-4 w-4" /> Télécharger Excel (.xlsx)
       </button>
