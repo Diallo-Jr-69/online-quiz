@@ -1,6 +1,7 @@
 "use client"
 
-import { useState } from "react"\nimport { Download, Printer } from "lucide-react"
+import { useState } from "react"
+import { Download, Printer } from "lucide-react"
 
 type AttemptRow = {
   firstName: string
@@ -21,7 +22,8 @@ type QuestionStat = { number: number; text: string; type: string; totalResponses
 const safeFileName = (value: string) =>
   value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "evaluation"
 
-export function ResultsExport({ attempts, evaluationTitle, questionStats }: { attempts: AttemptRow[]; evaluationTitle: string; questionStats: QuestionStat[] }) {\n  const [includeCopies, setIncludeCopies] = useState(false)
+export function ResultsExport({ attempts, evaluationTitle, questionStats }: { attempts: AttemptRow[]; evaluationTitle: string; questionStats: QuestionStat[] }) {
+  const [includeCopies, setIncludeCopies] = useState(false)
   async function exportExcel() {
     const ExcelJS = (await import("exceljs")).default
     const workbook = new ExcelJS.Workbook()
@@ -229,7 +231,8 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     sheet.headerFooter.oddHeader = "&LOnline Quiz&R" + evaluationTitle
     sheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
     sheet.properties.defaultRowHeight = 22
-    if (includeCopies) {\n    const copiesSheet = workbook.addWorksheet("Copies individuelles", { properties: { tabColor: { argb: "FF8B5CF6" } } })
+    if (includeCopies) {
+    const copiesSheet = workbook.addWorksheet("Copies individuelles", { properties: { tabColor: { argb: "FF8B5CF6" } } })
     copiesSheet.columns = [{ width: 10 }, { width: 42 }, { width: 48 }, { width: 48 }, { width: 14 }, { width: 14 }, { width: 20 }]
     copiesSheet.mergeCells("A1:G1")
     copiesSheet.getCell("A1").value = "COPIES INDIVIDUELLES — RÉPONSES ET CORRECTION"
@@ -259,7 +262,8 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     copiesSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
     copiesSheet.pageSetup.printTitlesRow = "1:1"
     copiesSheet.headerFooter.oddFooter = "&LOnline Quiz&CConfidentiel&RPage &P / &N"
-    }\n    const buffer = await workbook.xlsx.writeBuffer()
+    }
+    const buffer = await workbook.xlsx.writeBuffer()
     const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })
     const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
@@ -558,7 +562,8 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 print:hidden">\n      <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 text-xs font-medium text-slate-300"><input type="checkbox" checked={includeCopies} onChange={(event) => setIncludeCopies(event.target.checked)} className="h-4 w-4 accent-violet-400" /> Inclure les copies individuelles dans les exports</label>
+    <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 text-xs font-medium text-slate-300"><input type="checkbox" checked={includeCopies} onChange={(event) => setIncludeCopies(event.target.checked)} className="h-4 w-4 accent-violet-400" /> Inclure les copies individuelles dans les exports</label>
       <button type="button" onClick={exportExcel} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
         <Download className="h-4 w-4" /> Télécharger Excel (.xlsx)
       </button>
