@@ -3,7 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity";
 
 function displayAnswer(value: string | null, type: string) {
-  if (!value || type !== "QCM") return value;
+  if (!value) return value;
+  if (type !== "QCM") return value;
   try {
     const parsed = JSON.parse(value);
     return Array.isArray(parsed) ? parsed.join(" ; ") : String(parsed);
