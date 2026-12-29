@@ -59,7 +59,7 @@ const features = [
 export default function HomePage() {
   return (
     <main className="min-h-screen overflow-hidden">
-      <header className="sticky top-0 z-50 border-b border-cyan-400/10 bg-[#080d16]/90 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#070b13]/85 shadow-lg shadow-black/10 backdrop-blur-2xl">
         <div className="mx-auto flex max-w-7xl flex-nowrap items-center justify-between gap-2 px-3 py-3 sm:gap-4 sm:px-8 sm:py-4">
           <Link href="/" className="flex min-h-11 min-w-0 shrink items-center gap-2 sm:gap-3" aria-label="Online Quiz, accueil">
             <BrandLogo size={40} />
@@ -79,7 +79,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="relative isolate">
+      <section className="relative isolate overflow-hidden bg-[radial-gradient(ellipse_at_75%_15%,rgba(34,211,238,0.12),transparent_36%),linear-gradient(180deg,#080d16_0%,#0a1220_100%)]">
         <div className="pointer-events-none absolute -right-40 -top-32 -z-10 h-[30rem] w-[30rem] rounded-full bg-cyan-400/10 blur-[110px]" />
         <div className="pointer-events-none absolute -left-40 top-56 -z-10 h-[24rem] w-[24rem] rounded-full bg-blue-500/10 blur-[100px]" />
 
@@ -87,12 +87,12 @@ export default function HomePage() {
           <div className="max-w-2xl flex-1">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-4 py-2 text-xs font-semibold tracking-wide text-cyan-200 sm:text-sm">
               <span className="h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]" />
-              PLATEFORME DE GESTION DES ÉVALUATIONS
+              L’ESPACE DE TRAVAIL DES ENSEIGNANTS
             </div>
 
             <h1 className="text-4xl font-black leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Organisez vos évaluations.
-              <span className="mt-2 block text-cyan-300">Suivez les résultats.</span>
+              Préparez vos examens.
+              <span className="mt-2 block bg-gradient-to-r from-cyan-200 via-cyan-300 to-blue-400 bg-clip-text text-transparent">Suivez chaque résultat.</span>
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
@@ -105,7 +105,7 @@ export default function HomePage() {
                 href="/auth/register"
                 className="inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-cyan-300 px-7 text-base font-extrabold text-slate-950 shadow-xl shadow-cyan-500/15 transition hover:-translate-y-0.5 hover:bg-cyan-200"
               >
-                Découvrir la plateforme <ArrowRight size={19} />
+                Créer mon espace enseignant <ArrowRight size={19} />
               </Link>
               <Link
                 href="/auth/login"
@@ -125,7 +125,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-white/10 bg-[#0b111c] py-20 sm:py-24">
+      <section className="border-y border-white/[0.08] bg-[#0a111d] py-20 sm:py-24">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <p className="text-xs font-bold uppercase tracking-[0.22em] text-cyan-300">Des outils utiles</p>
@@ -135,7 +135,7 @@ export default function HomePage() {
 
           <div className="mt-12 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {features.map(({ icon: Icon, title, description }) => (
-              <article key={title} className="group rounded-2xl border border-white/10 bg-[#101a29] p-6 transition duration-200 hover:-translate-y-1 hover:border-cyan-300/30 hover:bg-[#132033]">
+              <article key={title} className="group rounded-3xl border border-white/[0.09] bg-gradient-to-b from-[#142033] to-[#0d1624] p-6 shadow-lg shadow-black/10 transition duration-300 hover:-translate-y-1 hover:border-cyan-300/30 hover:shadow-cyan-950/20">
                 <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-300/15 bg-cyan-300/10 text-cyan-200 transition group-hover:bg-cyan-300 group-hover:text-slate-950">
                   <Icon size={23} />
                 </div>
