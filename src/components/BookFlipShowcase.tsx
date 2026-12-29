@@ -26,21 +26,21 @@ function Mark({ correct }: { correct: boolean }) {
 }
 
 function PrintedPage({ item, reverse = false }: { item: typeof pages[number]; reverse?: boolean }) {
-  const correct = reverse ? !item.correct : item.correct;
+  const correct = item.correct;
   return (
     <div className={`oq-real-paper-face ${reverse ? "oq-real-paper-reverse" : "oq-real-paper-front"}`}>
       <div className="oq-real-paper-head"><span>ONLINE QUIZ · CORRECTION</span><b>{item.number}</b></div>
       <div className="oq-real-paper-rule" />
-      <p className="oq-real-paper-kicker">{reverse ? "VÉRIFICATION" : item.title.toUpperCase()}</p>
+      <p className="oq-real-paper-kicker">{reverse ? "VERSO · PAGE SUIVANTE" : item.title.toUpperCase()}</p>
       <h3>{item.question}</h3>
       <div className="oq-real-answer-row">
-        <span className="oq-real-answer-letter">{reverse ? "✕" : "B"}</span>
-        <span className="oq-real-answer-text">{reverse ? "Réponse proposée" : item.answer}</span>
+        <span className="oq-real-answer-letter">{reverse ? "A" : "B"}</span>
+        <span className="oq-real-answer-text">{item.answer}</span>
         <Mark correct={correct} />
       </div>
       <div className="oq-real-explanation">
-        <b>{reverse ? (correct ? "Réponse validée" : "Réponse à corriger") : item.status}</b>
-        <span>{reverse ? "La correction est affichée sur cette page." : correct ? "Le point est accordé." : "Le point n’est pas accordé."}</span>
+        <b>{item.status}</b>
+        <span>{correct ? "Le point est accordé." : "Le point n’est pas accordé."}</span>
       </div>
       <div className="oq-real-writing-lines"><i /><i /><i /></div>
       <div className="oq-real-paper-foot"><span>CAHIER DE CORRECTION</span><span>{item.number} / 08</span></div>
@@ -55,7 +55,7 @@ export function BookFlipShowcase() {
     const timer = window.setInterval(() => {
       setMotion((current) => {
         if (current.direction === "forward") {
-          if (current.step >= pages.length) return { step: pages.length, direction: "backward" };
+          if (current.step >= Math.ceil(pages.length / 2)) return { step: Math.ceil(pages.length / 2), direction: "backward" };
           return { step: current.step + 1, direction: "forward" };
         }
         if (current.step <= 0) return { step: 0, direction: "forward" };
@@ -65,13 +65,11 @@ export function BookFlipShowcase() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const activeIndex = motion.direction === "forward"
-    ? Math.min(motion.step, pages.length - 1)
-    : Math.max(0, motion.step - 1);
+  const activeIndex = motion.step === 0 ? 0 : Math.min(motion.step * 2 - 1, pages.length - 1);
   const activePage = pages[activeIndex];
 
   return (
-    <div className="oq-book-scene oq-real-scene" role="img" aria-label="Livre ouvert en trois dimensions. Huit pages de correction se tournent une à une, puis reviennent dans l’autre sens. Les bonnes réponses portent une coche verte et les mauvaises une croix rouge.">
+    <div className="oq-book-scene oq-real-scene" role="img" aria-label="Livre ouvert en trois dimensions. Les pages numérotées se tournent dans l’ordre : 1 au recto, 2 au verso, puis 3 et 4 sur la feuille suivante.">
       <div className="oq-real-light" />
       <div className="oq-real-stage">
         <div className="oq-real-shadow" />
@@ -88,21 +86,21 @@ export function BookFlipShowcase() {
           </div>
           <div className="oq-real-gutter" />
           <div className="oq-real-pages">
-            {pages.map((item, index) => {
-              const turned = motion.direction === "forward"
-                ? index < motion.step
-                : index < motion.step;
+            {Array.from({ length: Math.ceil(pages.length / 2) }, (_, index) => {
+              const frontItem = pages[index * 2];
+              const reverseItem = pages[index * 2 + 1] ?? pages[index * 2];
+              const turned = index < motion.step;
               const turning = motion.direction === "forward"
-                ? index === motion.step && motion.step < pages.length
+                ? index === motion.step && motion.step < Math.ceil(pages.length / 2)
                 : index === motion.step - 1 && motion.step > 0;
               return (
                 <div
                   className={`oq-real-leaf ${turned ? "is-turned" : ""} ${turning ? (motion.direction === "forward" ? "is-turning" : "is-turning-back") : ""}`}
-                  key={item.number}
+                  key={frontItem.number}
                   style={{ zIndex: pages.length - index, transform: turned ? "rotateY(-180deg)" : "rotateY(0deg)" }}
                 >
-                  <PrintedPage item={item} />
-                  <PrintedPage item={item} reverse />
+                  <PrintedPage item={frontItem} />
+                  <PrintedPage item={reverseItem} reverse />
                 </div>
               );
             })}
