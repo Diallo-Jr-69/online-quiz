@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/activity";
 
+function formatSavedAnswer(value: string | null, type: string) {
+  if (!value) return value;
+  if (type !== "QCM") return value;
+  try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(" ; ") : String(parsed); }
+  catch { return value; }
+}
+
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
@@ -25,7 +32,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       });
       if (sameDevice) {
         if (sameDevice.status === "COMPLETED" || sameDevice.status === "GRADED") {
-          return { kind: "blocked" as const, reason: "PHONE" };
+          const details = await tx.answer.findMany({ where: { attemptId: sameDevice.id }, include: { question: true } });
+          return { kind: "result" as const, attempt: sameDevice, details };
         }
         if (sameDevice.matricule.toUpperCase() !== matricule) {
           return { kind: "blocked" as const, reason: "PHONE" };
@@ -47,6 +55,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       return { kind: "resume" as const, attempt, selected };
     }, { isolationLevel: "Serializable" });
 
+    if (outcome.kind === "result") return NextResponse.json({
+      alreadyCompleted: true, score: outcome.attempt.score ?? 0, max: outcome.attempt.maxScore ?? 0,
+      details: outcome.details.map(a => ({
+        questionId: a.questionId, questionText: a.question.text, type: a.question.type,
+        studentAnswer: formatSavedAnswer(a.studentAnswer, a.question.type),
+        expectedAnswer: formatSavedAnswer(a.question.correctAnswer, a.question.type),
+        isCorrect: a.isCorrect, pointsAwarded: a.pointsAwarded, maxPoints: a.question.points,
+        gradedByTeacher: a.gradedByTeacher,
+      })),
+      student: { name: outcome.attempt.studentName, firstName: outcome.attempt.studentFirstName, matricule: outcome.attempt.matricule },
+      evaluationTitle: evaluation.title,
+    });
     if (outcome.kind === "blocked") {
       const message = outcome.reason === "MATRICULE"
         ? "Ce matricule a déjà été utilisé par un autre participant pour cette évaluation. L’accès est refusé. Contactez l’enseignant si vous pensez qu’il s’agit d’une erreur."
