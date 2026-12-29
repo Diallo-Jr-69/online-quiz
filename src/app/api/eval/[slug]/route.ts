@@ -8,6 +8,10 @@ export async function GET(
   const { slug } = await params
   const evaluation = await prisma.evaluation.findUnique({
     where: { slug },
+    include: {
+      teacher: { select: { firstName: true, name: true } },
+      questions: { select: { points: true } },
+    },
   })
 
   if (!evaluation || evaluation.isDeleted || evaluation.isDraft) {
@@ -27,6 +31,10 @@ export async function GET(
     startAt: evaluation.startAt.toISOString(),
     endAt: evaluation.endAt.toISOString(),
     totalDuration: evaluation.totalDuration,
+    level: evaluation.level,
+    teacherName: [evaluation.teacher.firstName, evaluation.teacher.name].filter(Boolean).join(" "),
+    questionsPerStudent: Math.min(evaluation.questionsPerStudent, evaluation.questions.length),
+    maxPoints: evaluation.questions.reduce((total, question) => total + question.points, 0),
     status,
   })
 }
