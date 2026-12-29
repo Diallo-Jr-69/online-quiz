@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Download, Printer } from "lucide-react"
 
 type AttemptRow = {
@@ -24,6 +24,18 @@ const safeFileName = (value: string) =>
 
 export function ResultsExport({ attempts, evaluationTitle, questionStats }: { attempts: AttemptRow[]; evaluationTitle: string; questionStats: QuestionStat[] }) {
   const [includeCopies, setIncludeCopies] = useState(false)
+
+  useEffect(() => {
+    const handleBeforePrint = () => document.documentElement.classList.toggle("oq-include-copies-print", includeCopies)
+    const handleAfterPrint = () => document.documentElement.classList.remove("oq-include-copies-print")
+    window.addEventListener("beforeprint", handleBeforePrint)
+    window.addEventListener("afterprint", handleAfterPrint)
+    return () => {
+      window.removeEventListener("beforeprint", handleBeforePrint)
+      window.removeEventListener("afterprint", handleAfterPrint)
+      document.documentElement.classList.remove("oq-include-copies-print")
+    }
+  }, [includeCopies])
   async function exportExcel() {
     const ExcelJS = (await import("exceljs")).default
     const workbook = new ExcelJS.Workbook()
@@ -456,6 +468,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       doc.text(wrapped.slice(0, 4), qCols[1].x + 2, y + 5.5)
       doc.setDrawColor(226, 232, 240); doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight); y += rowHeight
     })
+    if (includeCopies) {
     sortedPdfAttempts.forEach((a, index) => {
       doc.addPage(); header("COPIE INDIVIDUELLE · " + (index + 1) + "/" + sortedPdfAttempts.length)
       doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...ink)
@@ -472,6 +485,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
         y += 3
       })
     })
+    }
     if (!questionStats.length) { doc.setFontSize(9); doc.setTextColor(100, 116, 139); doc.text("Aucune question à analyser.", margin, y + 7) }
     if (!attempts.length) {
       doc.setFontSize(9)
