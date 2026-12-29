@@ -27,30 +27,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     if (now > evaluation.endAt) return NextResponse.json({ error: "L'évaluation est fermée" }, { status: 403 });
 
     const outcome = await prisma.$transaction(async (tx) => {
-      // Le matricule est prioritaire : un autre nom ou prénom ne permet jamais
-      // de reprendre la participation enregistrée sous ce matricule.
+      // Vérifier d'abord l'appareil : il ne peut reprendre la participation
+      // qu'avec exactement les mêmes nom, prénom et matricule.
+      const sameDevice = await tx.attempt.findUnique({
+        where: { evaluationId_deviceId: { evaluationId: evaluation.id, deviceId } },
+      });
+      if (sameDevice) {
+        const sameIdentity =
+          sameDevice.studentName.trim().toLocaleLowerCase() === name.toLocaleLowerCase() &&
+          sameDevice.studentFirstName.trim().toLocaleLowerCase() === firstName.toLocaleLowerCase() &&
+          sameDevice.matricule.trim().toLocaleUpperCase() === matricule;
+        if (!sameIdentity) return { kind: "blocked" as const, reason: "PHONE_IDENTITY" };
+        if (sameDevice.status === "COMPLETED" || sameDevice.status === "GRADED") {
+          const details = await tx.answer.findMany({ where: { attemptId: sameDevice.id }, include: { question: true } });
+          return { kind: "result" as const, attempt: sameDevice, details };
+        }
+        const ids: string[] = JSON.parse(sameDevice.questionIds);
+        return { kind: "resume" as const, attempt: sameDevice, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
+      }
+
+      // Un matricule déjà utilisé sur un autre appareil ne peut pas être repris.
       const existing = await tx.attempt.findFirst({
         where: { evaluationId: evaluation.id, matricule: { equals: matricule, mode: "insensitive" } },
         orderBy: { createdAt: "asc" },
       });
-      if (existing) {
-        const sameIdentity =
-          existing.studentName.trim().toLocaleLowerCase() === name.toLocaleLowerCase() &&
-          existing.studentFirstName.trim().toLocaleLowerCase() === firstName.toLocaleLowerCase();
-        if (!sameIdentity) return { kind: "blocked" as const, reason: "MATRICULE" };
-        if (existing.deviceId !== deviceId) return { kind: "blocked" as const, reason: "MATRICULE" };
-        if (existing.status === "COMPLETED" || existing.status === "GRADED") {
-          const details = await tx.answer.findMany({ where: { attemptId: existing.id }, include: { question: true } });
-          return { kind: "result" as const, attempt: existing, details };
-        }
-        const ids: string[] = JSON.parse(existing.questionIds);
-        return { kind: "resume" as const, attempt: existing, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
-      }
-
-      const sameDevice = await tx.attempt.findUnique({
-        where: { evaluationId_deviceId: { evaluationId: evaluation.id, deviceId } },
-      });
-      if (sameDevice) return { kind: "blocked" as const, reason: "PHONE" };
+      if (existing) return { kind: "blocked" as const, reason: "MATRICULE" };
 
       const count = Math.min(evaluation.questionsPerStudent, evaluation.questions.length);
       const selected = [...evaluation.questions].sort(() => Math.random() - 0.5).slice(0, count);
@@ -73,9 +74,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       evaluationTitle: evaluation.title,
     });
     if (outcome.kind === "blocked") {
-      const message = outcome.reason === "MATRICULE"
-        ? "Connexion impossible : ce matricule a déjà été utilisé par un autre étudiant pour cette évaluation. Les nom et prénom saisis ne correspondent pas à l’identité déjà enregistrée. Vérifiez vos informations ou contactez l’enseignant."
-        : "Ce téléphone a déjà été utilisé pour cette évaluation. Une seule participation est autorisée par téléphone.";
+      const message = outcome.reason === "PHONE_IDENTITY"
+        ? "Accès refusé : ce téléphone a déjà effectué cette évaluation avec d’autres informations. Pour des raisons de sécurité, vous devez utiliser exactement le même prénom, le même nom et le même matricule que lors de votre première participation. Ce téléphone ne peut pas accéder à nouveau à cette évaluation avec des informations différentes."
+        : "Accès refusé : ce matricule a déjà été utilisé pour cette évaluation depuis un autre appareil. Une seule participation est autorisée par matricule.";
       return NextResponse.json({ error: message }, { status: 409 });
     }
     if (!outcome.selected.length) return NextResponse.json({ error: "Aucune question disponible." }, { status: 400 });
