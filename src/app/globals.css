@@ -1133,3 +1133,80 @@ a, button { white-space: normal; }
   .print-copy-heading { break-after:avoid !important; page-break-after:avoid !important; }
   .print-report a { color:#172033 !important; text-decoration:none !important; }
 }
+
+
+/* ONLINE QUIZ — finition visuelle responsive */
+:root {
+  --oq-bg: #0b1220;
+  --oq-surface: #111c2d;
+  --oq-surface-hover: #17263b;
+  --oq-border: rgba(148,163,184,.18);
+  --oq-text: #e8eef7;
+  --oq-muted: #a5b4c8;
+  --oq-accent: #5eead4;
+}
+body { color:var(--oq-text); }
+main { width:100%; }
+main > div, main > section, main article, main form { min-width:0; }
+main article, main section.rounded-xl, main section.rounded-2xl,
+main section.rounded-3xl, main .rounded-2xl.border,
+main .rounded-3xl.border {
+  border-color:var(--oq-border);
+}
+main article:hover { border-color:rgba(94,234,212,.24); }
+main h1, main h2, main h3 { text-wrap:balance; }
+main p { text-wrap:pretty; }
+button, a, input, select, textarea { -webkit-tap-highlight-color:transparent; }
+button:not(:disabled):hover { filter:brightness(1.06); }
+button:disabled { opacity:.58; }
+a:not([class*="text-"]) { text-underline-offset:3px; }
+:focus-visible { outline:2px solid var(--oq-accent); outline-offset:3px; }
+::placeholder { color:#8798ae !important; opacity:1; }
+
+/* Tableaux lisibles sur ordinateur et défilables sur petits écrans. */
+table { font-variant-numeric:tabular-nums; }
+thead th { font-size:.76rem; text-transform:uppercase; letter-spacing:.045em; }
+tbody tr:nth-child(even) { background:rgba(148,163,184,.025); }
+td, th { vertical-align:middle; }
+main .overflow-x-auto { max-width:100%; overscroll-behavior-x:contain; }
+
+/* Champs et zones de saisie plus homogènes. */
+input:not([type="checkbox"]):not([type="radio"]),
+select, textarea {
+  width:100%;
+  max-width:100%;
+}
+input[type="checkbox"], input[type="radio"] { width:1rem; height:1rem; }
+label { line-height:1.45; }
+form label { display:block; }
+
+/* Barre de défilement discrète, sans masquer les possibilités de navigation. */
+* { scrollbar-width:thin; scrollbar-color:rgba(148,163,184,.35) transparent; }
+*::-webkit-scrollbar { width:9px; height:9px; }
+*::-webkit-scrollbar-thumb { background:rgba(148,163,184,.28); border:2px solid transparent; background-clip:padding-box; border-radius:999px; }
+
+/* Transitions sobres, sans animation excessive. */
+main article, main button, main a, main input, main select, main textarea {
+  transition-duration:.18s;
+}
+@media (max-width: 768px) {
+  main { overflow-wrap:anywhere; }
+  main .overflow-x-auto table { min-width:640px; }
+  main button, main a[role="button"] { touch-action:manipulation; }
+  main input:not([type="checkbox"]):not([type="radio"]),
+  main select { min-height:46px; }
+  main textarea { min-height:110px; }
+  main h1 { font-size:clamp(1.65rem,6vw,2.35rem); }
+  main h2 { font-size:clamp(1.25rem,4.5vw,1.75rem); }
+}
+@media (max-width: 420px) {
+  main .p-8 { padding:1.15rem; }
+  main .p-6 { padding:1rem; }
+  main .gap-8 { gap:1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; animation:none !important; }
+}
+@media print {
+  * { scrollbar-width:auto !important; }
+}
