@@ -480,33 +480,35 @@ export default function StudentEvalPage() {
               <p><strong>Étudiant :</strong> {score.student.firstName} {score.student.name}</p>
               <p><strong>Matricule :</strong> {score.student.matricule}</p>
             </div>
-            <h2 className="font-semibold mb-4">Récapitulatif de vos réponses</h2>
-            <div className="space-y-4">
+            <div className="student-result-section-heading">
+              <div><span className="student-result-section-kicker">CORRECTION</span><h2>Vos sujets et vos réponses</h2></div>
+              <span className="student-result-question-count">{score.details.length} question(s)</span>
+            </div>
+            <div className="student-answer-list">
               {score.details.map((d: any, i: number) => (
-                <div key={d.questionId} className={`student-answer-card p-4 rounded-xl border ${d.isCorrect === true ? "border-green-200 bg-green-50/50" : d.isCorrect === false ? "border-red-200 bg-red-50/50" : "border-amber-200 bg-amber-50/50"}`}>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <p className="font-medium text-sm">Q{i + 1}. {d.questionText}</p>
-                    <span className="text-xs font-medium whitespace-nowrap">
-                      {d.isCorrect === true && <span className="text-green-700">+{d.pointsAwarded} pt</span>}
-                      {d.isCorrect === false && <span className={d.pointsAwarded > 0 ? "text-amber-700" : "text-red-700"}>{d.pointsAwarded > 0 ? "Partiellement correct · " : ""}{d.pointsAwarded ?? 0} / {d.maxPoints} pt</span>}
-                      {d.isCorrect === null && <span className="text-amber-700">En attente</span>}
+                <article key={d.questionId} className={`student-answer-card ${d.isCorrect === true ? "is-correct" : d.isCorrect === false ? "is-incorrect" : "is-pending"}`}>
+                  <div className="student-answer-heading">
+                    <span className="student-question-number">QUESTION {String(i + 1).padStart(2, "0")}</span>
+                    <span className={`student-question-points ${d.isCorrect === true ? "points-correct" : d.isCorrect === false ? (d.pointsAwarded > 0 ? "points-partial" : "points-incorrect") : "points-pending"}`}>
+                      {d.isCorrect === true ? `+${d.pointsAwarded} pt` : d.isCorrect === false ? `${d.pointsAwarded ?? 0} / ${d.maxPoints} pt` : "En attente"}
                     </span>
                   </div>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-xl border border-slate-200 bg-white/80 p-3">
-                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-slate-500">Votre réponse</p>
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">{d.studentAnswer || <em className="text-slate-400">Aucune réponse fournie</em>}</p>
-                    </div>
-                    <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
-                      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">Réponse attendue</p>
-                      <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-800">{d.expectedAnswer || "Réponse de référence non renseignée par l’enseignant."}</p>
-                    </div>
+                  <h3 className="student-question-title">{d.questionText}</h3>
+                  <div className="student-answer-columns">
+                    <section className="student-answer-box student-answer-given">
+                      <span className="student-answer-label">VOTRE RÉPONSE</span>
+                      <p>{d.studentAnswer || <em>Aucune réponse fournie</em>}</p>
+                    </section>
+                    <section className="student-answer-box student-answer-expected">
+                      <span className="student-answer-label">RÉPONSE ATTENDUE</span>
+                      <p>{d.expectedAnswer || "Réponse de référence non renseignée par l’enseignant."}</p>
+                    </section>
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 text-xs text-slate-500">
-                    <span>Barème : {d.maxPoints} point(s)</span>
-                    <span>Points obtenus : {d.pointsAwarded ?? 0} / {d.maxPoints}</span>
-                  </div>
-                </div>
+                  <footer className="student-answer-footer">
+                    <span>Barème : <b>{d.maxPoints} pt</b></span>
+                    <span>Obtenu : <b>{d.pointsAwarded ?? 0} / {d.maxPoints} pt</b></span>
+                  </footer>
+                </article>
               ))}
             </div>
           </div>
