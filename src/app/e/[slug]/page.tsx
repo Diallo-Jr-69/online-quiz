@@ -414,7 +414,7 @@ export default function StudentEvalPage() {
             <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-slate-800 sm:inline">ONLINE QUIZ</span></div>
             <span className="student-quiz-counter font-medium">Question {currentIdx + 1} / {questions.length}</span>
             {q.timeLimit && (() => {
-              const remaining = Math.max(0, questionTimeLeft || q.timeLimit);
+              const remaining = Math.max(0, Math.min(q.timeLimit, questionTimeLeft));
               const percentage = Math.max(0, Math.min(100, (remaining / q.timeLimit) * 100));
               const urgent = remaining <= 10;
               return (
@@ -426,7 +426,7 @@ export default function StudentEvalPage() {
             })()}
           </div>
           {q.timeLimit && (() => {
-            const remaining = Math.max(0, questionTimeLeft || q.timeLimit);
+            const remaining = Math.max(0, Math.min(q.timeLimit, questionTimeLeft));
             const percentage = Math.max(0, Math.min(100, (remaining / q.timeLimit) * 100));
             const urgent = remaining <= 10;
             return (
