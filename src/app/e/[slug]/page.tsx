@@ -337,7 +337,7 @@ export default function StudentEvalPage() {
 
   if (step === "form" && evalInfo) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4 py-12">
+      <div className="student-entry-screen min-h-screen flex items-center justify-center px-4 py-12">
         <div className="student-paper bg-white p-8 rounded-2xl border shadow-sm max-w-md w-full">
           <div className="mb-5 flex items-center gap-3"><BrandLogo size={52}/><span className="font-extrabold tracking-wide text-slate-900">ONLINE QUIZ</span></div>
           <h1 className="text-xl font-bold mb-1">{evalInfo.title}</h1>
@@ -367,7 +367,7 @@ export default function StudentEvalPage() {
   if (step === "quiz" && questions.length > 0) {
     const q = questions[currentIdx];
     return (
-      <div className="min-h-screen bg-slate-50">
+      <div className="student-quiz-screen min-h-screen bg-slate-50">
         <header className="bg-white border-b sticky top-0 z-40 px-4 py-3">
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-slate-800 sm:inline">ONLINE QUIZ</span></div>
@@ -416,16 +416,16 @@ export default function StudentEvalPage() {
 
   if (step === "result" && score) {
     return (
-      <div className="min-h-screen bg-slate-50 py-12 px-4">
+      <div className="student-result-screen min-h-screen bg-slate-50 py-12 px-4">
         <div className="max-w-2xl mx-auto">
-          <div ref={resultRef} className="bg-white rounded-2xl border shadow-sm p-8">
+          <div ref={resultRef} className="student-result-card bg-white rounded-2xl border shadow-sm p-8">
             <div className="mb-5 flex items-center justify-center gap-3"><BrandLogo size={54}/><span className="font-extrabold tracking-wide text-slate-900">ONLINE QUIZ</span></div>
             <div className="text-center mb-6">
               <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
               <h1 className="text-xl font-bold">Évaluation soumise</h1>
               <p className="text-slate-600">{score.evaluationTitle}</p>
             </div>
-            <div className="bg-indigo-50 rounded-xl p-6 text-center mb-8">
+            <div className="student-result-score bg-indigo-50 rounded-xl p-6 text-center mb-8">
               <p className="text-sm text-indigo-700 mb-1">Note obtenue</p>
               <p className="text-4xl font-bold text-indigo-700">{score.score} <span className="text-2xl font-normal">/ {score.max}</span></p>
               {score.details.some((d: any) => d.isCorrect === null) && (
@@ -442,7 +442,7 @@ export default function StudentEvalPage() {
             <h2 className="font-semibold mb-4">Récapitulatif de vos réponses</h2>
             <div className="space-y-4">
               {score.details.map((d: any, i: number) => (
-                <div key={d.questionId} className={`p-4 rounded-xl border ${d.isCorrect === true ? "border-green-200 bg-green-50/50" : d.isCorrect === false ? "border-red-200 bg-red-50/50" : "border-amber-200 bg-amber-50/50"}`}>
+                <div key={d.questionId} className={`student-answer-card p-4 rounded-xl border ${d.isCorrect === true ? "border-green-200 bg-green-50/50" : d.isCorrect === false ? "border-red-200 bg-red-50/50" : "border-amber-200 bg-amber-50/50"}`}>
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <p className="font-medium text-sm">Q{i + 1}. {d.questionText}</p>
                     <span className="text-xs font-medium whitespace-nowrap">
