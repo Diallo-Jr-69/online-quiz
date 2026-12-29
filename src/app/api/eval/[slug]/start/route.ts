@@ -27,26 +27,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     if (now > evaluation.endAt) return NextResponse.json({ error: "L'évaluation est fermée" }, { status: 403 });
 
     const outcome = await prisma.$transaction(async (tx) => {
-      const sameDevice = await tx.attempt.findUnique({
-        where: { evaluationId_deviceId: { evaluationId: evaluation.id, deviceId } },
-      });
-      if (sameDevice) {
-        if (sameDevice.status === "COMPLETED" || sameDevice.status === "GRADED") {
-          const details = await tx.answer.findMany({ where: { attemptId: sameDevice.id }, include: { question: true } });
-          return { kind: "result" as const, attempt: sameDevice, details };
-        }
-        if (sameDevice.matricule.toUpperCase() !== matricule) {
-          return { kind: "blocked" as const, reason: "PHONE" };
-        }
-        const ids: string[] = JSON.parse(sameDevice.questionIds);
-        return { kind: "resume" as const, attempt: sameDevice, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
-      }
-
+      // Le matricule est prioritaire : un autre nom ou prénom ne permet jamais
+      // de reprendre la participation enregistrée sous ce matricule.
       const existing = await tx.attempt.findFirst({
         where: { evaluationId: evaluation.id, matricule: { equals: matricule, mode: "insensitive" } },
         orderBy: { createdAt: "asc" },
       });
-      if (existing) return { kind: "blocked" as const, reason: "MATRICULE" };
+      if (existing) {
+        const sameIdentity =
+          existing.studentName.trim().toLocaleLowerCase() === name.toLocaleLowerCase() &&
+          existing.studentFirstName.trim().toLocaleLowerCase() === firstName.toLocaleLowerCase();
+        if (!sameIdentity) return { kind: "blocked" as const, reason: "MATRICULE" };
+        if (existing.deviceId !== deviceId) return { kind: "blocked" as const, reason: "MATRICULE" };
+        if (existing.status === "COMPLETED" || existing.status === "GRADED") {
+          const details = await tx.answer.findMany({ where: { attemptId: existing.id }, include: { question: true } });
+          return { kind: "result" as const, attempt: existing, details };
+        }
+        const ids: string[] = JSON.parse(existing.questionIds);
+        return { kind: "resume" as const, attempt: existing, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
+      }
+
+      const sameDevice = await tx.attempt.findUnique({
+        where: { evaluationId_deviceId: { evaluationId: evaluation.id, deviceId } },
+      });
+      if (sameDevice) return { kind: "blocked" as const, reason: "PHONE" };
+
       const count = Math.min(evaluation.questionsPerStudent, evaluation.questions.length);
       const selected = [...evaluation.questions].sort(() => Math.random() - 0.5).slice(0, count);
       const attempt = await tx.attempt.create({
@@ -69,7 +74,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     });
     if (outcome.kind === "blocked") {
       const message = outcome.reason === "MATRICULE"
-        ? "Ce matricule a déjà été utilisé par un autre participant pour cette évaluation. L’accès est refusé. Contactez l’enseignant si vous pensez qu’il s’agit d’une erreur."
+        ? "Connexion impossible : ce matricule a déjà été utilisé par un autre étudiant pour cette évaluation. Les nom et prénom saisis ne correspondent pas à l’identité déjà enregistrée. Vérifiez vos informations ou contactez l’enseignant."
         : "Ce téléphone a déjà été utilisé pour cette évaluation. Une seule participation est autorisée par téléphone.";
       return NextResponse.json({ error: message }, { status: 409 });
     }
