@@ -140,7 +140,7 @@ model Attempt {
   answers          Answer[]
 
   @@unique([evaluationId, deviceId])
-  @@index([evaluationId, matricule])
+  @@unique([evaluationId, matricule])
 }
 
 model Answer {
