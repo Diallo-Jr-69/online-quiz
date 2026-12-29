@@ -24,7 +24,8 @@ export default function RegisterPage() {
 
   async function submitProfile(e:React.FormEvent){
     e.preventDefault();setError("");
-    const callingDigits=form.phoneCountry.replace(/\D/g,"");\n    const callingCode=callingDigits ? `+${callingDigits}` : "";
+    const callingDigits=form.phoneCountry.replace(/\D/g,"");
+    const callingCode=callingDigits ? `+${callingDigits}` : "";
     if(!/^\+[1-9]\d{0,3}$/.test(callingCode)){setError("Indicatif invalide. Saisissez le signe + suivi de 1 à 4 chiffres, par exemple +224.");return;}
     setLoading(true);
     try{
