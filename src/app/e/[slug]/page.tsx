@@ -337,28 +337,58 @@ export default function StudentEvalPage() {
 
   if (step === "form" && evalInfo) {
     return (
-      <div className="student-entry-screen min-h-screen flex items-center justify-center px-4 py-12">
-        <div className="student-paper bg-white p-8 rounded-2xl border shadow-sm max-w-md w-full">
-          <div className="mb-5 flex items-center gap-3"><BrandLogo size={52}/><span className="font-extrabold tracking-wide text-slate-900">ONLINE QUIZ</span></div>
-          <h1 className="text-xl font-bold mb-1">{evalInfo.title}</h1>
-          {evalInfo.description && <p className="text-slate-600 text-sm mb-6">{evalInfo.description}</p>}
-          <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1">Prénom</label>
-              <input value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+      <div className="student-entry-screen">
+        <div className="student-entry-layout">
+          <aside className="student-entry-aside">
+            <div className="student-brand-lockup"><BrandLogo size={48}/><span>ONLINE <b>QUIZ</b></span></div>
+            <div className="student-entry-intro">
+              <span className="student-eyebrow">ESPACE PARTICIPANT</span>
+              <h1>Votre évaluation.<br/><em>Votre réussite.</em></h1>
+              <p>Identifiez-vous pour accéder à votre espace d’évaluation. Prenez quelques secondes pour vérifier vos informations avant de continuer.</p>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Nom</label>
-              <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+            <div className="student-entry-steps">
+              <div><span>01</span><p><b>Identifiez-vous</b><small>Renseignez vos informations exactes.</small></p></div>
+              <div><span>02</span><p><b>Répondez aux questions</b><small>Suivez les consignes de l’enseignant.</small></p></div>
+              <div><span>03</span><p><b>Consultez vos résultats</b><small>Retrouvez votre relevé à la fin.</small></p></div>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-1">Matricule</label>
-              <input value={form.matricule} onChange={(e) => setForm({ ...form, matricule: e.target.value })} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" required />
+            <div className="student-entry-footnote">Accès sécurisé · Une participation par matricule et par appareil</div>
+          </aside>
+          <main className="student-entry-main">
+            <div className="student-entry-card">
+              <div className="student-entry-card-top">
+                <span className="student-entry-icon"><CheckCircle size={22}/></span>
+                <span className="student-entry-status">ÉVALUATION DISPONIBLE</span>
+              </div>
+              <p className="student-entry-kicker">BIENVENUE</p>
+              <h2>Commençons par<br/>vous identifier.</h2>
+              <p className="student-entry-subtitle">Complétez les trois champs ci-dessous pour rejoindre l’évaluation.</p>
+              <div className="student-evaluation-chip">
+                <span className="student-evaluation-chip-mark">Q</span>
+                <span><small>ÉVALUATION</small><b>{evalInfo.title}</b></span>
+              </div>
+              {evalInfo.description && <p className="student-entry-description">{evalInfo.description}</p>}
+              <form className="student-entry-form" onSubmit={(e) => { e.preventDefault(); startQuiz(); }}>
+                <label>
+                  <span>Prénom</span>
+                  <input autoComplete="given-name" value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Ex. : Mamadou" required />
+                </label>
+                <label>
+                  <span>Nom</span>
+                  <input autoComplete="family-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Ex. : Diallo" required />
+                </label>
+                <label>
+                  <span>Matricule</span>
+                  <input autoComplete="off" value={form.matricule} onChange={(e) => setForm({ ...form, matricule: e.target.value.toUpperCase() })} placeholder="Votre numéro matricule" required />
+                  <small>Utilisez votre matricule personnel. Il ne peut servir qu’une seule fois pour cette évaluation.</small>
+                </label>
+                <button type="submit" disabled={!form.name.trim() || !form.firstName.trim() || !form.matricule.trim() || !deviceId}>
+                  <span>Accéder à l’évaluation</span><span aria-hidden="true">→</span>
+                </button>
+              </form>
+              <div className="student-entry-privacy"><span>●</span> Vos informations servent uniquement à identifier votre participation.</div>
             </div>
-            <button onClick={startQuiz} disabled={!form.name || !form.firstName || !form.matricule} className="w-full py-2.5 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50">
-              Commencer l’évaluation
-            </button>
-          </div>
+            <div className="student-entry-mobile-brand"><BrandLogo size={28}/> ONLINE QUIZ</div>
+          </main>
         </div>
       </div>
     );
