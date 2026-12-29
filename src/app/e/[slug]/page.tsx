@@ -338,7 +338,7 @@ export default function StudentEvalPage() {
   if (step === "form" && evalInfo) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 py-12">
-        <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md w-full">
+        <div className="student-paper bg-white p-8 rounded-2xl border shadow-sm max-w-md w-full">
           <div className="mb-5 flex items-center gap-3"><BrandLogo size={52}/><span className="font-extrabold tracking-wide text-slate-900">ONLINE QUIZ</span></div>
           <h1 className="text-xl font-bold mb-1">{evalInfo.title}</h1>
           {evalInfo.description && <p className="text-slate-600 text-sm mb-6">{evalInfo.description}</p>}
@@ -381,7 +381,7 @@ export default function StudentEvalPage() {
           </div>
         </header>
         <main className="max-w-3xl mx-auto px-4 py-8">
-          <div className="bg-white rounded-2xl border p-6 shadow-sm">
+          <div className="student-paper bg-white rounded-2xl border p-6 shadow-sm">
             <p className="text-lg font-medium mb-6">{q.text}</p>
             {(q.type === "QCM" || q.type === "SELECT") ? (
               <div className="space-y-3">
