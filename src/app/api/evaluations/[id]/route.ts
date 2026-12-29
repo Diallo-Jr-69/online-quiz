@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { prisma } from "@/lib/prisma"\nimport { logActivity } from "@/lib/activity"
+import { prisma } from "@/lib/prisma"
+import { logActivity } from "@/lib/activity"
 
 function parseJsonArray(value: string | null | undefined): any[] {
   if (!value) return []
