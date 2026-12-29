@@ -15,7 +15,7 @@ const questions = [
   ["Combien de jours compte une année bissextile ?", "366", true],
   ["Quel organe permet de pomper le sang ?", "Le cœur", true],
   ["Quelle est la formule du dioxyde de carbone ?", "CO₂", true],
-  ["Combien font  vena 5 × 6 ?", "30", true],
+  ["Combien font 5 × 6 ?", "30", true],
   ["Quel continent abrite la Guinée ?", "L’Afrique", true],
   ["Quel est le contraire de « augmenter » ?", "Diminuer", true],
   ["Combien de minutes y a-t-il dans une heure ?", "60", true],
