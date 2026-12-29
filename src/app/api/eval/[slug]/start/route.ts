@@ -20,23 +20,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     if (now > evaluation.endAt) return NextResponse.json({ error: "L'évaluation est fermée" }, { status: 403 });
 
     const outcome = await prisma.$transaction(async (tx) => {
+      const sameDevice = await tx.attempt.findUnique({
+        where: { evaluationId_deviceId: { evaluationId: evaluation.id, deviceId } },
+      });
+      if (sameDevice) {
+        if (sameDevice.status === "COMPLETED" || sameDevice.status === "GRADED") {
+          return { kind: "blocked" as const, reason: "PHONE" };
+        }
+        if (sameDevice.matricule.toUpperCase() !== matricule) {
+          return { kind: "blocked" as const, reason: "PHONE" };
+        }
+        const ids: string[] = JSON.parse(sameDevice.questionIds);
+        return { kind: "resume" as const, attempt: sameDevice, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
+      }
+
       const existing = await tx.attempt.findFirst({
         where: { evaluationId: evaluation.id, matricule: { equals: matricule, mode: "insensitive" } },
         orderBy: { createdAt: "asc" },
       });
-      if (existing && (existing.status === "COMPLETED" || existing.status === "GRADED")) {
-        const details = await tx.answer.findMany({ where: { attemptId: existing.id }, include: { question: true } });
-        return { kind: "result" as const, attempt: existing, details };
-      }
-      if (existing) {
-        // Rebind an unfinished attempt to the current browser so its final submission is accepted.
-        const resumed = existing.deviceId === deviceId ? existing : await tx.attempt.update({
-          where: { id: existing.id },
-          data: { deviceId, studentName: name, studentFirstName: firstName },
-        });
-        const ids: string[] = JSON.parse(resumed.questionIds);
-        return { kind: "resume" as const, attempt: resumed, selected: evaluation.questions.filter(q => ids.includes(q.id)) };
-      }
+      if (existing) return { kind: "blocked" as const, reason: "MATRICULE" };
       const count = Math.min(evaluation.questionsPerStudent, evaluation.questions.length);
       const selected = [...evaluation.questions].sort(() => Math.random() - 0.5).slice(0, count);
       const attempt = await tx.attempt.create({
@@ -45,11 +47,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
       return { kind: "resume" as const, attempt, selected };
     }, { isolationLevel: "Serializable" });
 
-    if (outcome.kind === "result") return NextResponse.json({
-      alreadyCompleted: true, score: outcome.attempt.score ?? 0, max: outcome.attempt.maxScore ?? 0,
-      details: outcome.details.map(a => ({ questionId: a.questionId, questionText: a.question.text, type: a.question.type, studentAnswer: a.studentAnswer, isCorrect: a.isCorrect, pointsAwarded: a.pointsAwarded, maxPoints: a.question.points, gradedByTeacher: a.gradedByTeacher })),
-      student: { name: outcome.attempt.studentName, firstName: outcome.attempt.studentFirstName, matricule: outcome.attempt.matricule }, evaluationTitle: evaluation.title,
-    });
+    if (outcome.kind === "blocked") {
+      const message = outcome.reason === "MATRICULE"
+        ? "Ce matricule a déjà été utilisé par un autre participant pour cette évaluation. L’accès est refusé. Contactez l’enseignant si vous pensez qu’il s’agit d’une erreur."
+        : "Ce téléphone a déjà été utilisé pour cette évaluation. Une seule participation est autorisée par téléphone.";
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
     if (!outcome.selected.length) return NextResponse.json({ error: "Aucune question disponible." }, { status: 400 });
     await logActivity(null, "STUDENT_STARTED_EVALUATION", outcome.attempt.studentFirstName + " " + outcome.attempt.studentName + " · " + outcome.attempt.matricule + " · " + evaluation.title);
     return NextResponse.json({
@@ -59,6 +62,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
     });
   } catch (error: any) {
     console.error("Evaluation start error:", error);
+    if (error?.code === "P2002") return NextResponse.json({ error: "Ce matricule ou ce téléphone a déjà été utilisé pour cette évaluation. Une seule participation est autorisée." }, { status: 409 });
     if (error?.code === "P2034") return NextResponse.json({ error: "Une inscription est en cours. Réessayez dans quelques secondes." }, { status: 409 });
     return NextResponse.json({ error: "Impossible de démarrer l'évaluation." }, { status: 500 });
   }
