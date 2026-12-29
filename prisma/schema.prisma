@@ -11,6 +11,7 @@ model User {
   id                         String       @id @default(cuid())
   name                       String
   firstName                  String
+  subject                    String?      
   email                      String       @unique
   password                   String?
   phone                      String?
@@ -41,6 +42,7 @@ model PendingTeacherRegistration {
   id                         String   @id @default(cuid())
   name                       String
   firstName                  String
+  subject                    String
   email                      String   @unique
   phone                      String
   phoneCountry               String
