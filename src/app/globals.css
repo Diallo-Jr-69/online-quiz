@@ -1258,3 +1258,19 @@ main article, main button, main a, main input, main select, main textarea {
 @media (prefers-reduced-motion:reduce) {
   .student-paper::before { animation:none; }
 }
+
+
+/* Option d'inclusion des copies individuelles à l'impression + boutons non sélectionnables. */
+button, button * {
+  -webkit-user-select:none !important;
+  user-select:none !important;
+  -webkit-touch-callout:none;
+}
+@media print {
+  .print-only-copies { display:none !important; }
+  html.oq-include-copies-print .print-only-copies {
+    display:block !important;
+    break-before:page !important;
+    page-break-before:always !important;
+  }
+}
