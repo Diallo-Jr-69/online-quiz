@@ -28,7 +28,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
   const requestHeaders = await headers()
   const host = requestHeaders.get("x-forwarded-host") || requestHeaders.get("host")
   const protocol = requestHeaders.get("x-forwarded-proto") || "https"
-  const baseUrl = process.env.NEXTAUTH_URL?.trim() || (host ? `${protocol}://${host}` : "https://online-quiz-junior69diallo-8025.vercel.app")
+  const baseUrl = "https://online-quiz-test.vercel.app"
   const shareLink = `${baseUrl.replace(/\/$/, "")}/e/${evaluation.slug}`
   const toGrade = evaluation.attempts.filter((attempt) => attempt.status === "COMPLETED" || attempt.status === "GRADED").flatMap((a) => a.answers.filter((ans) => ans.question.type === "OPEN" && !ans.gradedByTeacher).map((ans) => ({
     answerId: ans.id, attemptId: a.id, studentName: `${a.studentFirstName} ${a.studentName}`,
