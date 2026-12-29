@@ -1210,3 +1210,51 @@ main article, main button, main a, main input, main select, main textarea {
 @media print {
   * { scrollbar-width:auto !important; }
 }
+
+
+/* Feuille d'évaluation côté étudiant : papier clair et liseré animé discret. */
+.student-paper {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:#fffdf5 !important;
+  color:#172033 !important;
+  border:1px solid #e7dfc9 !important;
+  box-shadow:0 18px 48px rgba(0,0,0,.28),0 3px 9px rgba(0,0,0,.12) !important;
+}
+.student-paper::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  padding:1.5px;
+  border-radius:inherit;
+  background:linear-gradient(115deg,#b8a77a,#fff5d8,#9bbfc0,#d9c79b,#b8a77a);
+  background-size:260% 260%;
+  animation:oq-paper-edge 12s ease-in-out infinite;
+  pointer-events:none;
+  z-index:-1;
+  opacity:.8;
+}
+.student-paper h1,.student-paper h2,.student-paper h3,
+.student-paper h4,.student-paper p,.student-paper label,
+.student-paper span,.student-paper strong,.student-paper b {
+  color:#172033 !important;
+}
+.student-paper input:not([type="checkbox"]):not([type="radio"]),
+.student-paper textarea {
+  background:#fff !important;
+  color:#172033 !important;
+  border-color:#d8d1c1 !important;
+}
+.student-paper input::placeholder,.student-paper textarea::placeholder { color:#7b8490 !important; }
+.student-paper label:has(input:checked) {
+  border-color:#0e7490 !important;
+  background:#e7f5f3 !important;
+}
+@keyframes oq-paper-edge {
+  0%,100% { background-position:0% 50%; opacity:.55; }
+  50% { background-position:100% 50%; opacity:1; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .student-paper::before { animation:none; }
+}
