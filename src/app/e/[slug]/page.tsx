@@ -409,17 +409,34 @@ export default function StudentEvalPage() {
     const q = questions[currentIdx];
     return (
       <div className="student-quiz-screen min-h-screen bg-slate-50">
-        <header className="bg-white border-b sticky top-0 z-40 px-4 py-3">
-          <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
+        <header className="student-quiz-header bg-white border-b sticky top-0 z-40 px-4 py-3">
+          <div className="student-quiz-header-row max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-slate-800 sm:inline">ONLINE QUIZ</span></div>
-            <span className="font-medium">Question {currentIdx + 1} / {questions.length}</span>
-            {q.timeLimit && (
-              <span className={`flex items-center gap-1 font-mono text-sm ${questionTimeLeft < 30 ? "text-red-600" : ""}`}>
-                <Clock className="w-4 h-4" />
-                {formatTime(questionTimeLeft)}
-              </span>
-            )}
+            <span className="student-quiz-counter font-medium">Question {currentIdx + 1} / {questions.length}</span>
+            {q.timeLimit && (() => {
+              const remaining = Math.max(0, questionTimeLeft || q.timeLimit);
+              const percentage = Math.max(0, Math.min(100, (remaining / q.timeLimit) * 100));
+              const urgent = remaining <= 10;
+              return (
+                <span className={`student-quiz-timer ${urgent ? "is-urgent" : ""}`}>
+                  <Clock className="w-4 h-4" />
+                  <strong>{formatTime(remaining)}</strong>
+                </span>
+              );
+            })()}
           </div>
+          {q.timeLimit && (() => {
+            const remaining = Math.max(0, questionTimeLeft || q.timeLimit);
+            const percentage = Math.max(0, Math.min(100, (remaining / q.timeLimit) * 100));
+            const urgent = remaining <= 10;
+            return (
+              <div className="student-time-progress-wrap max-w-3xl mx-auto" role="progressbar" aria-label="Temps restant pour cette question" aria-valuemin={0} aria-valuemax={q.timeLimit} aria-valuenow={remaining}>
+                <div className={`student-time-progress-track ${urgent ? "is-urgent" : ""}`}>
+                  <div className="student-time-progress-fill" style={{ width: `${percentage}%` }} />
+                </div>
+              </div>
+            );
+          })()}
         </header>
         <main className="max-w-3xl mx-auto px-4 py-8">
           <div className="student-paper bg-white rounded-2xl border p-6 shadow-sm">
