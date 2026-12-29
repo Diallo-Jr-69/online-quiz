@@ -1502,3 +1502,40 @@ button, button * {
   .student-entry-card { padding:1.1rem; }
   .student-entry-form input { height:49px; }
 }
+
+
+/* Informations de l'évaluation affichées avant l'identification du participant */
+.student-evaluation-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 18px;
+}
+.student-evaluation-details > div {
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+.student-evaluation-details small {
+  display: block;
+  margin-bottom: 5px;
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+.student-evaluation-details strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #172554;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+@media (max-width: 480px) {
+  .student-evaluation-details { gap: 8px; }
+  .student-evaluation-details > div { padding: 10px; }
+  .student-evaluation-details strong { font-size: 12px; }
+}
