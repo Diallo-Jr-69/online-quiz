@@ -145,7 +145,16 @@ function NewEvaluationForm() {
 
   function updateQuestion(idx: number, field: string, value: any) {
     const next = [...questions];
-    (next[idx] as any)[field] = value;
+    if (field === "type") {
+      next[idx].type = value;
+      // Évite de conserver un tableau de réponses QCM dans un choix unique,
+      // ou une chaîne unique dans un QCM, lors du changement de format.
+      next[idx].correctAnswer = value === "QCM" ? [] : "";
+    } else {
+      (next[idx] as any)[field] = value;
+    }
+    changeVersion.current += 1;
+    setDirty(true);
     setQuestions(next);
   }
 
@@ -159,6 +168,8 @@ function NewEvaluationForm() {
     } else if (next[qIdx].correctAnswer === previousValue && previousValue !== "") {
       next[qIdx].correctAnswer = value;
     }
+    changeVersion.current += 1;
+    setDirty(true);
     setQuestions(next);
   }
 
@@ -305,6 +316,11 @@ function NewEvaluationForm() {
               <div className="min-w-0">
                 <h2 className="font-semibold text-white">Questions ({questions.length})</h2>
                 <p className="mt-1 text-xs leading-5 text-slate-400">Les nouvelles questions sont ajoutées au début de la liste.</p>
+                <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-medium">
+                  <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300">{questions.filter((question) => question.text.trim()).length} énoncé(s) renseigné(s)</span>
+                  <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2.5 py-1 text-cyan-200">{questions.reduce((sum, question) => sum + (Number(question.points) || 0), 0)} point(s) au total</span>
+                  <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-300">{questions.reduce((sum, question) => sum + Math.max(0, Number(question.timeLimit) || 0), 0)} s de temps cumulé</span>
+                </div>
               </div>
               <button type="button" onClick={addQuestion} className="inline-flex min-h-11 w-full shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-cyan-300 px-4 py-2 text-sm font-bold text-slate-950 transition hover:bg-cyan-200 sm:w-auto">
                 <Plus className="h-4 w-4 shrink-0" /> Ajouter une question
