@@ -1730,3 +1730,33 @@ button, button * {
   .student-quiz-timer.is-urgent { animation:none; }
   .student-time-progress-fill { transition:none; }
 }
+
+
+/* Palette claire isolée de la page publique : les règles historiques de thème
+   sombre ne doivent pas recolorer les composants de la vitrine. */
+.marketing-page .bg-white { background-color:#fff !important; }
+.marketing-page .bg-slate-50 { background-color:#f8fafc !important; }
+.marketing-page .bg-slate-100 { background-color:#f1f5f9 !important; }
+.marketing-page .text-slate-950,
+.marketing-page .text-slate-900 { color:#0f172a !important; }
+.marketing-page .text-slate-800 { color:#1e293b !important; }
+.marketing-page .text-slate-700 { color:#334155 !important; }
+.marketing-page .text-slate-600 { color:#475569 !important; }
+.marketing-page .text-slate-500 { color:#64748b !important; }
+.marketing-page .text-slate-400 { color:#94a3b8 !important; }
+.marketing-page .border-slate-200 { border-color:#e2e8f0 !important; }
+.marketing-page .border-slate-300 { border-color:#cbd5e1 !important; }
+.marketing-page .shadow-sm { box-shadow:0 1px 2px rgba(15,23,42,.06) !important; }
+.marketing-page input,
+.marketing-page select,
+.marketing-page textarea { color:#0f172a; color-scheme:light; }
+.marketing-page input::placeholder,
+.marketing-page textarea::placeholder { color:#94a3b8 !important; }
+@media(prefers-reduced-motion:reduce) {
+  .marketing-page *, .marketing-page *::before, .marketing-page *::after {
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
