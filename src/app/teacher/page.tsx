@@ -53,6 +53,10 @@ export default async function TeacherDashboard() {
             <BrandLogo size={46}/>
             <span className="truncate text-sm font-extrabold tracking-wide sm:text-base">ONLINE QUIZ</span>
           </Link>
+          <nav aria-label="Navigation enseignant" className="hidden items-center gap-1 lg:flex">
+            <Link href="/teacher" aria-current="page" className="rounded-lg bg-white/[.07] px-3 py-2 text-xs font-semibold text-cyan-200">Vue d’ensemble</Link>
+            <Link href="/teacher/evaluations/new" className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:bg-white/[.06] hover:text-white">Créer une évaluation</Link>
+          </nav>
           <div className="flex items-center gap-2 sm:gap-4">
             <span className="hidden max-w-48 truncate text-sm text-slate-400 sm:block">{session.user.name}</span>
             <TeacherSignOut />
