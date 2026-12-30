@@ -43,7 +43,7 @@ export default async function TeacherDashboard() {
   const totalQuestions = evaluations.reduce((sum, evaluation) => sum + evaluation._count.questions, 0);
   const publishedCount = evaluations.filter((evaluation) => !evaluation.isDraft).length;
   const draftCount = evaluations.filter((evaluation) => evaluation.isDraft).length;
-  const firstName = session.user.name?.trim().split(/\\s+/)[0] || "Enseignant";
+  const firstName = session.user.name?.trim().split(/\s+/)[0] || "Enseignant";
 
   return (
     <main className="min-h-screen bg-[#07090e] text-slate-100">
