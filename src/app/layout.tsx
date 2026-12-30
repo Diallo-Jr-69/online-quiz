@@ -4,54 +4,19 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { PresenceHeartbeat } from "@/components/PresenceHeartbeat";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://online-quiz-test.vercel.app"),
-  title: {
-    default: "Online Quiz – Plateforme d’évaluation en ligne",
-    template: "%s | Online Quiz",
-  },
-  description:
-    "Créez, organisez et gérez des évaluations en ligne. Une plateforme pour les enseignants et les étudiants : examens chronométrés, QCM et suivi des résultats.",
+  title: { default: "Online Quiz — The Future of Digital Assessment", template: "%s | Online Quiz" },
+  description: "Préparez, organisez, conduisez et analysez vos évaluations dans un espace numérique cohérent.",
   applicationName: "Online Quiz",
   referrer: "strict-origin-when-cross-origin",
-  robots: {
-    index: false,
-    follow: false,
-    googleBot: { index: false, follow: false },
-  },
-  openGraph: {
-    type: "website",
-    locale: "fr_FR",
-    siteName: "Online Quiz",
-    title: "Online Quiz – Plateforme d’évaluation en ligne",
-    description:
-      "Créez, organisez et gérez vos évaluations en ligne avec Online Quiz.",
-    url: "/",
-  },
-  twitter: {
-    card: "summary",
-    title: "Online Quiz – Plateforme d’évaluation en ligne",
-    description:
-      "Créez, organisez et gérez vos évaluations en ligne avec Online Quiz.",
-  },
+  robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
+  openGraph: { type: "website", locale: "fr_FR", siteName: "Online Quiz", title: "Online Quiz — The Future of Digital Assessment", description: "Une expérience d’évaluation structurée, de la préparation aux résultats.", url: "/" },
+  twitter: { card: "summary", title: "Online Quiz — The Future of Digital Assessment", description: "Une expérience d’évaluation structurée, de la préparation aux résultats." },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return (
-    <html lang="fr">
-      <body className={`${inter.className} min-h-screen bg-slate-50 text-slate-900 antialiased`}>
-        <Providers>{children}<PresenceHeartbeat /></Providers>
-        <footer className="border-t border-slate-200 bg-white px-4 py-5 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} Online Quiz. Tous droits réservés. Toute reproduction,
-          distribution ou réutilisation non autorisée du contenu et du code est interdite.
-        </footer>
-      </body>
-    </html>
-  );
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="fr"><body className={`${inter.className} min-h-screen antialiased`}><Providers>{children}<PresenceHeartbeat /></Providers></body></html>;
 }
