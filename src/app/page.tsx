@@ -26,7 +26,7 @@ const advantages = [
 ];
 
 export default function HomePage() {
-  return <main className="min-h-screen overflow-hidden bg-[#f5f7fb] text-[#14243a]">
+  return <main className="marketing-page min-h-screen overflow-hidden bg-[#f5f7fb] text-[#14243a]">
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto flex min-h-[78px] max-w-7xl items-center justify-between gap-4 px-4 sm:px-8">
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="Online Quiz, accueil"><BrandLogo size={43}/><span className="text-lg font-black tracking-tight text-[#14243a]">ONLINE <span className="text-teal-700">QUIZ</span></span></Link>
