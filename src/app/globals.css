@@ -1760,3 +1760,137 @@ button, button * {
     transition-duration:.01ms !important;
   }
 }
+
+
+/* =========================================================
+   ONLINE QUIZ — Unified product experience / visual language
+   ========================================================= */
+:root {
+  --oq-bg: #07111e;
+  --oq-panel: #0d1a2a;
+  --oq-panel-raised: #112238;
+  --oq-line: rgba(148,163,184,.16);
+  --oq-text: #edf5fb;
+  --oq-muted: #9aadc1;
+  --oq-accent: #5eead4;
+  --oq-accent-strong: #2dd4bf;
+}
+body {
+  background: var(--oq-bg);
+  color: var(--oq-text);
+  font-feature-settings: "ss01" on, "cv11" on;
+}
+main:not(.marketing-page) {
+  isolation: isolate;
+}
+main:not(.marketing-page) > header {
+  border-color: var(--oq-line) !important;
+  background: rgba(6,15,27,.88) !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  backdrop-filter: blur(18px);
+}
+main:not(.marketing-page) > header > div {
+  max-width: 1440px !important;
+}
+main:not(.marketing-page) > div.mx-auto {
+  max-width: 1440px;
+}
+main:not(.marketing-page) section,
+main:not(.marketing-page) article {
+  scroll-margin-top: 100px;
+}
+main:not(.marketing-page) article {
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+main:not(.marketing-page) button,
+main:not(.marketing-page) a[role="button"] {
+  min-height: 42px;
+}
+main:not(.marketing-page) button:focus-visible,
+main:not(.marketing-page) a:focus-visible,
+.marketing-page a:focus-visible {
+  outline: 2px solid #5eead4 !important;
+  outline-offset: 3px !important;
+}
+main:not(.marketing-page) input,
+main:not(.marketing-page) select,
+main:not(.marketing-page) textarea {
+  border-radius: 12px;
+  border-color: rgba(148,163,184,.28);
+}
+main:not(.marketing-page) input:focus,
+main:not(.marketing-page) select:focus,
+main:not(.marketing-page) textarea:focus {
+  border-color: #5eead4;
+  box-shadow: 0 0 0 3px rgba(94,234,212,.13);
+}
+main:not(.marketing-page) table {
+  min-width: 620px;
+}
+main:not(.marketing-page) th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+main:not(.marketing-page) td {
+  font-size: 13px;
+}
+main:not(.marketing-page) .rounded-3xl {
+  border-radius: 26px;
+}
+main:not(.marketing-page) .rounded-2xl {
+  border-radius: 19px;
+}
+main:not(.marketing-page) .rounded-xl {
+  border-radius: 13px;
+}
+.journey-showcase {
+  box-shadow: 0 35px 100px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.025);
+}
+.marketing-page {
+  color: #f8fafc;
+}
+.marketing-page section[id] {
+  scroll-margin-top: 92px;
+}
+.marketing-page a,
+.marketing-page button {
+  -webkit-tap-highlight-color: transparent;
+}
+.marketing-page article {
+  min-width: 0;
+}
+.marketing-page p {
+  text-wrap: pretty;
+}
+.marketing-page h1,
+.marketing-page h2,
+.marketing-page h3 {
+  text-wrap: balance;
+}
+@media (max-width: 640px) {
+  main:not(.marketing-page) > div.mx-auto {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  main:not(.marketing-page) section {
+    min-width: 0;
+  }
+  main:not(.marketing-page) article {
+    min-width: 0;
+  }
+  main:not(.marketing-page) table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
