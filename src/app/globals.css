@@ -1730,3 +1730,129 @@ button, button * {
   .student-quiz-timer.is-urgent { animation:none; }
   .student-time-progress-fill { transition:none; }
 }
+
+
+/* ONLINE QUIZ — refonte de la fiche imprimée */
+@media print {
+  @page { size: A4 landscape; margin: 13mm 14mm 15mm; }
+
+  .print-report > div:first-child { margin-bottom: 8mm !important; }
+  .print-report > div:first-child .report-print-brand {
+    display:block !important;
+    margin:0 0 7mm !important;
+    padding:5mm 7mm 4mm !important;
+    border:0 !important;
+    border-bottom:3px solid #19a6a0 !important;
+    background:#102b40 !important;
+    color:#fff !important;
+  }
+  .print-report .report-print-brand > div {
+    display:flex !important;
+    align-items:center !important;
+    gap:4mm !important;
+    margin:0 0 2mm !important;
+  }
+  .print-report .report-print-brand svg { width:11mm !important; height:11mm !important; }
+  .print-report .report-print-brand p:first-child {
+    color:#fff !important;
+    font-size:11pt !important;
+    font-weight:800 !important;
+    letter-spacing:.13em !important;
+    margin:0 !important;
+  }
+  .print-report .report-print-brand p:last-child {
+    color:#c6e5e7 !important;
+    font-size:8pt !important;
+    margin:0 !important;
+  }
+  .print-report .report-print-title {
+    color:#102b40 !important;
+    font-size:25pt !important;
+    font-weight:800 !important;
+    line-height:1.15 !important;
+    margin:0 0 2.5mm !important;
+    letter-spacing:-.02em !important;
+  }
+  .print-report .report-print-meta {
+    color:#5d7182 !important;
+    font-size:9pt !important;
+    margin:0 !important;
+    padding:0 0 4mm !important;
+    border-bottom:1px solid #d8e3e9 !important;
+  }
+
+  .print-report .report-question-content {
+    margin:0 0 7mm !important;
+    padding:6mm 7mm !important;
+    border:1px solid #d4e0e7 !important;
+    border-top:3px solid #159b98 !important;
+    border-radius:2mm !important;
+    background:#fff !important;
+  }
+  .print-report .report-question-content > div:first-child {
+    margin:0 0 5mm !important;
+    padding:0 0 4mm !important;
+    border-bottom:1px solid #dce6eb !important;
+  }
+  .print-report .report-question-content > div:first-child p {
+    color:#12817f !important;
+    font-size:8pt !important;
+    font-weight:800 !important;
+    letter-spacing:.12em !important;
+  }
+  .print-report .report-question-content > div:first-child h2 {
+    color:#102b40 !important;
+    font-size:15pt !important;
+    font-weight:750 !important;
+    margin:1.5mm 0 0 !important;
+  }
+  .print-report .report-question-content ol { display:block !important; margin:0 !important; padding:0 !important; }
+  .print-report .report-question-item {
+    display:block !important;
+    margin:0 0 4mm !important;
+    padding:4mm 5mm !important;
+    border:1px solid #dce5eb !important;
+    border-left:2.5px solid #159b98 !important;
+    border-radius:1.5mm !important;
+    background:#fbfcfd !important;
+    break-inside:avoid !important;
+    page-break-inside:avoid !important;
+  }
+  .print-report .report-question-item > div:first-child {
+    display:flex !important;
+    align-items:center !important;
+    gap:3mm !important;
+    margin:0 0 2.5mm !important;
+  }
+  .print-report .report-question-item > div:first-child span:first-child {
+    display:inline-block !important;
+    padding:1.5mm 3mm !important;
+    border:0 !important;
+    border-radius:1mm !important;
+    background:#e7f4f3 !important;
+    color:#116b6b !important;
+    font-size:8pt !important;
+    font-weight:800 !important;
+  }
+  .print-report .report-question-item > div:first-child span:not(:first-child) {
+    color:#637687 !important;
+    font-size:8pt !important;
+  }
+  .print-report .report-question-item > p {
+    color:#172b3d !important;
+    font-size:11pt !important;
+    font-weight:600 !important;
+    line-height:1.5 !important;
+    margin:0 0 2mm !important;
+  }
+  .print-report .report-question-item ul {
+    margin:2mm 0 0 !important;
+    padding-left:7mm !important;
+  }
+  .print-report .report-question-item ul li {
+    color:#405365 !important;
+    font-size:9.5pt !important;
+    line-height:1.45 !important;
+    margin:1mm 0 !important;
+  }
+}
