@@ -1856,3 +1856,147 @@ button, button * {
     margin:1mm 0 !important;
   }
 }
+
+
+/* Espace enseignant — cohérence visuelle de la fiche d'évaluation */
+@media screen {
+  .teacher-evaluation-page {
+    min-height:100vh;
+    background:#07090e !important;
+    color:#e8eef5 !important;
+  }
+  .teacher-evaluation-page main {
+    color:#e8eef5;
+  }
+  .teacher-evaluation-page main > div:first-child h1 {
+    color:#f8fafc !important;
+    font-size:clamp(1.8rem,3vw,2.35rem);
+    letter-spacing:-.035em;
+  }
+  .teacher-evaluation-page main > div:first-child p {
+    color:#94a3b8 !important;
+  }
+  .teacher-evaluation-page main > div:first-child a:not([href="/teacher"]) {
+    color:#67e8f9 !important;
+  }
+  .teacher-evaluation-page main > div:first-child a[href*="evaluations/new"] {
+    background:#67e8f9 !important;
+    color:#07111b !important;
+    border-radius:12px;
+    padding:.65rem 1rem;
+  }
+  .teacher-evaluation-page main > section {
+    border-color:rgba(103,232,249,.14) !important;
+  }
+  .teacher-evaluation-page .report-question-content,
+  .teacher-evaluation-page .report-analysis,
+  .teacher-evaluation-page .report-participants,
+  .teacher-evaluation-page main > section:has(> .mb-3) {
+    color:#e5edf5 !important;
+  }
+  .teacher-evaluation-page .report-question-content,
+  .teacher-evaluation-page .report-analysis,
+  .teacher-evaluation-page .report-participants,
+  .teacher-evaluation-page main > section.rounded-2xl {
+    background:#0e131d !important;
+    border:1px solid rgba(103,232,249,.13) !important;
+    border-radius:20px !important;
+    box-shadow:0 14px 38px rgba(0,0,0,.18) !important;
+  }
+  .teacher-evaluation-page .report-question-content h2,
+  .teacher-evaluation-page .report-analysis h2,
+  .teacher-evaluation-page .report-participants h2,
+  .teacher-evaluation-page main > section h2,
+  .teacher-evaluation-page main > section h3 {
+    color:#f1f5f9 !important;
+  }
+  .teacher-evaluation-page .report-question-content p,
+  .teacher-evaluation-page .report-analysis p,
+  .teacher-evaluation-page .report-participants p,
+  .teacher-evaluation-page main > section > p {
+    color:#9aaabd !important;
+  }
+  .teacher-evaluation-page .report-question-content .report-question-item,
+  .teacher-evaluation-page .report-analysis .rounded-xl,
+  .teacher-evaluation-page .report-participants .rounded-xl {
+    background:#111b28 !important;
+    border:1px solid rgba(148,163,184,.16) !important;
+    border-radius:14px !important;
+  }
+  .teacher-evaluation-page .report-question-content .report-question-item p,
+  .teacher-evaluation-page .report-analysis .report-metrics p {
+    color:#dbe7f2 !important;
+  }
+  .teacher-evaluation-page .report-question-content a,
+  .teacher-evaluation-page .report-participants a {
+    color:#67e8f9 !important;
+  }
+  .teacher-evaluation-page .report-metrics > div {
+    background:#111d2a !important;
+    border:1px solid rgba(103,232,249,.12);
+    border-radius:14px !important;
+  }
+  .teacher-evaluation-page .report-metrics > div p:first-child {
+    color:#9fb3c5 !important;
+  }
+  .teacher-evaluation-page .report-metrics > div p:last-child {
+    color:#f8fafc !important;
+  }
+  .teacher-evaluation-page .report-chart h3 {
+    color:#e2e8f0 !important;
+  }
+  .teacher-evaluation-page .report-chart .border-b {
+    border-color:rgba(148,163,184,.22) !important;
+  }
+  .teacher-evaluation-page .report-chart span {
+    color:#a7b6c7 !important;
+  }
+  .teacher-evaluation-page .report-analysis .bg-indigo-50,
+  .teacher-evaluation-page .report-analysis .bg-emerald-50,
+  .teacher-evaluation-page .report-analysis .bg-slate-100 {
+    background:#132333 !important;
+  }
+  .teacher-evaluation-page .report-analysis .text-indigo-700,
+  .teacher-evaluation-page .report-analysis .text-emerald-700 {
+    color:#67e8f9 !important;
+  }
+  .teacher-evaluation-page .report-analysis .text-indigo-950,
+  .teacher-evaluation-page .report-analysis .text-emerald-950,
+  .teacher-evaluation-page .report-analysis .text-slate-950 {
+    color:#f8fafc !important;
+  }
+  .teacher-evaluation-page .report-analysis .bg-slate-100 {
+    color:#e2e8f0 !important;
+  }
+  .teacher-evaluation-page .report-analysis .bg-slate-100 p {
+    color:#e2e8f0 !important;
+  }
+  .teacher-evaluation-page .report-analysis .border-slate-200,
+  .teacher-evaluation-page .report-question-content .border-slate-200 {
+    border-color:rgba(148,163,184,.18) !important;
+  }
+  .teacher-evaluation-page .report-analysis .bg-slate-100,
+  .teacher-evaluation-page .report-analysis .bg-slate-100 * {
+    color:#e2e8f0 !important;
+  }
+  .teacher-evaluation-page .report-question-content .bg-indigo-50 {
+    background:rgba(103,232,249,.12) !important;
+    color:#a5f3fc !important;
+  }
+  .teacher-evaluation-page .report-question-content .text-indigo-600,
+  .teacher-evaluation-page .report-question-content .text-indigo-700,
+  .teacher-evaluation-page .report-analysis .text-indigo-600 {
+    color:#67e8f9 !important;
+  }
+  .teacher-evaluation-page .report-question-content .text-slate-900,
+  .teacher-evaluation-page .report-analysis .text-slate-900,
+  .teacher-evaluation-page .report-analysis .text-slate-800 {
+    color:#e5edf5 !important;
+  }
+  .teacher-evaluation-page .report-question-content .text-slate-600,
+  .teacher-evaluation-page .report-question-content .text-slate-500,
+  .teacher-evaluation-page .report-analysis .text-slate-600,
+  .teacher-evaluation-page .report-analysis .text-slate-500 {
+    color:#9aabbd !important;
+  }
+}
