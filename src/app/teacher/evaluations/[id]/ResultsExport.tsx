@@ -440,42 +440,65 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     doc.setFontSize(8)
     doc.setTextColor(100, 116, 139)
     doc.text("Répartition des notes", margin, y)
-    y += 5
+    y += 7
     const maxBand = Math.max(1, ...distributionBands.map((band) => band[1]))
     const chartWidth = pageWidth - margin * 2
     const slotWidth = chartWidth / distributionBands.length
+    const chartTop = y
+    const chartHeight = 23
     distributionBands.forEach(([label, count], index) => {
       const x = margin + index * slotWidth
-      const barWidth = Math.min(28, slotWidth * 0.55)
-      const barHeight = count === 0 ? 0 : Math.max(1.5, (count / maxBand) * 20)
-      const barX = x + (slotWidth - barWidth) / 2
-      if (barHeight > 0) {
-        doc.setFillColor(19, 116, 110)
-        doc.roundedRect(barX, y + 22 - barHeight, barWidth, barHeight, 1, 1, "F")
-      }
+      const cardX = x + 1
+      const cardW = slotWidth - 2
+      doc.setFillColor(247, 250, 251)
+      doc.setDrawColor(226, 234, 238)
+      doc.roundedRect(cardX, chartTop, cardW, chartHeight, 1.5, 1.5, "FD")
       doc.setFont("helvetica", "bold")
-      doc.setFontSize(8)
-      doc.setTextColor(24, 39, 58)
-      doc.text(String(count), barX + barWidth / 2, y + 18 - barHeight, { align: "center" })
+      doc.setFontSize(9)
+      doc.setTextColor(...ink)
+      doc.text(String(count), cardX + 4, chartTop + 7)
       doc.setFont("helvetica", "normal")
-      doc.setFontSize(7)
+      doc.setFontSize(6.8)
       doc.setTextColor(100, 116, 139)
-      doc.text(label, x + slotWidth / 2, y + 29, { align: "center" })
+      doc.text(label, cardX + 4, chartTop + 18)
+      const trackX = cardX + 25
+      const trackW = Math.max(8, cardW - 30)
+      doc.setFillColor(226, 235, 238)
+      doc.roundedRect(trackX, chartTop + 10, trackW, 4, 1, 1, "F")
+      if (count > 0) {
+        doc.setFillColor(19, 155, 152)
+        doc.roundedRect(trackX, chartTop + 10, Math.max(1.5, trackW * Number(count) / maxBand), 4, 1, 1, "F")
+      }
     })
-    y += 38
+    y += chartHeight + 10
     const qCols = [{ label: "N°", x: margin, w: 10 }, { label: "Question", x: margin + 10, w: 125 }, { label: "Réponses", x: margin + 135, w: 25 }, { label: "Évaluées", x: margin + 160, w: 25 }, { label: "Correctes", x: margin + 185, w: 25 }, { label: "Réussite", x: margin + 210, w: 35 }]
     const drawQuestionHeader = () => { doc.setFillColor(19, 48, 71); doc.rect(margin, y, pageWidth - margin * 2, 9, "F"); doc.setFont("helvetica", "bold"); doc.setFontSize(8); doc.setTextColor(255, 255, 255); qCols.forEach(col => doc.text(col.label, col.x + 2, y + 6)); y += 9 }
     drawQuestionHeader()
     questionStats.forEach((item, index) => {
-      const wrapped = doc.splitTextToSize(item.text || "—", qCols[1].w - 4)
-      const rowHeight = Math.max(10, Math.min(24, wrapped.length * 3.5 + 4))
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(7.2)
+      const wrapped = doc.splitTextToSize(item.text || "—", qCols[1].w - 5)
+      const visibleLines = wrapped.slice(0, 5)
+      const rowHeight = Math.max(12, visibleLines.length * 3.8 + 5)
       if (y + rowHeight > pageHeight - 18) { doc.addPage(); header("ANALYSE PÉDAGOGIQUE · SUITE"); drawQuestionHeader() }
-      if (index % 2 === 1) { doc.setFillColor(245, 248, 251); doc.rect(margin, y, pageWidth - margin * 2, rowHeight, "F") }
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7); doc.setTextColor(...ink)
-      const vals = [String(item.number), "", String(item.totalResponses), String(item.gradedResponses), String(item.correctResponses), item.successRate == null ? "—" : item.successRate.toFixed(1) + " %"]
-      qCols.forEach((col, i) => { if (i !== 1) doc.text(vals[i], col.x + 2, y + 5.5) })
-      doc.text(wrapped.slice(0, 4), qCols[1].x + 2, y + 5.5)
-      doc.setDrawColor(226, 232, 240); doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight); y += rowHeight
+      if (index % 2 === 1) { doc.setFillColor(247, 250, 251); doc.rect(margin, y, pageWidth - margin * 2, rowHeight, "F") }
+      doc.setDrawColor(222, 231, 235)
+      doc.line(margin, y + rowHeight, pageWidth - margin, y + rowHeight)
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(7.5)
+      doc.setTextColor(19, 116, 110)
+      doc.text(String(item.number), qCols[0].x + 2, y + 6)
+      doc.setFont("helvetica", "normal")
+      doc.setFontSize(7.2)
+      doc.setTextColor(...ink)
+      doc.text(visibleLines, qCols[1].x + 2, y + 5.5)
+      const vals = [String(item.totalResponses), String(item.gradedResponses), String(item.correctResponses)]
+      qCols.slice(2, 5).forEach((col, i) => doc.text(vals[i], col.x + 2, y + 6))
+      const rate = item.successRate == null ? "—" : item.successRate.toFixed(1) + " %"
+      doc.setFont("helvetica", "bold")
+      doc.setTextColor(item.successRate == null ? 100 : 19, item.successRate == null ? 116 : 116, item.successRate == null ? 139 : 110)
+      doc.text(rate, qCols[5].x + 2, y + 6)
+      y += rowHeight
     })
     if (includeCopies) {
     sortedPdfAttempts.forEach((a, index) => {
