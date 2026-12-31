@@ -322,6 +322,9 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       doc.setFont("helvetica", "bold")
       doc.setFontSize(15)
       doc.text("ONLINE QUIZ", margin, 12)
+      doc.setDrawColor(35, 170, 164)
+      doc.setLineWidth(0.8)
+      doc.line(margin, 24, margin + 35, 24)
       doc.setFont("helvetica", "normal")
       doc.setFontSize(8)
       doc.text(subtitle, margin, 20)
@@ -363,16 +366,22 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     const cardW = (pageWidth - margin * 2 - gap * 3) / 4
     metrics.forEach((metric, i) => {
       const x = margin + i * (cardW + gap)
-      doc.setFillColor(244, 248, 251)
-      doc.setDrawColor(218, 226, 234)
-      doc.roundedRect(x, y, cardW, 22, 2, 2, "FD")
-      doc.setFontSize(7)
-      doc.setTextColor(100, 116, 139)
-      doc.text(metric[0], x + 4, y + 7)
+      if (i > 0) {
+        doc.setDrawColor(218, 228, 233)
+        doc.line(x - 2.5, y + 1, x - 2.5, y + 21)
+      }
+      if (i === 0) {
+        doc.setFillColor(19, 155, 152)
+        doc.rect(x, y + 1, 1.2, 20, "F")
+      }
       doc.setFont("helvetica", "bold")
-      doc.setFontSize(14)
+      doc.setFontSize(6.8)
+      doc.setTextColor(100, 116, 139)
+      doc.text(metric[0], x + 5, y + 7)
+      doc.setFont("helvetica", "bold")
+      doc.setFontSize(15)
       doc.setTextColor(...teal)
-      doc.text(metric[1], x + 4, y + 16)
+      doc.text(metric[1], x + 5, y + 17)
       doc.setFont("helvetica", "normal")
     })
     y += 32
