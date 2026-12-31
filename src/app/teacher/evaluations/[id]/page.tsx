@@ -49,7 +49,7 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
   });
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="teacher-evaluation-page min-h-screen bg-[#07090e] text-slate-100">
       <header className="sticky top-0 z-40 border-b border-cyan-400/15 bg-[#0b1019]/95 shadow-[0_4px_24px_rgba(0,0,0,.22)] backdrop-blur print:hidden">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-3 px-4 py-3 sm:py-4">
           <Link href="/teacher" aria-label="Retour au tableau de bord" className="rounded-xl border border-cyan-400/15 bg-cyan-300/5 p-2 text-cyan-300 transition hover:border-cyan-300/40 hover:bg-cyan-300/10"><ArrowLeft className="h-5 w-5" /></Link>
