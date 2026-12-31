@@ -316,18 +316,18 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     let y = 0
 
     const header = (subtitle: string) => {
-      doc.setFillColor(13, 35, 49)
-      doc.rect(0, 0, pageWidth, 29, "F")
-      doc.setTextColor(255, 255, 255)
+      // En-tête clair : aucune bande ni bordure sombre sur le document imprimé.
+      doc.setTextColor(...ink)
       doc.setFont("helvetica", "bold")
-      doc.setFontSize(15)
+      doc.setFontSize(14)
       doc.text("ONLINE QUIZ", margin, 12)
       doc.setDrawColor(35, 170, 164)
-      doc.setLineWidth(0.8)
-      doc.line(margin, 24, margin + 35, 24)
+      doc.setLineWidth(0.7)
+      doc.line(margin, 17, margin + 30, 17)
       doc.setFont("helvetica", "normal")
       doc.setFontSize(8)
-      doc.text(subtitle, margin, 20)
+      doc.setTextColor(100, 116, 139)
+      doc.text(subtitle, margin, 25)
       doc.setTextColor(...ink)
       y = 38
     }
