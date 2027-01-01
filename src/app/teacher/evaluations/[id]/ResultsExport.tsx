@@ -506,7 +506,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor(...ink)
       doc.text(doc.splitTextToSize(a.firstName + " " + a.lastName, pageWidth - margin * 2), margin, y); y += 10
       doc.setFont("helvetica", "normal"); doc.setFontSize(9)
-      doc.text("Matricule : " + (a.matricule || "—") + " · Note : " + (a.score ?? "—") + " / " + (a.maxScore ?? "—") + " · Rang : " + (a.score == null ? "—" : index + 1), margin, y); y += 10
+      doc.text("Matricule : " + (a.matricule || "—") + " · Note : " + (a.score ?? "—") + " / " + (a.maxScore ?? "—") + " · Rang : " + (a.score == null || (a.maxScore ?? 0) <= 0 ? "—" : sortedPdfAttempts.slice(0, index + 1).filter(candidate => candidate.score != null && (candidate.maxScore ?? 0) > 0).length), margin, y); y += 10
       a.answers.forEach((answer, j) => {
         const display = (value: string | null) => { if (!value) return "Aucune réponse"; try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed) } catch { return value } }
         const lines = ["Question " + (j + 1) + " : " + answer.questionText, "Réponse : " + display(answer.studentAnswer), "Attendu : " + display(answer.expectedAnswer), "Points : " + (answer.pointsAwarded ?? "—") + " / " + answer.maxPoints + " · " + (!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée")]
@@ -548,7 +548,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       const percent = a.score != null && (a.maxScore ?? 0) > 0 ? (Number(a.score) / Number(a.maxScore) * 100).toFixed(1) + " %" : "—"
       const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"
       const result = a.score == null || (a.maxScore ?? 0) <= 0 ? "Non corrigée" : Number(a.score) / Number(a.maxScore) >= 0.5 ? "Admis" : "À reprendre"
-      return `<tr><td>${a.score == null ? "—" : i + 1}</td><td>${escape(a.firstName)} ${escape(a.lastName)}</td><td>${escape(a.matricule)}</td><td>${a.score == null ? "—" : escape(a.score + " / " + (a.maxScore ?? "—"))}</td><td>${percent}</td><td>${result}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${new Date(a.startedAt).toLocaleDateString("fr-FR")}</td></tr>`
+      return `<tr><td>${a.score == null || (a.maxScore ?? 0) <= 0 ? "—" : sortedForWord.slice(0, i + 1).filter(candidate => candidate.score != null && (candidate.maxScore ?? 0) > 0).length}</td><td>${escape(a.firstName)} ${escape(a.lastName)}</td><td>${escape(a.matricule)}</td><td>${a.score == null ? "—" : escape(a.score + " / " + (a.maxScore ?? "—"))}</td><td>${percent}</td><td>${result}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${new Date(a.startedAt).toLocaleDateString("fr-FR")}</td></tr>`
     }).join("")
     const questionRows = questionStats.map((item) => "<tr><td>" + item.number + "</td><td>" + escape(item.text) + "</td><td>" + escape(item.type) + "</td><td>" + item.totalResponses + "</td><td>" + item.gradedResponses + "</td><td>" + item.correctResponses + "</td><td>" + (item.successRate == null ? "—" : item.successRate.toFixed(1) + " %") + "</td></tr>").join("")
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Résultats - ${escape(evaluationTitle)}</title><style>
@@ -609,20 +609,22 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-2 print:hidden">
-      <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 text-xs font-medium text-slate-300"><input type="checkbox" checked={includeCopies} onChange={(event) => setIncludeCopies(event.target.checked)} className="h-4 w-4 accent-violet-400" /> Inclure les copies individuelles dans les exports</label>
-      <button type="button" onClick={exportExcel} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700">
-        <Download className="h-4 w-4" /> Télécharger Excel (.xlsx)
-      </button>
-      <button type="button" onClick={exportPdfReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100">
-        <Download className="h-4 w-4" /> Télécharger PDF
-      </button>
-      <button type="button" onClick={exportWordReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-        <Download className="h-4 w-4" /> Télécharger Word (.doc)
-      </button>
-      <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
-        <Printer className="h-4 w-4" /> Imprimer
-      </button>
+    <div className="flex w-full flex-col gap-3 print:hidden lg:w-auto lg:items-end">
+      <label className="inline-flex min-h-11 w-full items-center gap-2 rounded-xl border border-violet-300/20 bg-violet-300/[.06] px-3 text-xs font-medium leading-5 text-slate-300 lg:w-auto"><input type="checkbox" checked={includeCopies} onChange={(event) => setIncludeCopies(event.target.checked)} className="h-4 w-4 shrink-0 accent-violet-400" /> Inclure les copies individuelles dans les exports</label>
+      <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4 lg:w-auto">
+        <button type="button" onClick={exportExcel} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-cyan-300 px-3 py-2.5 text-xs font-bold text-slate-950 shadow-sm transition hover:bg-cyan-200 sm:text-sm">
+          <Download className="h-4 w-4 shrink-0" /> Excel (.xlsx)
+        </button>
+        <button type="button" onClick={exportPdfReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-cyan-300/25 bg-cyan-300/[.07] px-3 py-2.5 text-xs font-semibold text-cyan-100 transition hover:bg-cyan-300/15 sm:text-sm">
+          <Download className="h-4 w-4 shrink-0" /> PDF
+        </button>
+        <button type="button" onClick={exportWordReport} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800/70 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 sm:text-sm">
+          <Download className="h-4 w-4 shrink-0" /> Word (.doc)
+        </button>
+        <button type="button" onClick={() => window.print()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-800/70 px-3 py-2.5 text-xs font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-700 sm:text-sm">
+          <Printer className="h-4 w-4 shrink-0" /> Imprimer
+        </button>
+      </div>
     </div>
   )
 }
