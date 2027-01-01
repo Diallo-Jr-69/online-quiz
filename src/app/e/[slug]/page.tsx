@@ -408,10 +408,10 @@ export default function StudentEvalPage() {
   if (step === "quiz" && questions.length > 0) {
     const q = questions[currentIdx];
     return (
-      <div className="student-quiz-screen min-h-screen bg-slate-50">
-        <header className="student-quiz-header bg-white border-b sticky top-0 z-40 px-4 py-3">
+      <div className="student-quiz-screen min-h-screen bg-[#07090e] text-slate-100">
+        <header className="student-quiz-header sticky top-0 z-40 border-b border-cyan-300/15 bg-[#0b111b]/95 px-4 py-3 shadow-[0_8px_30px_rgba(0,0,0,.2)] backdrop-blur">
           <div className="student-quiz-header-row max-w-3xl mx-auto flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-slate-800 sm:inline">ONLINE QUIZ</span></div>
+            <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-cyan-100 sm:inline">ONLINE QUIZ</span></div>
             <span className="student-quiz-counter font-medium">Question {currentIdx + 1} / {questions.length}</span>
             {q.timeLimit && (() => {
               const remaining = Math.max(0, Math.min(q.timeLimit, questionTimeLeft));
@@ -438,31 +438,31 @@ export default function StudentEvalPage() {
             );
           })()}
         </header>
-        <main className="max-w-3xl mx-auto px-4 py-8">
-          <div className="student-paper bg-white rounded-2xl border p-6 shadow-sm">
-            <p className="text-lg font-medium mb-6">{q.text}</p>
+        <main className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
+          <div className="student-paper rounded-2xl border border-cyan-300/15 bg-[#101824] p-5 shadow-[0_20px_60px_rgba(0,0,0,.28)] sm:p-8">
+            <p className="mb-6 whitespace-pre-wrap text-lg font-semibold leading-8 text-white">{q.text}</p>
             {(q.type === "QCM" || q.type === "SELECT") ? (
               <div className="space-y-3">
-                {q.type === "QCM" && <p className="text-sm text-slate-500">Plusieurs réponses peuvent être correctes.</p>}
+                {q.type === "QCM" && <p className="text-sm text-slate-400">Plusieurs réponses peuvent être correctes.</p>}
                 {(q.options || []).map((opt, i) => {
                   const selected = answers[q.id];
                   const checked = q.type === "QCM" ? Array.isArray(selected) && selected.includes(opt) : selected === opt;
-                  return <label key={i} className={`flex items-center gap-3 rounded-lg border p-3 transition cursor-pointer ${checked ? "border-indigo-500 bg-indigo-50" : "hover:bg-slate-50"}`}>
+                  return <label key={i} className={`flex items-center gap-3 rounded-lg border p-3 transition cursor-pointer ${checked ? "border-cyan-300 bg-cyan-300/10 shadow-[0_0_0_1px_rgba(103,232,249,.12)]" : "border-slate-700 bg-[#0b111b] hover:border-cyan-300/40 hover:bg-white/[.03]"}`}>
                     <input type={q.type === "QCM" ? "checkbox" : "radio"} name={q.id} checked={checked} onChange={(e) => {
                       if (q.type === "QCM") {
                         const current = Array.isArray(selected) ? selected : [];
                         setAnswers({ ...answers, [q.id]: e.target.checked ? [...current, opt] : current.filter((v) => v !== opt) });
                       } else setAnswers({ ...answers, [q.id]: opt });
-                    }} className="text-indigo-600" />
+                    }} className="accent-cyan-300" />
                     <span>{opt}</span>
                   </label>;
                 })}
               </div>
             ) : (
-              <textarea value={typeof answers[q.id] === "string" ? answers[q.id] as string : ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} rows={5} className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Votre réponse..." />
+              <textarea value={typeof answers[q.id] === "string" ? answers[q.id] as string : ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} rows={5} className="w-full rounded-xl border border-slate-700 bg-[#0b111b] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="Votre réponse..." />
             )}
             <div className="mt-8 flex justify-end">
-              <button onClick={nextQuestion} className="px-6 py-2.5 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium">
+              <button onClick={nextQuestion} className="min-h-12 rounded-xl bg-cyan-300 px-6 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-200 focus:ring-offset-2 focus:ring-offset-[#101824]">
                 {currentIdx < questions.length - 1 ? "Passer à la question suivante" : "Soumettre mes réponses"}
               </button>
             </div>
