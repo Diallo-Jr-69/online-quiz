@@ -202,28 +202,44 @@ export default function StudentEvalPage() {
   }, [step, attemptId, deviceId, slug]);
 
   async function startQuiz() {
-    if (!form.name || !form.firstName || !form.matricule || !deviceId) return;
+    const studentInfo = {
+      name: form.name.trim(),
+      firstName: form.firstName.trim(),
+      matricule: form.matricule.trim().toUpperCase(),
+    };
+    if (!studentInfo.name || !studentInfo.firstName || !studentInfo.matricule || !deviceId) return;
     setStep("loading");
-    const res = await fetch(`/api/eval/${slug}/start`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, deviceId }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      setErrorMsg(data.error || "Erreur");
+    setErrorMsg("");
+    try {
+      const res = await fetch(`/api/eval/${slug}/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...studentInfo, deviceId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setErrorMsg(data.error || "Impossible de valider vos informations. Vérifiez-les puis réessayez.");
+        setStep("error");
+        return;
+      }
+      if (data.alreadyCompleted) {
+        setScore(data);
+        setStep("result");
+        return;
+      }
+      if (!data.attemptId || !Array.isArray(data.questions) || data.questions.length === 0) {
+        setErrorMsg("L’évaluation n’a pas pu être préparée. Veuillez réessayer ou contacter votre enseignant.");
+        setStep("error");
+        return;
+      }
+      submissionStartedRef.current = false;
+      setAttemptId(data.attemptId);
+      setQuestions(data.questions);
+      setStep("quiz");
+    } catch {
+      setErrorMsg("Connexion impossible au serveur. Vérifiez votre accès Internet puis réessayez.");
       setStep("error");
-      return;
     }
-    if (data.alreadyCompleted) {
-      setScore(data);
-      setStep("result");
-      return;
-    }
-    submissionStartedRef.current = false;
-    setAttemptId(data.attemptId);
-    setQuestions(data.questions);
-    setStep("quiz");
   }
 
   async function submitQuiz(autoExit = false) {
@@ -318,7 +334,11 @@ export default function StudentEvalPage() {
           <div className="mb-5 flex justify-center"><BrandLogo size={58}/></div>
           <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
           <h1 className="mb-2 text-xl font-bold text-white">Impossible de continuer</h1>
-          <p className="text-slate-300">{errorMsg}</p>
+          <p role="alert" className="text-slate-300">{errorMsg}</p>
+          <div className="mt-6 flex flex-col gap-3">
+            {evalInfo && <button type="button" onClick={() => setStep("form")} className="min-h-11 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 transition hover:bg-cyan-200">Vérifier mes informations et réessayer</button>}
+            <a href="/etudiant" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-600 px-5 text-sm font-semibold text-slate-200 transition hover:border-cyan-300/50 hover:text-cyan-200">Retour à l’accès étudiant</a>
+          </div>
         </div>
       </div>
     );
