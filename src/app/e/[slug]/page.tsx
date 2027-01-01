@@ -305,7 +305,7 @@ export default function StudentEvalPage() {
 
   if (step === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#07090e] text-slate-100">
         <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
       </div>
     );
@@ -313,12 +313,12 @@ export default function StudentEvalPage() {
 
   if (step === "error") {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
+      <div className="flex min-h-screen items-center justify-center bg-[#07090e] px-4 text-slate-100">
+        <div className="w-full max-w-md rounded-2xl border border-cyan-300/15 bg-[#101824] p-8 text-center shadow-[0_20px_60px_rgba(0,0,0,.3)]">
           <div className="mb-5 flex justify-center"><BrandLogo size={58}/></div>
           <XCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-          <h1 className="text-xl font-bold mb-2">Impossible de continuer</h1>
-          <p className="text-slate-600">{errorMsg}</p>
+          <h1 className="mb-2 text-xl font-bold text-white">Impossible de continuer</h1>
+          <p className="text-slate-300">{errorMsg}</p>
         </div>
       </div>
     );
@@ -329,11 +329,11 @@ export default function StudentEvalPage() {
       <div className="min-h-screen flex items-center justify-center px-4">
         <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
           <div className="mb-5 flex justify-center"><BrandLogo size={58}/></div>
-          <Clock className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+          <Clock className="mx-auto mb-4 h-12 w-12 text-cyan-300" />
           <h1 className="text-xl font-bold mb-2">{evalInfo.title}</h1>
-          <p className="text-slate-600 mb-6">Cette évaluation n’a pas encore commencé.</p>
-          <div className="text-4xl font-mono font-bold text-indigo-600">{formatTime(countdown)}</div>
-          <p className="text-sm text-slate-500 mt-2">Début de l’évaluation dans</p>
+          <p className="mb-6 text-slate-300">Cette évaluation n’a pas encore commencé.</p>
+          <div className="font-mono text-4xl font-bold text-cyan-200">{formatTime(countdown)}</div>
+          <p className="mt-2 text-sm text-slate-400">Début de l’évaluation dans</p>
         </div>
       </div>
     );
