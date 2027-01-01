@@ -37,7 +37,7 @@ table { border-collapse: collapse; }
 .bg-indigo-50 { background-color: rgba(34,211,238,.10) !important; }
 .border-slate-200, .border-slate-300, .border-gray-200 { border-color: rgba(34,211,238,.16) !important; }
 .shadow-sm { box-shadow: 0 8px 30px rgba(0,0,0,.22), 0 0 20px rgba(34,211,238,.035) !important; }
-.text-indigo-950, .text-emerald-950, .text-slate-950 { color: #eafaff !important; }
+.text-indigo-950, .text-emerald-950 { color: #eafaff !important; }
 .text-emerald-700 { color: #6ee7b7 !important; }
 .text-rose-700 { color: #fda4af !important; }
 .text-amber-700 { color: #fcd34d !important; }
@@ -2209,3 +2209,7 @@ button, button * {
     padding:0 !important;
   }
 }
+
+
+/* Contraste des actions : conserver les couleurs de texte explicitement choisies */
+.text-slate-950 { color:#020617; }
