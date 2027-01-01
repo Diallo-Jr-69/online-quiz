@@ -68,7 +68,7 @@ export default function HomePage() {
             </span>
           </Link>
 
-          <nav aria-label="Accès au compte" className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <nav aria-label="Navigation principale" className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-3"><div className="hidden items-center gap-5 lg:flex"><Link href="/a-propos" className="text-sm font-medium text-slate-400 transition hover:text-cyan-200">À propos</Link><Link href="/contact" className="text-sm font-medium text-slate-400 transition hover:text-cyan-200">Contact</Link></div>
             <Link href="/auth/login" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/15 px-2.5 text-[11px] font-bold text-slate-200 transition hover:border-cyan-300/40 hover:bg-white/[0.06] sm:px-4 sm:text-sm">
               Connexion
             </Link>
@@ -143,6 +143,32 @@ export default function HomePage() {
                 <p className="mt-3 text-sm leading-7 text-slate-400">{description}</p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-white/10 bg-[#080d16] px-5 py-20 sm:px-8 sm:py-24">
+        <div className="mx-auto max-w-7xl">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-cyan-300">Un parcours adapté à chacun</p>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">Deux espaces. Un même objectif : mieux évaluer.</h2>
+            <p className="mt-4 leading-7 text-slate-400">Chaque profil dispose d’un environnement pensé pour ses tâches, sans mélanger la préparation des sujets et la participation aux examens.</p>
+          </div>
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <article className="relative overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-cyan-300/[0.10] to-[#101a29] p-7 sm:p-9">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-cyan-300 text-slate-950"><Users size={24}/></div>
+              <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-cyan-200">Pour les enseignants</p>
+              <h3 className="mt-3 text-2xl font-extrabold text-white">Préparez et pilotez vos évaluations.</h3>
+              <p className="mt-3 max-w-lg leading-7 text-slate-300">Créez vos sujets, organisez les questions et les durées, partagez l’accès aux étudiants puis consultez les participations et les résultats.</p>
+              <Link href="/auth/register" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 transition hover:bg-cyan-200">Accéder à l’espace enseignant <ArrowRight size={17}/></Link>
+            </article>
+            <article className="relative overflow-hidden rounded-3xl border border-blue-400/20 bg-gradient-to-br from-blue-400/[0.10] to-[#101a29] p-7 sm:p-9">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-300 text-slate-950"><CheckCircle2 size={24}/></div>
+              <p className="mt-7 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Pour les étudiants</p>
+              <h3 className="mt-3 text-2xl font-extrabold text-white">Passez vos examens en toute clarté.</h3>
+              <p className="mt-3 max-w-lg leading-7 text-slate-300">Rejoignez une évaluation avec son code, répondez aux questions dans un espace dédié et consultez votre fiche de résultats lorsqu’elle est disponible.</p>
+              <Link href="/etudiant" className="mt-7 inline-flex min-h-12 items-center gap-2 rounded-xl border border-blue-200/30 bg-white/[0.06] px-5 font-bold text-white transition hover:bg-white/10">Rejoindre une évaluation <ArrowRight size={17}/></Link>
+            </article>
           </div>
         </div>
       </section>
