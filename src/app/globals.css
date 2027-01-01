@@ -2190,3 +2190,22 @@ button, button * {
   color:#07111b !important;
   box-shadow:0 9px 24px rgba(8,145,178,.2) !important;
 }
+
+/* Impression — supprimer tout cadre externe sombre sans retirer les séparateurs du rapport */
+@media print {
+  html, body, .teacher-evaluation-page, .print-report {
+    border:0 !important;
+    outline:0 !important;
+    box-shadow:none !important;
+  }
+  .teacher-evaluation-page,
+  .print-report {
+    background:#fff !important;
+  }
+  .print-report {
+    width:100% !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:0 !important;
+  }
+}
