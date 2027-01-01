@@ -4,7 +4,7 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { Loader2, ArrowRight, ShieldCheck, LockKeyhole } from "lucide-react";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
@@ -32,17 +32,41 @@ export default function LoginPage() {
     const session=await sessionResponse.json();setLoading(false);
     router.replace(session?.user?.role==="ADMIN"?"/admin":"/teacher");router.refresh();
   }
-  return <main className="min-h-screen flex items-center justify-center px-4 bg-[#07070b] text-white">
-    <div className="w-full max-w-md">
-      <div className="mb-8 text-center"><Link href="/" className="inline-flex items-center gap-2 text-xl font-bold text-cyan-300"><BrandLogo size={48}/>Online Quiz</Link><h1 className="mt-6 text-2xl font-bold">Connexion</h1><p className="mt-1 text-slate-400">Connectez-vous pour accéder à votre espace de travail.</p></div>
-      <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-cyan-400/20 bg-[#101019] p-8 shadow-[0_0_40px_rgba(34,211,238,.10)]">
-        {verificationSent&&<div className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-300">Un lien de confirmation a été envoyé. Vérifiez votre boîte Gmail et vos courriers indésirables.</div>}
-        {error&&<div className="rounded-lg border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-300">{error}</div>}
-        <div><label className="mb-1.5 block text-sm">Adresse e-mail</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-black/40 px-3 py-3 text-white outline-none focus:border-cyan-300" placeholder="nom@exemple.com"/></div>
-        <div><div className="mb-1.5 flex items-center justify-between"><label className="text-sm">Mot de passe</label><Link href="/auth/forgot-password" className="text-xs text-cyan-300 hover:underline">Mot de passe oublié ?</Link></div><input type="password" required value={password} onChange={e=>setPassword(e.target.value)} className="w-full rounded-lg border border-slate-700 bg-black/40 px-3 py-3 text-white outline-none focus:border-cyan-300" placeholder="Votre mot de passe"/></div>
-        <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-lg bg-cyan-300 py-3 font-bold text-black disabled:opacity-50">{loading&&<Loader2 className="h-4 w-4 animate-spin"/>}Se connecter</button>
-        <p className="text-center text-sm text-slate-400">Vous n’avez pas encore de compte ? <Link href="/auth/register" className="font-semibold text-cyan-300 hover:underline">Créer un compte</Link></p>
-      </form>
-    </div>
-  </main>;
+
+  return (
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#060a12] px-4 py-10 text-white">
+      <div className="pointer-events-none absolute -left-36 top-0 h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl"/>
+      <div className="pointer-events-none absolute -right-36 bottom-0 h-96 w-96 rounded-full bg-blue-600/10 blur-3xl"/>
+      <section className="relative w-full max-w-md">
+        <div className="mb-7 text-center">
+          <Link href="/" className="inline-flex items-center gap-3 text-xl font-black tracking-tight">
+            <BrandLogo size={52}/><span>ONLINE <span className="text-cyan-300">QUIZ</span></span>
+          </Link>
+          <div className="mx-auto mt-7 grid h-14 w-14 place-items-center rounded-2xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-200">
+            <LockKeyhole size={25}/>
+          </div>
+          <h1 className="mt-5 text-3xl font-bold tracking-tight">Content de vous revoir</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-400">Connectez-vous pour retrouver votre espace et gérer vos activités.</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-5 rounded-3xl border border-white/10 bg-[#0d1421]/95 p-6 shadow-2xl shadow-black/40 sm:p-8">
+          {verificationSent&&<div role="status" className="rounded-xl border border-emerald-400/30 bg-emerald-400/10 p-3 text-sm text-emerald-200">Un lien de confirmation a été envoyé. Vérifiez votre boîte de réception et vos courriers indésirables.</div>}
+          {error&&<div role="alert" className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-sm leading-6 text-rose-200">{error}</div>}
+          <label className="block text-sm font-medium text-slate-300">Adresse e-mail
+            <input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#080e18] px-4 py-3.5 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="nom@exemple.com"/>
+          </label>
+          <label className="block text-sm font-medium text-slate-300">Mot de passe
+            <input type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#080e18] px-4 py-3.5 text-white outline-none transition placeholder:text-slate-600 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="Votre mot de passe"/>
+          </label>
+          <div className="-mt-1 flex justify-end"><Link href="/auth/forgot-password" className="text-sm font-medium text-cyan-300 transition hover:text-cyan-200">Mot de passe oublié ?</Link></div>
+          <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 px-5 py-3.5 font-bold text-slate-950 transition hover:bg-cyan-200 disabled:cursor-not-allowed disabled:opacity-60">
+            {loading?<Loader2 className="h-5 w-5 animate-spin"/>:<>Se connecter <ArrowRight size={18}/></>}
+          </button>
+          <div className="flex items-center gap-3 text-xs text-slate-600"><div className="h-px flex-1 bg-white/10"/><span>ACCÈS SÉCURISÉ</span><div className="h-px flex-1 bg-white/10"/></div>
+          <p className="flex items-center justify-center gap-2 text-xs text-slate-500"><ShieldCheck size={15} className="text-cyan-300"/> Vos identifiants restent protégés.</p>
+        </form>
+        <p className="mt-6 text-center text-sm text-slate-400">Vous n’avez pas encore de compte ? <Link href="/auth/register" className="font-semibold text-cyan-300 transition hover:text-cyan-200">Créer un compte</Link></p>
+        <Link href="/" className="mt-5 block text-center text-xs text-slate-600 transition hover:text-slate-300">Retour à l’accueil</Link>
+      </section>
+    </main>
+  );
 }
