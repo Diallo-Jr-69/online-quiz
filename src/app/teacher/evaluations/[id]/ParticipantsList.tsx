@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp, FileText, X } from "lucide-react";
+import { ChevronDown, FileText, Search, X } from "lucide-react";
 
 type P = {
   id:string; firstName:string; lastName:string; matricule:string; score:number|null;
@@ -21,6 +21,15 @@ function statusLabel(p:P) {
 }
 export function ParticipantsList({participants}:{participants:P[]}) {
   const [opened,setOpened]=useState<string|null>(null);
+  const [search,setSearch]=useState("");
+  const [statusFilter,setStatusFilter]=useState("ALL");
+  const filteredParticipants=participants.filter(p=>{
+    const term=search.trim().toLocaleLowerCase("fr");
+    const matchesSearch=!term||`${p.firstName} ${p.lastName} ${p.matricule}`.toLocaleLowerCase("fr").includes(term);
+    const done=p.status==="COMPLETED"||p.status==="GRADED";
+    const matchesStatus=statusFilter==="ALL"||(statusFilter==="DONE"&&done)||(statusFilter==="PENDING"&&!done&&!p.leftEarly)||(statusFilter==="AUTO"&&p.leftEarly);
+    return matchesSearch&&matchesStatus;
+  });
   const selected=participants.find(p=>p.id===opened) || null;
   useEffect(()=>{
     if(!opened) return;
@@ -33,16 +42,30 @@ export function ParticipantsList({participants}:{participants:P[]}) {
   if (!participants.length) return <div className="rounded-2xl border border-dashed border-slate-700 bg-[#111c2d] p-8 text-center text-sm text-slate-400">Aucun étudiant n’a encore passé cette évaluation.</div>;
   return <>
     <div className="overflow-hidden rounded-2xl border border-slate-700/70 bg-[#101a29] shadow-xl shadow-black/20">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/70 px-4 py-4 sm:px-5">
-        <div><h3 className="font-semibold text-slate-100">Liste des participants</h3><p className="mt-1 text-xs text-slate-400">Ouvrez une copie dans une fenêtre dédiée.</p></div>
-        <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-xs font-semibold text-cyan-200">{participants.length} participant{participants.length>1?"s":""}</span>
+      <div className="space-y-4 border-b border-slate-700/70 px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><h3 className="font-semibold text-slate-100">Liste des participants</h3><p className="mt-1 text-xs text-slate-400">Recherchez un étudiant ou filtrez les participations, puis ouvrez une copie.</p></div>
+          <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-xs font-semibold text-cyan-200">{filteredParticipants.length} / {participants.length} participant{participants.length>1?"s":""}</span>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px]">
+          <label className="relative block">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/>
+            <input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nom, prénom ou matricule..." aria-label="Rechercher un participant" className="min-h-11 w-full rounded-xl border border-slate-700 bg-[#0b1422] py-2.5 pl-10 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10"/>
+          </label>
+          <select value={statusFilter} onChange={event=>setStatusFilter(event.target.value)} aria-label="Filtrer par statut" className="min-h-11 w-full rounded-xl border border-slate-700 bg-[#0b1422] px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10">
+            <option value="ALL">Tous les statuts</option>
+            <option value="DONE">Terminés</option>
+            <option value="PENDING">En cours</option>
+            <option value="AUTO">Soumis automatiquement</option>
+          </select>
+        </div>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead><tr className="bg-[#17263a] text-xs uppercase tracking-wider text-slate-300">
             <th className="w-14 px-4 py-3">N°</th><th className="px-4 py-3">Participant</th><th className="px-4 py-3">Matricule</th><th className="px-4 py-3">Note</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3">Durée</th><th className="px-4 py-3 text-right">Copie</th>
           </tr></thead>
-          <tbody>{participants.map((p,i)=>{
+          <tbody>{filteredParticipants.map((p,i)=>{
             const done=p.status==="COMPLETED"||p.status==="GRADED";
             return <tr key={p.id} className="transition-colors duration-150 hover:bg-cyan-300/[.055]">
               <td className="border-b border-slate-700/60 px-4 py-4 text-slate-400">{i+1}</td>
@@ -53,7 +76,7 @@ export function ParticipantsList({participants}:{participants:P[]}) {
               <td className="border-b border-slate-700/60 px-4 py-4 text-slate-300">{p.timeSpent==null?"—":Math.floor(p.timeSpent/60)+" min "+p.timeSpent%60+" s"}</td>
               <td className="border-b border-slate-700/60 px-4 py-4 text-right"><button type="button" onClick={()=>setOpened(p.id)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-300/[.08] px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-200/60 hover:bg-cyan-300/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Voir la copie <ChevronDown size={15}/></button></td>
             </tr>;
-          })}</tbody>
+          })}{filteredParticipants.length===0&&<tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">Aucun participant ne correspond à ces critères.</td></tr>}</tbody>
         </table>
       </div>
       <p className="border-t border-slate-700/70 px-4 py-3 text-xs text-slate-500 sm:hidden">Faites défiler horizontalement le tableau pour afficher toutes les colonnes.</p>
