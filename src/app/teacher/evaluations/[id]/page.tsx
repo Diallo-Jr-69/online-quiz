@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth"
 import { redirect, notFound } from "next/navigation"
 import { headers } from "next/headers"
 import Link from "next/link"
-import { ArrowLeft, Users, ClipboardList, ExternalLink, Clock3 } from "lucide-react"
+import { ArrowLeft, Users, ClipboardList, ExternalLink, Clock3, CircleCheck, ShieldAlert, ClipboardCheck } from "lucide-react"
 import { BrandLogo } from "@/components/BrandLogo"
 import { prisma } from "@/lib/prisma"
 import { GradeOpenQuestions } from "./GradeOpenQuestions"
@@ -34,6 +34,9 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
     answerId: ans.id, attemptId: a.id, studentName: `${a.studentFirstName} ${a.studentName}`,
     matricule: a.matricule, questionText: ans.question.text, studentAnswer: ans.studentAnswer || "", maxPoints: ans.question.points,
   })))
+  const completedAttempts = evaluation.attempts.filter(a => !a.leftEarly && (a.status === "COMPLETED" || a.status === "GRADED")).length
+  const automaticAttempts = evaluation.attempts.filter(a => a.leftEarly).length
+  const pendingAttempts = evaluation.attempts.length - completedAttempts - automaticAttempts
   const gradedAttempts = evaluation.attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
   const percentages = gradedAttempts.map(a => Math.max(0, Math.min(100, (Number(a.score) / Number(a.maxScore)) * 100)))
   const averagePercent = percentages.length ? percentages.reduce((sum, value) => sum + value, 0) / percentages.length : 0
@@ -76,9 +79,12 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
           </div>
           <p className="mt-3 break-all text-xs text-slate-400">Identifiant : {evaluation.slug}</p>
         </section>}
-        {!evaluation.isDraft && <section className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-3 print:hidden">
+        {!evaluation.isDraft && <section aria-label="Indicateurs de participation" className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6 print:hidden">
           <InfoCard icon={<ClipboardList className="h-5 w-5" />} label="Questions" value={evaluation.questions.length} />
           <InfoCard icon={<Users className="h-5 w-5" />} label="Participants" value={evaluation.attempts.length} />
+          <InfoCard icon={<CircleCheck className="h-5 w-5" />} label="Terminées" value={completedAttempts} />
+          <InfoCard icon={<ShieldAlert className="h-5 w-5" />} label="Soumissions auto" value={automaticAttempts} />
+          <InfoCard icon={<ClipboardCheck className="h-5 w-5" />} label="Corrections en attente" value={toGrade.length} />
           <InfoCard icon={<Clock3 className="h-5 w-5" />} label="Durée" value={`${evaluation.totalDuration} min`} />
         </section>}
         <section className="report-question-content mb-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><div className="mb-4 flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Sujet évalué</p><h2 className="mt-1 text-lg font-bold text-slate-900">Contenu du sujet · {evaluation.questions.length} question(s)</h2></div><Link href={`/teacher/evaluations/new?edit=${evaluation.id}`} className="print:hidden text-sm font-semibold text-indigo-600 hover:text-indigo-800">Modifier</Link></div>{evaluation.questions.length === 0 ? <p className="text-sm text-slate-500">Aucune question enregistrée pour le moment.</p> : <ol className="space-y-3">{evaluation.questions.map((q, index) => <li key={q.id} className="report-question-item rounded-xl border border-slate-200 p-4"><div className="flex flex-wrap items-center gap-2 text-xs"><span className="rounded-full bg-indigo-50 px-2 py-1 font-semibold text-indigo-700">Question {index + 1}</span><span className="text-slate-500">{q.type}</span><span className="text-slate-500">{q.points} point(s) · {q.timeLimit ?? 60} s</span></div><p className="mt-2 whitespace-pre-wrap text-sm font-medium text-slate-900">{q.text}</p>{q.options && <ul className="mt-2 space-y-1 pl-4 text-sm text-slate-600">{JSON.parse(q.options).map((option: string, i: number) => <li key={i} className="list-disc">{option}</li>)}</ul>}</li>)}</ol>}</section>
