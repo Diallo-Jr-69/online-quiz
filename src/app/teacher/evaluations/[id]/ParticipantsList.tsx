@@ -23,6 +23,7 @@ export function ParticipantsList({participants}:{participants:P[]}) {
   const [opened,setOpened]=useState<string|null>(null);
   const [search,setSearch]=useState("");
   const [statusFilter,setStatusFilter]=useState("ALL");
+  const [sortBy,setSortBy]=useState("RECENT");
   const filteredParticipants=participants.filter(p=>{
     const term=search.trim().toLocaleLowerCase("fr");
     const matchesSearch=!term||`${p.firstName} ${p.lastName} ${p.matricule}`.toLocaleLowerCase("fr").includes(term);
@@ -30,6 +31,16 @@ export function ParticipantsList({participants}:{participants:P[]}) {
     const matchesStatus=statusFilter==="ALL"||(statusFilter==="DONE"&&done)||(statusFilter==="PENDING"&&!done&&!p.leftEarly)||(statusFilter==="AUTO"&&p.leftEarly);
     return matchesSearch&&matchesStatus;
   });
+  const percentage=(p:P)=>p.score!=null&&p.maxScore!=null&&p.maxScore>0?(p.score/p.maxScore)*100:null;
+  const sortedParticipants=[...filteredParticipants].sort((a,b)=>{
+    if(sortBy==="SCORE") return (percentage(b)??-1)-(percentage(a)??-1);
+    if(sortBy==="NAME") return (a.lastName+" "+a.firstName).localeCompare(b.lastName+" "+b.firstName,"fr");
+    if(sortBy==="DURATION") return (b.timeSpent??-1)-(a.timeSpent??-1);
+    return new Date(b.startedAt).getTime()-new Date(a.startedAt).getTime();
+  });
+  const ranked=[...participants].filter(p=>percentage(p)!==null).sort((a,b)=>(percentage(b)??0)-(percentage(a)??0));
+  const ranks=new Map<string,number>();
+  ranked.forEach((p,index)=>{if(index===0)ranks.set(p.id,1);else ranks.set(p.id,percentage(p)===percentage(ranked[index-1])?ranks.get(ranked[index-1].id)!:index+1);});
   const selected=participants.find(p=>p.id===opened) || null;
   useEffect(()=>{
     if(!opened) return;
@@ -47,7 +58,7 @@ export function ParticipantsList({participants}:{participants:P[]}) {
           <div><h3 className="font-semibold text-slate-100">Liste des participants</h3><p className="mt-1 text-xs text-slate-400">Recherchez un étudiant ou filtrez les participations, puis ouvrez une copie.</p></div>
           <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-xs font-semibold text-cyan-200">{filteredParticipants.length} / {participants.length} participant{participants.length>1?"s":""}</span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_220px]">
+        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_200px_200px]">
           <label className="relative block">
             <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"/>
             <input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Nom, prénom ou matricule..." aria-label="Rechercher un participant" className="min-h-11 w-full rounded-xl border border-slate-700 bg-[#0b1422] py-2.5 pl-10 pr-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10"/>
@@ -58,28 +69,32 @@ export function ParticipantsList({participants}:{participants:P[]}) {
             <option value="PENDING">En cours</option>
             <option value="AUTO">Soumis automatiquement</option>
           </select>
+          <select value={sortBy} onChange={event=>setSortBy(event.target.value)} aria-label="Trier les participants" className="min-h-11 w-full rounded-xl border border-slate-700 bg-[#0b1422] px-3 py-2.5 text-sm text-slate-100 outline-none focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10">
+            <option value="RECENT">Plus récents</option><option value="SCORE">Meilleures notes</option><option value="NAME">Ordre alphabétique</option><option value="DURATION">Durée décroissante</option>
+          </select>
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] text-left text-sm">
+        <table className="w-full min-w-[860px] text-left text-sm">
           <thead><tr className="bg-[#17263a] text-xs uppercase tracking-wider text-slate-300">
-            <th className="w-14 px-4 py-3">N°</th><th className="px-4 py-3">Participant</th><th className="px-4 py-3">Matricule</th><th className="px-4 py-3">Note</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3">Durée</th><th className="px-4 py-3 text-right">Copie</th>
+            <th className="w-14 px-4 py-3">N°</th><th className="px-4 py-3">Participant</th><th className="px-4 py-3">Matricule</th><th className="px-4 py-3">Rang</th><th className="px-4 py-3">Note / progression</th><th className="px-4 py-3">Statut</th><th className="px-4 py-3">Durée</th><th className="px-4 py-3 text-right">Copie</th>
           </tr></thead>
-          <tbody>{filteredParticipants.map((p,i)=>{
+          <tbody>{sortedParticipants.map((p,i)=>{
             const done=p.status==="COMPLETED"||p.status==="GRADED";
             return <tr key={p.id} className="transition-colors duration-150 hover:bg-cyan-300/[.055]">
               <td className="border-b border-slate-700/60 px-4 py-4 text-slate-400">{i+1}</td>
               <td className="border-b border-slate-700/60 px-4 py-4 font-semibold text-slate-100">{p.firstName} {p.lastName}</td>
               <td className="border-b border-slate-700/60 px-4 py-4 font-mono text-xs text-slate-300">{p.matricule||"—"}</td>
-              <td className="border-b border-slate-700/60 px-4 py-4 font-semibold tabular-nums text-slate-100">{p.score==null?"En attente":`${p.score} / ${p.maxScore??"—"}`}</td>
+              <td className="border-b border-slate-700/60 px-4 py-4 font-semibold tabular-nums text-cyan-200">{ranks.has(p.id)?"#"+ranks.get(p.id):"—"}</td>
+              <td className="border-b border-slate-700/60 px-4 py-4"><div className="font-semibold tabular-nums text-slate-100">{p.score==null?"En attente":p.score+" / "+(p.maxScore??"—")}</div>{percentage(p)!==null&&<div className="mt-2 flex items-center gap-2"><div className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-700"><div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-emerald-400" style={{width:Math.max(0,Math.min(100,percentage(p)!))+"%"}}/></div><span className="text-[11px] tabular-nums text-slate-400">{percentage(p)!.toFixed(1)} %</span></div>}</td>
               <td className="border-b border-slate-700/60 px-4 py-4"><span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${p.leftEarly?"bg-amber-400/10 text-amber-300":done?"bg-emerald-400/10 text-emerald-300":"bg-sky-400/10 text-sky-300"}`}>{statusLabel(p)}</span></td>
               <td className="border-b border-slate-700/60 px-4 py-4 text-slate-300">{p.timeSpent==null?"—":Math.floor(p.timeSpent/60)+" min "+p.timeSpent%60+" s"}</td>
               <td className="border-b border-slate-700/60 px-4 py-4 text-right"><button type="button" onClick={()=>setOpened(p.id)} className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-cyan-300/25 bg-cyan-300/[.08] px-3 text-xs font-semibold text-cyan-200 transition hover:border-cyan-200/60 hover:bg-cyan-300/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Voir la copie <ChevronDown size={15}/></button></td>
             </tr>;
-          })}{filteredParticipants.length===0&&<tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">Aucun participant ne correspond à ces critères.</td></tr>}</tbody>
+          })}{sortedParticipants.length===0&&<tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-400">Aucun participant ne correspond à ces critères.</td></tr>}</tbody>
         </table>
       </div>
-      <p className="border-t border-slate-700/70 px-4 py-3 text-xs text-slate-500 sm:hidden">Faites défiler horizontalement le tableau pour afficher toutes les colonnes.</p>
+      <p className="border-t border-slate-700/70 px-4 py-3 text-xs text-slate-500 sm:hidden">Faites défiler horizontalement le tableau pour afficher toutes les colonnes et le classement.</p>
     </div>
     {selected&&<div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6" onMouseDown={e=>{if(e.target===e.currentTarget)setOpened(null);}} role="presentation">
       <section role="dialog" aria-modal="true" aria-labelledby="copy-dialog-title" className="oq-copy-modal flex max-h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-cyan-300/25 bg-[#0c1421] shadow-[0_24px_100px_rgba(0,0,0,.65)]">
