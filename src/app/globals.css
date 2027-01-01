@@ -2052,3 +2052,30 @@ button, button * {
 .student-quiz-screen .student-time-progress-track.is-urgent .student-time-progress-fill {
   background:linear-gradient(90deg,#db2777,#f9a8d4) !important;
 }
+
+/* Espace étudiant — écran d'attente aligné sur le parcours d'évaluation */
+.student-waiting-screen {
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(20,184,166,.09),transparent 32rem),
+    radial-gradient(ellipse at 94% 90%,rgba(99,102,241,.08),transparent 28rem),
+    #f4f7fb;
+}
+.student-waiting-card {
+  border-color:#dce5ee;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 22px 65px rgba(15,23,42,.09);
+}
+.student-waiting-kicker {
+  border:1px solid #bfe9e2;
+  background:#effbf8;
+  color:#087f70;
+}
+.student-waiting-countdown {
+  border-color:#cde9e5;
+  background:linear-gradient(135deg,#f0fbf9,#f5f7ff);
+}
+.student-waiting-countdown > p { color:#64748b; }
+.student-waiting-countdown > div { color:#087f70; letter-spacing:-.055em; }
+@media(prefers-reduced-motion:reduce) {
+  .student-waiting-card { scroll-behavior:auto; }
+}
