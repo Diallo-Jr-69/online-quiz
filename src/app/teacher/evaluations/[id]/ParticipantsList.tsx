@@ -26,7 +26,7 @@ export function ParticipantsList({participants}:{participants:P[]}) {
   const filteredParticipants=participants.filter(p=>{
     const term=search.trim().toLocaleLowerCase("fr");
     const matchesSearch=!term||`${p.firstName} ${p.lastName} ${p.matricule}`.toLocaleLowerCase("fr").includes(term);
-    const done=p.status==="COMPLETED"||p.status==="GRADED";
+    const done=!p.leftEarly&&(p.status==="COMPLETED"||p.status==="GRADED");
     const matchesStatus=statusFilter==="ALL"||(statusFilter==="DONE"&&done)||(statusFilter==="PENDING"&&!done&&!p.leftEarly)||(statusFilter==="AUTO"&&p.leftEarly);
     return matchesSearch&&matchesStatus;
   });
