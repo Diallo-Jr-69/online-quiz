@@ -226,43 +226,43 @@ function NewEvaluationForm() {
     <div className="min-h-screen bg-[#07090e] text-slate-100">
       <header className="border-b border-cyan-300/15 bg-[#0c1420]">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center gap-2">
-          <Link href="/teacher" className="font-bold text-indigo-700 flex items-center gap-2">
+          <Link href="/teacher" className="flex items-center gap-2 font-bold text-cyan-200 transition hover:text-cyan-100">
             <BrandLogo size={40}/> Online Quiz
           </Link>
           <span className="text-slate-400">/</span>
-          <span className="text-slate-600">Nouvelle évaluation</span>
+          <span className="text-slate-400">/ Préparation</span>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold mb-2">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
+        <p className="mb-2 text-xs font-bold uppercase tracking-[.2em] text-cyan-300">Espace enseignant · Création</p><h1 className="mb-2 text-2xl font-bold tracking-tight sm:text-3xl">{editId ? "Modifier le sujet" : "Préparer une évaluation"}</h1>
         <p className="mb-2 text-sm text-slate-400">Votre brouillon est sauvegardé automatiquement pendant la préparation. Vous pourrez le reprendre plus tard et le publier lorsque le sujet sera prêt.</p>
         <p aria-live="polite" className="mb-6 text-xs text-cyan-300">{autoSaveStatus}</p>
 
         <form onSubmit={handleSubmit} onChange={() => { changeVersion.current += 1; setDirty(true); }} className="space-y-8">
-          {loadingExisting && <p className="rounded-xl bg-slate-800 p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
+          {loadingExisting && <p className="rounded-xl border border-white/10 bg-white/[.04] p-4 text-sm text-slate-300">Chargement du sujet et de ses questions…</p>}
           
-          {error && <div className="p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
+          {error && <div className="rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</div>}
 
           <div className="space-y-4 rounded-2xl border border-slate-800 bg-[#0e131d] p-6">
             <h2 className="font-semibold">Informations générales</h2>
             <div>
               <label className="block text-sm font-medium mb-1">Titre *</label>
-              <input required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+              <input required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium mb-1">Niveau</label>
-                <input value={level} onChange={(e) => setLevel(e.target.value)} className="w-full px-3 py-2 border rounded-lg" placeholder="ex: Terminale S" />
+                <input value={level} onChange={(e) => setLevel(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="ex: Terminale S" />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Nombre de questions par étudiant</label>
-                <input type="number" min={1} value={questionsPerStudent} onChange={(e) => setQuestionsPerStudent(Number(e.target.value))} className="w-full px-3 py-2 border rounded-lg" />
+                <input type="number" min={1} value={questionsPerStudent} onChange={(e) => setQuestionsPerStudent(Number(e.target.value))} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" />
               </div>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Description</label>
-              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" />
+              <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" />
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
@@ -272,11 +272,11 @@ function NewEvaluationForm() {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Date et heure de début {""}</label>
-                <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" />
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">Date et heure de fin</label>
-                <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} className="w-full px-3 py-2 border rounded-lg" />
+                <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" />
               </div>
             </div>
           </div>
@@ -329,7 +329,7 @@ function NewEvaluationForm() {
                     <input aria-label={`Durée de la question ${idx + 1} en secondes`} type="number" min={1} step={1} value={q.timeLimit} onChange={(e) => updateQuestion(idx, "timeLimit", Number(e.target.value))} className="w-28 rounded-lg border px-2 py-2 text-sm text-slate-900" />
                   </label>
                 </div>
-                <textarea value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full px-3 py-2 border rounded-lg" placeholder="Saisissez l’énoncé de la question…" />
+                <textarea value={q.text} onChange={(e) => updateQuestion(idx, "text", e.target.value)} rows={2} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="Saisissez l’énoncé de la question…" />
                 {(q.type === "QCM" || q.type === "SELECT") && (
                   <div className="space-y-2">
                     <p className="text-xs font-medium text-slate-300">{q.type === "QCM" ? "Cochez toutes les bonnes réponses (plusieurs réponses possibles)." : "Sélectionnez une seule bonne réponse."}</p>
