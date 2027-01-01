@@ -36,7 +36,6 @@ export default async function EvaluationDetailPage({ params }: { params: Promise
   })))
   const completedAttempts = evaluation.attempts.filter(a => !a.leftEarly && (a.status === "COMPLETED" || a.status === "GRADED")).length
   const automaticAttempts = evaluation.attempts.filter(a => a.leftEarly).length
-  const pendingAttempts = evaluation.attempts.length - completedAttempts - automaticAttempts
   const gradedAttempts = evaluation.attempts.filter(a => a.score != null && (a.maxScore ?? 0) > 0)
   const percentages = gradedAttempts.map(a => Math.max(0, Math.min(100, (Number(a.score) / Number(a.maxScore)) * 100)))
   const averagePercent = percentages.length ? percentages.reduce((sum, value) => sum + value, 0) / percentages.length : 0
