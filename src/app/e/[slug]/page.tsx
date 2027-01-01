@@ -555,7 +555,7 @@ export default function StudentEvalPage() {
         <header className="student-quiz-header sticky top-0 z-40 border-b border-cyan-300/15 bg-[#0b111b]/95 px-4 py-3 shadow-[0_8px_30px_rgba(0,0,0,.2)] backdrop-blur">
           <div className="student-quiz-header-row max-w-3xl mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-2"><BrandLogo size={38}/><span className="hidden text-xs font-extrabold tracking-wide text-cyan-100 sm:inline">ONLINE QUIZ</span></div>
-            <span className="student-quiz-counter font-medium">Question {currentIdx + 1} / {questions.length}</span>
+            <span className="student-quiz-counter font-medium" aria-live="polite">Question {currentIdx + 1} / {questions.length}</span>
             {q.timeLimit && (() => {
               const remaining = Math.max(0, Math.min(q.timeLimit, questionTimeLeft));
               const percentage = Math.max(0, Math.min(100, (remaining / q.timeLimit) * 100));
@@ -581,7 +581,17 @@ export default function StudentEvalPage() {
             );
           })()}
         </header>
-        <main className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
+        <section className="student-question-progress mx-auto mt-4 w-full max-w-3xl px-4" aria-label="Progression de l’évaluation">
+          <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold text-slate-500">
+            <span>Progression de l’évaluation</span>
+            <span aria-live="polite">{Math.round(((currentIdx + 1) / questions.length) * 100)} %</span>
+          </div>
+          <div className="student-question-progress-track" role="progressbar" aria-label="Questions parcourues" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={currentIdx + 1}>
+            <div className="student-question-progress-fill" style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }} />
+          </div>
+          <p className="mt-2 text-right text-[11px] text-slate-500">{questions.length - currentIdx - 1} question(s) restante(s)</p>
+        </section>
+        <main className="mx-auto max-w-3xl px-4 py-6 sm:py-10">
           <div className="student-paper rounded-2xl border border-cyan-300/15 bg-[#101824] p-5 shadow-[0_20px_60px_rgba(0,0,0,.28)] sm:p-8">
             <p className="mb-6 whitespace-pre-wrap text-lg font-semibold leading-8 text-white">{q.text}</p>
             {(q.type === "QCM" || q.type === "SELECT") ? (
@@ -604,8 +614,8 @@ export default function StudentEvalPage() {
             ) : (
               <textarea value={typeof answers[q.id] === "string" ? answers[q.id] as string : ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} rows={5} className="w-full rounded-xl border border-slate-700 bg-[#0b111b] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="Votre réponse..." />
             )}
-            <div className="mt-8 flex justify-end">
-              <button onClick={nextQuestion} className="min-h-12 rounded-xl bg-cyan-300 px-6 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-200 focus:ring-offset-2 focus:ring-offset-[#101824]">
+            <div className="student-quiz-actions mt-8 flex justify-end">
+              <button type="button" onClick={nextQuestion} aria-label={currentIdx < questions.length - 1 ? "Passer à la question suivante" : "Soumettre mes réponses"} className="min-h-12 rounded-xl bg-cyan-300 px-6 py-3 font-bold text-slate-950 transition hover:bg-cyan-200 focus:outline-none focus:ring-2 focus:ring-cyan-200 focus:ring-offset-2 focus:ring-offset-[#101824]">
                 {currentIdx < questions.length - 1 ? "Passer à la question suivante" : "Soumettre mes réponses"}
               </button>
             </div>
