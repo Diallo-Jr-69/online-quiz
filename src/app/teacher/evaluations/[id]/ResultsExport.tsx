@@ -155,7 +155,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     questionSheet.headerFooter.oddHeader = "&LOnline Quiz&RAnalyse par question"
     questionSheet.headerFooter.oddFooter = "&LConfidentiel&C" + evaluationTitle + "&RPage &P / &N"
     questionSheet.autoFilter = { from: "A3", to: "G3" }
-    questionSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
+    questionSheet.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:3", margins: { left: 0.35, right: 0.35, top: 0.55, bottom: 0.55, header: 0.25, footer: 0.25 } }
     const sheet = workbook.addWorksheet("Résultats", { properties: { tabColor: { argb: "FF0E7490" } } })
     sheet.columns = [
       { header: "Rang", key: "number", width: 9 },
@@ -190,17 +190,19 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true }
       cell.border = { bottom: { style: "medium", color: { argb: "FF22D3EE" } } }
     })
+    let gradedRank = 0
     rankedAttempts.forEach((a, index) => {
       const percent = a.score != null && (a.maxScore ?? 0) > 0 ? Number(a.score) / Number(a.maxScore) : null
+      if (percent != null) gradedRank++
       const row = sheet.addRow({
-        number: a.score != null && (a.maxScore ?? 0) > 0 ? index + 1 : "—",
+        number: percent == null ? "—" : gradedRank,
         firstName: a.firstName,
         lastName: a.lastName,
         matricule: a.matricule,
         score: a.score,
         maxScore: a.maxScore,
         percentage: percent,
-        status: a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours",
+        status: a.leftEarly ? "Soumis automatiquement" : a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : "En cours",
         duration: a.timeSpent == null ? null : Math.round(a.timeSpent / 60),
         startedAt: new Date(a.startedAt).toLocaleString("fr-FR"),
         finishedAt: a.finishedAt ? new Date(a.finishedAt).toLocaleString("fr-FR") : "—",
@@ -254,7 +256,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     rankedAttempts.forEach((a, index) => {
       copiesSheet.mergeCells(copyRow, 1, copyRow, 7)
       const title = copiesSheet.getCell(copyRow, 1)
-      title.value = (index + 1) + ". " + a.firstName + " " + a.lastName + " · " + (a.matricule || "Sans matricule") + " · Note : " + (a.score ?? "—") + " / " + (a.maxScore ?? "—")
+      title.value = "Copie " + (index + 1) + " — " + a.firstName + " " + a.lastName + " · " + (a.matricule || "Sans matricule") + " · Note : " + (a.score ?? "—") + " / " + (a.maxScore ?? "—")
       title.font = { bold: true, color: { argb: "FFFFFFFF" } }; title.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF173047" } }
       copyRow++
       copiesSheet.getRow(copyRow).values = ["N°", "Question", "Réponse de l’étudiant", "Réponse attendue", "Points", "Barème", "État"]
@@ -420,7 +422,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
         drawTableHeader()
       }
       const pct = a.score != null && (a.maxScore ?? 0) > 0 ? Number(a.score) / Number(a.maxScore) * 100 : null
-      const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"
+      const status = a.leftEarly ? "Soumis automatiquement" : a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : "En cours"
       const decision = pct == null ? "Non corrigée" : pct >= 50 ? "Admis" : "À reprendre"
       const rank = pct == null ? "—" : String(sortedPdfAttempts.slice(0, index + 1).filter(candidate => candidate.score != null && (candidate.maxScore ?? 0) > 0).length)
       const values = [rank, `${a.firstName} ${a.lastName}`, a.matricule || "—", a.score == null ? "—" : `${a.score} / ${a.maxScore ?? "—"}`, pct == null ? "—" : pct.toFixed(1) + " %", decision, status, a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min", new Date(a.startedAt).toLocaleDateString("fr-FR")]
@@ -546,9 +548,9 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
     const sortedForWord = [...attempts].sort((a,b) => (b.score != null && (b.maxScore ?? 0)>0 ? Number(b.score)/Number(b.maxScore) : -1) - (a.score != null && (a.maxScore ?? 0)>0 ? Number(a.score)/Number(a.maxScore) : -1))
     const rows = sortedForWord.map((a, i) => {
       const percent = a.score != null && (a.maxScore ?? 0) > 0 ? (Number(a.score) / Number(a.maxScore) * 100).toFixed(1) + " %" : "—"
-      const status = a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : a.leftEarly ? "Soumis automatiquement" : "En cours"
+      const status = a.leftEarly ? "Soumis automatiquement" : a.status === "COMPLETED" || a.status === "GRADED" ? "Terminé" : "En cours"
       const result = a.score == null || (a.maxScore ?? 0) <= 0 ? "Non corrigée" : Number(a.score) / Number(a.maxScore) >= 0.5 ? "Admis" : "À reprendre"
-      return `<tr><td>${a.score == null || (a.maxScore ?? 0) <= 0 ? "—" : sortedForWord.slice(0, i + 1).filter(candidate => candidate.score != null && (candidate.maxScore ?? 0) > 0).length}</td><td>${escape(a.firstName)} ${escape(a.lastName)}</td><td>${escape(a.matricule)}</td><td>${a.score == null ? "—" : escape(a.score + " / " + (a.maxScore ?? "—"))}</td><td>${percent}</td><td>${result}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${new Date(a.startedAt).toLocaleDateString("fr-FR")}</td></tr>`
+      return `<tr><td>${a.score == null || (a.maxScore ?? 0) <= 0 ? "—" : sortedForWord.slice(0, i + 1).filter(candidate => candidate.score != null && (candidate.maxScore ?? 0) > 0).length}</td><td>${escape(a.firstName)} ${escape(a.lastName)}</td><td>${escape(a.matricule)}</td><td>${a.score == null ? "—" : escape(a.score + " / " + (a.maxScore ?? "—"))}</td><td>${percent}</td><td>${status}</td><td>${result}</td><td>${a.timeSpent == null ? "—" : Math.floor(a.timeSpent / 60) + " min"}</td><td>${new Date(a.startedAt).toLocaleDateString("fr-FR")}</td></tr>`
     }).join("")
     const questionRows = questionStats.map((item) => "<tr><td>" + item.number + "</td><td>" + escape(item.text) + "</td><td>" + escape(item.type) + "</td><td>" + item.totalResponses + "</td><td>" + item.gradedResponses + "</td><td>" + item.correctResponses + "</td><td>" + (item.successRate == null ? "—" : item.successRate.toFixed(1) + " %") + "</td></tr>").join("")
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Résultats - ${escape(evaluationTitle)}</title><style>
@@ -594,7 +596,7 @@ export function ResultsExport({ attempts, evaluationTitle, questionStats }: { at
       <h1>${escape(evaluationTitle)}</h1><p class="meta">Édité le ${new Date().toLocaleString("fr-FR")} · ${attempts.length} participant(s) · ${graded.length} copie(s) corrigée(s)</p>
       <div class="metrics"><div class="metric"><small>PARTICIPANTS</small><b>${attempts.length}</b></div><div class="metric"><small>COPIES CORRIGÉES</small><b>${graded.length}</b></div><div class="metric"><small>MOYENNE</small><b>${average}</b></div><div class="metric"><small>TAUX DE RÉUSSITE</small><b>${success}</b></div></div>
       <h2>Répartition des notes</h2><div class="distribution">${distribution || "<p>Aucune note disponible.</p>"}</div>
-      <h2>Analyse par question</h2><table><thead><tr><th>N°</th><th>Question</th><th>Type</th><th>Réponses</th><th>Évaluées</th><th>Correctes</th><th>Réussite</th></tr></thead><tbody>${questionRows || '<tr><td colspan="7">Aucune question à analyser.</td></tr>'}</tbody></table><h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>Statut</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
+      <h2>Analyse par question</h2><table><thead><tr><th>N°</th><th>Question</th><th>Type</th><th>Réponses</th><th>Évaluées</th><th>Correctes</th><th>Réussite</th></tr></thead><tbody>${questionRows || '<tr><td colspan="7">Aucune question à analyser.</td></tr>'}</tbody></table><h2>Liste des participants</h2><table><thead><tr><th>N°</th><th>Prénom et nom</th><th>Matricule</th><th>Note</th><th>Pourcentage</th><th>État</th><th>Décision</th><th>Durée</th><th>Date</th></tr></thead><tbody>${rows || '<tr><td colspan="8">Aucun participant enregistré.</td></tr>'}</tbody></table>
       ${includeCopies ? "<h2>Copies individuelles</h2>" : ""}${(includeCopies ? sortedForWord : []).map((a, index) => { const answerRows = a.answers.map((answer, j) => { const display = (value: string | null) => { if (!value) return "Aucune réponse"; try { const parsed = JSON.parse(value); return Array.isArray(parsed) ? parsed.join(", ") : String(parsed) } catch { return value } }; return `<tr><td>${j+1}</td><td>${escape(answer.questionText)}</td><td>${escape(display(answer.studentAnswer))}</td><td>${escape(display(answer.expectedAnswer))}</td><td>${answer.pointsAwarded ?? "—"} / ${answer.maxPoints}</td><td>${!answer.gradedByTeacher ? "En attente" : answer.isCorrect === true ? "Correcte" : answer.isCorrect === false ? "Incorrecte" : "Corrigée"}</td></tr>` }).join(""); return `<section class="copy-block"><h3>${index+1}. ${escape(a.firstName)} ${escape(a.lastName)} — ${escape(a.matricule || "Sans matricule")}</h3><p>Note : ${a.score ?? "—"} / ${a.maxScore ?? "—"} · Décision : ${a.score == null || (a.maxScore ?? 0) <= 0 ? "Non corrigée" : Number(a.score)/Number(a.maxScore) >= 0.5 ? "Admis" : "À reprendre"}</p><table><thead><tr><th>N°</th><th>Question</th><th>Réponse de l’étudiant</th><th>Réponse attendue</th><th>Points</th><th>État</th></tr></thead><tbody>${answerRows || '<tr><td colspan="6">Aucune réponse enregistrée.</td></tr>'}</tbody></table></section>` }).join("")}
       <p class="foot">Document généré par Online Quiz · Confidentiel</p></body></html>`
     const blob = new Blob(["\uFEFF", html], { type: "application/msword;charset=utf-8" })
