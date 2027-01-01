@@ -278,38 +278,153 @@ export default function StudentEvalPage() {
     setPdfLoading(true);
     try {
       const { jsPDF } = await import("jspdf");
-      const doc = new jsPDF();
-      const margin = 15;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 16;
+      const contentWidth = pageWidth - margin * 2;
       let y = 20;
-      doc.setFontSize(18);
-      doc.text(score.evaluationTitle || "Fiche d'évaluation", margin, y);
-      y += 12;
-      doc.setFontSize(11);
-      doc.text(`Étudiant : ${score.student.firstName} ${score.student.name}`, margin, y);
-      y += 7;
-      doc.text(`Matricule : ${score.student.matricule}`, margin, y);
-      y += 7;
-      doc.text(`Note : ${score.score} / ${score.max}`, margin, y);
-      y += 12;
-      doc.setFontSize(10);
-      score.details.forEach((d: any, i: number) => {
-        if (y > 270) { doc.addPage(); y = 20; }
+
+      const addPageHeading = (continued = false) => {
+        doc.setFillColor(8, 18, 32);
+        doc.rect(0, 0, pageWidth, 15, "F");
+        doc.setTextColor(34, 211, 238);
         doc.setFont("helvetica", "bold");
-        doc.text(`Q${i + 1}. ${d.questionText.substring(0, 80)}${d.questionText.length > 80 ? "..." : ""}`, margin, y);
-        y += 6;
-        doc.setFont("helvetica", "normal");
-        const answerLines = doc.splitTextToSize(`Votre réponse : ${d.studentAnswer || "(vide)"}`, 180);
-        doc.text(answerLines, margin, y);
-        y += answerLines.length * 5 + 2;
-        const expectedLines = doc.splitTextToSize(`Réponse attendue : ${d.expectedAnswer || "Non renseignée par l’enseignant"}`, 180);
+        doc.setFontSize(9);
+        doc.text("ONLINE QUIZ", margin, 9.5);
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(8);
+        doc.text(continued ? "RELEVÉ DE RÉSULTATS · SUITE" : "RELEVÉ DE RÉSULTATS", pageWidth - margin, 9.5, { align: "right" });
+        doc.setTextColor(25, 35, 50);
+      };
+
+      const ensureSpace = (height: number) => {
+        if (y + height > pageHeight - 18) {
+          doc.addPage();
+          addPageHeading(true);
+          y = 23;
+        }
+      };
+
+      const writeWrapped = (value: string, options?: { bold?: boolean; fontSize?: number; indent?: number; color?: [number, number, number] }) => {
+        const text = String(value ?? "");
+        const indent = options?.indent ?? 0;
+        doc.setFont("helvetica", options?.bold ? "bold" : "normal");
+        doc.setFontSize(options?.fontSize ?? 9);
+        doc.setTextColor(...(options?.color ?? [45, 55, 70]));
+        const lines = doc.splitTextToSize(text, contentWidth - indent);
+        const lineHeight = (options?.fontSize ?? 9) * 0.48;
+        ensureSpace(lines.length * lineHeight + 2);
+        doc.text(lines, margin + indent, y);
+        y += lines.length * lineHeight + 2;
+      };
+
+      const details = Array.isArray(score.details) ? score.details : [];
+      const counts = details.reduce((acc: { correct: number; partial: number; incorrect: number; pending: number }, item: any) => {
+        if (item.isCorrect === null || item.isCorrect === undefined) acc.pending += 1;
+        else if (item.isCorrect === true) acc.correct += 1;
+        else if ((item.pointsAwarded ?? 0) > 0) acc.partial += 1;
+        else acc.incorrect += 1;
+        return acc;
+      }, { correct: 0, partial: 0, incorrect: 0, pending: 0 });
+
+      addPageHeading();
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(17);
+      const titleLines = doc.splitTextToSize(score.evaluationTitle || "Fiche d'évaluation", contentWidth);
+      doc.text(titleLines, margin, 27);
+      y = 27 + titleLines.length * 7 + 5;
+
+      doc.setFillColor(240, 248, 252);
+      doc.roundedRect(margin, y, contentWidth, 29, 3, 3, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(20, 45, 65);
+      doc.text("PARTICIPANT", margin + 5, y + 7);
+      doc.setFont("helvetica", "normal");
+      doc.text(doc.splitTextToSize(`${score.student.firstName} ${score.student.name}`, contentWidth - 10), margin + 5, y + 13);
+      doc.setFont("helvetica", "bold");
+      doc.text("MATRICULE", margin + contentWidth / 2, y + 7);
+      doc.setFont("helvetica", "normal");
+      doc.text(String(score.student.matricule || "—"), margin + contentWidth / 2, y + 13);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(8, 145, 178);
+      doc.text(`NOTE : ${score.score} / ${score.max}`, margin + 5, y + 23);
+      y += 36;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9);
+      doc.setTextColor(30, 41, 59);
+      doc.text("SYNTHÈSE", margin, y);
+      y += 5;
+      const summaryItems = [
+        [String(counts.correct), "Correctes"],
+        [String(counts.partial), "Partielles"],
+        [String(counts.incorrect), "Incorrectes"],
+        [String(counts.pending), "En attente"],
+      ];
+      const gap = 3;
+      const cardWidth = (contentWidth - gap * 3) / 4;
+      summaryItems.forEach(([value, label], index) => {
+        const x = margin + index * (cardWidth + gap);
+        doc.setFillColor(246, 248, 251);
+        doc.roundedRect(x, y, cardWidth, 17, 2, 2, "F");
         doc.setFont("helvetica", "bold");
-        doc.text(expectedLines, margin, y);
-        y += expectedLines.length * 5 + 2;
+        doc.setFontSize(12);
+        doc.setTextColor(8, 145, 178);
+        doc.text(value, x + 3, y + 7);
         doc.setFont("helvetica", "normal");
-        const status = d.isCorrect === true ? `Correct (+${d.pointsAwarded} / ${d.maxPoints} pt)` : d.isCorrect === false && (d.pointsAwarded ?? 0) > 0 ? `Partiellement correct (${d.pointsAwarded} / ${d.maxPoints} pt)` : d.isCorrect === false ? `Incorrect (0 / ${d.maxPoints} pt)` : `En attente de correction (${d.pointsAwarded ?? 0} / ${d.maxPoints} pt)`;
-        doc.text(status, margin, y);
-        y += 9;
+        doc.setFontSize(7);
+        doc.setTextColor(71, 85, 105);
+        doc.text(label, x + 3, y + 13);
       });
+      y += 24;
+
+      doc.setDrawColor(210, 220, 230);
+      doc.line(margin, y, pageWidth - margin, y);
+      y += 7;
+
+      details.forEach((item: any, index: number) => {
+        const status = item.isCorrect === true
+          ? `Correct · ${item.pointsAwarded ?? 0} / ${item.maxPoints} pt`
+          : item.isCorrect === false && (item.pointsAwarded ?? 0) > 0
+            ? `Partiellement correct · ${item.pointsAwarded} / ${item.maxPoints} pt`
+            : item.isCorrect === false
+              ? `Incorrect · 0 / ${item.maxPoints} pt`
+              : `Correction en attente · ${item.pointsAwarded ?? 0} / ${item.maxPoints} pt`;
+
+        ensureSpace(15);
+        doc.setFillColor(8, 18, 32);
+        doc.roundedRect(margin, y - 3, contentWidth, 8, 1.5, 1.5, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9);
+        doc.setTextColor(255, 255, 255);
+        doc.text(`QUESTION ${index + 1}`, margin + 3, y + 2.5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.text(status, pageWidth - margin - 3, y + 2.5, { align: "right" });
+        y += 10;
+
+        writeWrapped(item.questionText || "Question sans intitulé", { bold: true, fontSize: 9 });
+        writeWrapped(`Votre réponse : ${item.studentAnswer || "(aucune réponse)"}`, { indent: 2, fontSize: 8 });
+        writeWrapped(`Réponse attendue : ${item.expectedAnswer || "Non renseignée par l’enseignant"}`, { indent: 2, fontSize: 8, color: [8, 105, 130] });
+        y += 3;
+      });
+
+      const pageCount = doc.getNumberOfPages();
+      for (let page = 1; page <= pageCount; page += 1) {
+        doc.setPage(page);
+        doc.setDrawColor(220, 226, 232);
+        doc.line(margin, pageHeight - 13, pageWidth - margin, pageHeight - 13);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Généré le ${new Date().toLocaleDateString("fr-FR")}`, margin, pageHeight - 8);
+        doc.text(`Page ${page} / ${pageCount}`, pageWidth - margin, pageHeight - 8, { align: "right" });
+      }
+
       doc.save(`fiche-${score.student.matricule || "evaluation"}.pdf`);
     } catch (e) {
       console.error(e);
