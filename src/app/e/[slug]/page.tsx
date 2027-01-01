@@ -326,15 +326,23 @@ export default function StudentEvalPage() {
 
   if (step === "waiting" && evalInfo) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4">
-        <div className="bg-white p-8 rounded-2xl border shadow-sm max-w-md text-center">
-          <div className="mb-5 flex justify-center"><BrandLogo size={58}/></div>
-          <Clock className="mx-auto mb-4 h-12 w-12 text-cyan-300" />
-          <h1 className="text-xl font-bold mb-2">{evalInfo.title}</h1>
-          <p className="mb-6 text-slate-300">Cette évaluation n’a pas encore commencé.</p>
-          <div className="font-mono text-4xl font-bold text-cyan-200">{formatTime(countdown)}</div>
-          <p className="mt-2 text-sm text-slate-400">Début de l’évaluation dans</p>
-        </div>
+      <div className="student-waiting-screen flex min-h-screen items-center justify-center px-4 py-10">
+        <section className="student-waiting-card w-full max-w-lg rounded-3xl border p-6 text-center shadow-xl sm:p-9">
+          <div className="mb-6 flex justify-center"><BrandLogo size={58}/></div>
+          <span className="student-waiting-kicker inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.16em]">
+            <span className="h-1.5 w-1.5 rounded-full bg-cyan-500" /> Évaluation programmée
+          </span>
+          <div className="mx-auto mb-4 mt-5 grid h-14 w-14 place-items-center rounded-2xl bg-cyan-50 text-cyan-700">
+            <Clock className="h-7 w-7" />
+          </div>
+          <h1 className="break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{evalInfo.title}</h1>
+          <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">Cette évaluation n’a pas encore commencé. Vous pourrez renseigner vos informations dès son ouverture.</p>
+          <div className="student-waiting-countdown mt-7 rounded-2xl border px-5 py-6">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[.18em]">Début dans</p>
+            <div className="font-mono text-4xl font-extrabold tabular-nums sm:text-5xl">{formatTime(countdown)}</div>
+          </div>
+          <p className="mt-5 text-xs leading-5 text-slate-400">Gardez cette page ouverte. Le formulaire d’accès sera disponible automatiquement.</p>
+        </section>
       </div>
     );
   }
