@@ -250,7 +250,7 @@ function NewEvaluationForm() {
               <label className="block text-sm font-medium mb-1">Titre *</label>
               <input required value={title} onChange={(e) => setTitle(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="block text-sm font-medium mb-1">Niveau</label>
                 <input value={level} onChange={(e) => setLevel(e.target.value)} className="w-full rounded-xl border border-slate-700 bg-[#080e18] px-4 py-3 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-cyan-300 focus:ring-2 focus:ring-cyan-300/10" placeholder="ex: Terminale S" />
